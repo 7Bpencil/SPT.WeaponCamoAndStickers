@@ -445,7 +445,6 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
         private Dictionary<int, string> InstanceIdToItemId;
         private Dictionary<int, string> DressesWaitingToBeSkinned;
         private HashSet<string> WeaponsWaitingForRandomCamo;
-        private Dictionary<Camera, HashSet<string>> DecalCameras;
 
         private DecalRenderer DecalRenderer;
         private Option<CamoEditor> CamoEditor;
@@ -521,9 +520,8 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             InstanceIdToItemId = new();
             DressesWaitingToBeSkinned = new();
             WeaponsWaitingForRandomCamo = new();
-            DecalCameras = new();
 
-            DecalRenderer = new(ItemsWithDecals, InstanceIdToItemId, DecalCameras);
+            DecalRenderer = new(ItemsWithDecals, InstanceIdToItemId);
 
             WeaponsWaitingForRemoteCamo = new();
 
@@ -531,7 +529,6 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             new Patch_WeaponPreview_CG_SetupItemPreview_method_1().Enable();
             new Patch_WeaponPreview_Rotate().Enable();
             new Patch_ScrollTrigger_OnScroll().Enable();
-            new Patch_WeaponPreview_Hide().Enable();
             new Patch_ItemUiContext_GetItemContextInteractions().Enable();
             new Patch_InteractionButtonsContainer_CreateDynamicContextButton().Enable();
             new Patch_WeaponModdingScreen_Close().Enable();
@@ -546,8 +543,6 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             new Patch_LoddedSkin_Unskin().Enable();
             new Patch_ItemExtensions_CloneItemInternal().Enable();
             new Patch_ClientApplicationInitOperation_CursorVisibilityChangedHandler().Enable();
-            new Patch_PlayerModelView_OnLoadingCompleted().Enable();
-            new Patch_PlayerModelView_Destroy().Enable();
             new Patch_PlayerBody_SetSkin().Enable();
             // new Patch_BotCreatorClient_CreateBot().Enable(); // TODO disabled while I am figuring out optimization
             new Patch_ItemIconCreator_GetItemIcon().Enable();
@@ -2034,19 +2029,6 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
             ItemsWithDecals.Add(itemId, itemsWithDecals);
             InstanceIdToItemId.Add(instanceID, itemId);
-            AddItemToDecalCamera(weaponPreviewCamera, itemId);
-        }
-
-        public void AddItemToDecalCamera(Camera camera, string itemId)
-        {
-            if (DecalCameras.TryGetValue(camera, out var items))
-            {
-                items.Add(itemId);
-            }
-            else
-            {
-                DecalCameras.Add(camera, new() { itemId });
-            }
         }
 
         // mirror around YZ plane
@@ -2726,69 +2708,10 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
         {
             var itemId = GetOriginalItemId(item.Id);
 			Logger.Log(LogLevel.Info, "WeaponPreview", "Opened", itemId);
-            if (ItemsWithDecals.ContainsKey(itemId))
-            {
-                AddItemToDecalCamera(weaponPreviewCamera, itemId);
-            }
 			if (IsCamoEditorWaitingForWeaponPreview)
 			{
 				SetupCamoEditor(item, assetPoolObject, rotator, previewPivot, weaponPreviewCamera);
 			}
-        }
-
-        public void OnWeaponPreviewClosed(string itemId, Camera weaponPreviewCamera)
-        {
-			Logger.Log(LogLevel.Info, "WeaponPreview", "Closed", itemId);
-            DecalCameras.Remove(weaponPreviewCamera);
-        }
-
-        public void BeforeInventoryIconRecorded(string itemId, Camera inventoryIconCamera)
-        {
-            itemId = GetOriginalItemId(itemId);
-			Logger.Log(LogLevel.Info, "InventoryIcon", "Before recorded", itemId);
-            if (ItemsWithDecals.ContainsKey(itemId))
-            {
-                AddItemToDecalCamera(inventoryIconCamera, itemId);
-            }
-        }
-
-        public void AfterInventoryIconRecorded(string itemId, Camera inventoryIconCamera)
-        {
-			Logger.Log(LogLevel.Info, "InventoryIcon", "After recorded", itemId);
-            DecalCameras.Remove(inventoryIconCamera);
-        }
-
-		public void OnPlayerModelViewShown(Profile profile, Camera playerModelViewCamera)
-        {
-			Logger.Log(LogLevel.Info, "PlayerModelView", "Shown");
-
-            var equipmentItems = profile.Inventory.GetPlayerItems(EPlayerItems.Equipment);
-
-            // gets all items with decals
-            foreach (var item in equipmentItems)
-            {
-                if (ItemsWithDecals.ContainsKey(item.Id))
-                {
-                    AddItemToDecalCamera(playerModelViewCamera, item.Id);
-                }
-            }
-
-            // gets all clothes with decals
-            var profileId = profile.Id;
-            foreach (var skinId in profile.Customization.Values)
-            {
-                var itemId = profileId + skinId;
-                if (ItemsWithDecals.ContainsKey(itemId))
-                {
-                    AddItemToDecalCamera(playerModelViewCamera, itemId);
-                }
-            }
-        }
-
-		public void OnPlayerModelViewClosed(Camera playerModelViewCamera)
-        {
-			Logger.Log(LogLevel.Info, "PlayerModelView", "Closed");
-            DecalCameras.Remove(playerModelViewCamera);
         }
 
         public void SetupCamoEditor(Item item, AssetPoolObject assetPoolObject, Transform rotator, PreviewPivot previewPivot, Camera editorCamera)
@@ -2999,7 +2922,6 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
                 ItemsWithDecals.Add(itemId, itemsWithDecals);
                 InstanceIdToItemId.Add(instanceID, itemId);
-                AddItemToDecalCamera(weaponPreviewCamera, itemId);
             }
         }
 

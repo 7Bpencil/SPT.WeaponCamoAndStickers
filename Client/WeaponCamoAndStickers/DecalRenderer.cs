@@ -16,18 +16,15 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 		private Mesh Cube;
 		private Dictionary<string, ItemsWithDecals> ItemsWithDecals;
         private Dictionary<int, string> InstanceIdToItemId;
-		private Dictionary<Camera, HashSet<string>> DecalCameras;
 		private Dictionary<Camera, CommandBuffer> CommandBuffers;
 
 		public DecalRenderer(
 			Dictionary<string, ItemsWithDecals> itemsWithDecals,
-	        Dictionary<int, string> instanceIdToItemId,
-			Dictionary<Camera, HashSet<string>> decalCameras)
+	        Dictionary<int, string> instanceIdToItemId)
 		{
 			Cube = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
 			ItemsWithDecals = itemsWithDecals;
 			InstanceIdToItemId = instanceIdToItemId;
-			DecalCameras = decalCameras;
 			CommandBuffers = new();
 			Camera.onPreCull += OnPreCullCameraRender;
 			Camera.onPreRender += OnPreCameraRender;
@@ -35,7 +32,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
 		public void OnPreCullCameraRender(Camera currentCamera)
 		{
-			if (CanCameraSeeDecals(currentCamera) && !CommandBuffers.ContainsKey(currentCamera))
+			if (!CommandBuffers.ContainsKey(currentCamera))
 			{
 				var commandBuffer = new CommandBuffer();
 				commandBuffer.name = "[WeaponCamoAndStickers] Deferred Decals";
@@ -46,28 +43,10 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
 		public void OnPreCameraRender(Camera currentCamera)
 		{
-			if (CanCameraSeeDecals(currentCamera) && CommandBuffers.TryGetValue(currentCamera, out var commandBuffer))
+			if (CommandBuffers.TryGetValue(currentCamera, out var commandBuffer))
 			{
 				SetupBufferAndDrawDecals(currentCamera, commandBuffer);
 			}
-		}
-
-		public bool CanCameraSeeDecals(Camera currentCamera)
-		{
-			if (CameraManager.Instance.Camera && CameraManager.Instance.Camera == currentCamera)
-			{
-				return true;
-			}
-			if (currentCamera.CompareTag("OpticCamera"))
-			{
-				return true;
-			}
-			if (DecalCameras.ContainsKey(currentCamera))
-			{
-				return true;
-			}
-
-			return false;
 		}
 
 		public void SetupBufferAndDrawDecals(Camera currentCamera, CommandBuffer buffer)
@@ -80,30 +59,8 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 				BuiltinRenderTextureType.GBuffer0,
 				BuiltinRenderTextureType.CameraTarget
 			);
-			DrawDecals(currentCamera, buffer);
+			DrawAllDecals(currentCamera, buffer);
 			buffer.ReleaseTemporaryRT(int_2);
-		}
-
-		public void DrawDecals(Camera currentCamera, CommandBuffer buffer)
-		{
-			if (CameraManager.Instance.Camera && CameraManager.Instance.Camera == currentCamera)
-			{
-				DrawAllDecals(currentCamera, buffer);
-				return;
-			}
-			if (currentCamera.CompareTag("OpticCamera"))
-			{
-				DrawAllDecals(currentCamera, buffer);
-				return;
-			}
-			if (DecalCameras.TryGetValue(currentCamera, out var previewItems))
-			{
-				foreach (var previewItemId in previewItems)
-				{
-					DrawDecalsOnItem(previewItemId, currentCamera, buffer);
-				}
-				return;
-			}
 		}
 
 		private void DrawAllDecals(Camera currentCamera, CommandBuffer buffer)

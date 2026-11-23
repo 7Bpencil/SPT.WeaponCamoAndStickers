@@ -124,31 +124,6 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 		}
 	}
 
-	public class Patch_WeaponPreview_Hide : ModulePatch
-	{
-        protected override MethodBase GetTargetMethod()
-        {
-            return AccessTools.Method(typeof(WeaponPreview), nameof(WeaponPreview.Hide));
-        }
-
-        [PatchPrefix]
-        public static bool Prefix(WeaponPreview __instance)
-		{
-			var _weaponPreview = new WeaponPreview_Proxy(__instance);
-			var item = _weaponPreview._currentItem;
-			if (item != null)
-			{
-				var camera = __instance.WeaponPreviewCamera;
-				if (camera)
-				{
-					Plugin.Instance.OnWeaponPreviewClosed(item.Id, camera);
-				}
-			}
-
-			return true;
-		}
-	}
-
 	// adds APPLY PAINT button to interaction menu
 	public class Patch_ItemUiContext_GetItemContextInteractions : ModulePatch
 	{
@@ -491,60 +466,6 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 		}
 	}
 
-	// this method is called when PlayerModelView is opened and finishes loading
-	public class Patch_PlayerModelView_OnLoadingCompleted : ModulePatch
-	{
-        protected override MethodBase GetTargetMethod()
-        {
-            return AccessTools.Method(typeof(PlayerModelView), nameof(PlayerModelView.OnLoadingCompleted));
-        }
-
-        [PatchPostfix]
-        public static void Postfix(PlayerModelView __instance)
-		{
-			if (TarkovApplication.Exist(out var tarkovApplication) &&
-				tarkovApplication.Session != null &&
-				tarkovApplication.Session.Profile != null &&
-				TryGetCamera(__instance).Some(out var camera))
-			{
-				Plugin.Instance.OnPlayerModelViewShown(tarkovApplication.Session.Profile, camera);
-			}
-		}
-
-		public static Option<Camera> TryGetCamera(PlayerModelView __instance)
-		{
-			var instanceTransform = __instance.transform;
-			for (var i = 0; i < instanceTransform.childCount; i++)
-			{
-				var child = instanceTransform.GetChild(i);
-				if (child.TryGetComponent<Camera>(out var camera))
-				{
-					return new(camera);
-				}
-			}
-
-			return default;
-		}
-	}
-
-	// this method is called when PlayerModelView is closed
-	public class Patch_PlayerModelView_Destroy : ModulePatch
-	{
-        protected override MethodBase GetTargetMethod()
-        {
-            return AccessTools.Method(typeof(PlayerModelView), nameof(PlayerModelView.Destroy));
-        }
-
-        [PatchPrefix]
-        public static void Prefix(PlayerModelView __instance)
-		{
-			if (Patch_PlayerModelView_OnLoadingCompleted.TryGetCamera(__instance).Some(out var camera))
-			{
-				Plugin.Instance.OnPlayerModelViewClosed(camera);
-			}
-		}
-	}
-
 	public class Patch_PlayerBody_SetSkin : ModulePatch
 	{
 		public static readonly int _StencilType = Shader.PropertyToID("_StencilType");
@@ -630,15 +551,9 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
         [PatchPrefix]
 		public static bool Prefix(ItemIconCreator __instance, ref ItemIcon __result, Item item, in IntVec2 size, bool forcedGeneration = false)
 		{
-			// only items with decals go through custom route
-			if (Plugin.Instance.CanItemHaveDecals(item) &&
-				Plugin.Instance.GetDecalsCount(item.Id) > 0)
-			{
-				__result = GetItemIcon(__instance, item, size);
-				return false;
-			}
-
-			return true;
+			// all items go through custom route, its simpler that way
+			__result = GetItemIcon(__instance, item, size);
+			return false;
 		}
 
 		// everything below is mostly copy-paste of original methods, read comments to know what changed
@@ -680,9 +595,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 				__instance._isIconCreating = true;
 				await JobScheduler.Yield();
 
-				Plugin.Instance.BeforeInventoryIconRecorded(item.Id, __instance.camera_0); // we need to know which camera renders which item
 				Sprite result = CaptureSpriteOfModel(__instance, model, in size, pivot); // use our CaptureSpriteOfModel
-				Plugin.Instance.AfterInventoryIconRecorded(item.Id, __instance.camera_0); // clear info about that camera
 
 				await JobScheduler.Yield();
 				__instance._isIconCreating = false;
