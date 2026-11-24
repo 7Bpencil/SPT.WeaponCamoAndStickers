@@ -96,27 +96,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
             CollectSlots(allWeaponContainers, weapon, decalsRoot, "", slots, slotTransforms);
 
-            var itemsLods = Plugin.Instance.LodsCache;
-            weaponPrefab.GetComponentsInChildren<LODGroup>(true, itemsLods);
-            var lodRenderers = new HashSet<Renderer>();
-            foreach (var itemLods in itemsLods)
-            {
-                var lods = itemLods.GetLODs();
-                if (lods.Length > 1)
-                {
-                    for (var i = 1; i < lods.Length; i++)
-                    {
-                        foreach (var renderer in lods[i].renderers)
-                        {
-                            if (renderer)
-                            {
-                                lodRenderers.Add(renderer);
-                            }
-                        }
-                    }
-                }
-            }
-            itemsLods.Clear();
+            var lodRenderers = CollectLowerLODs(weaponPrefab.gameObject, Plugin.Instance.LodsCache);
 
             var weaponPrefabTransform = weaponPrefab.transform;
             var meshRenderers = Plugin.Instance.MeshRenderersCache;
@@ -169,6 +149,31 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             meshRenderers.Clear();
 
             return (result, resultPaths, slots);
+        }
+
+        public static HashSet<Renderer> CollectLowerLODs(GameObject root, List<LODGroup> itemsLods)
+        {
+            var result = new HashSet<Renderer>();
+            root.GetComponentsInChildren<LODGroup>(true, itemsLods);
+            foreach (var itemLods in itemsLods)
+            {
+                var lods = itemLods.GetLODs();
+                if (lods.Length > 1)
+                {
+                    for (var i = 1; i < lods.Length; i++)
+                    {
+                        foreach (var renderer in lods[i].renderers)
+                        {
+                            if (renderer)
+                            {
+                                result.Add(renderer);
+                            }
+                        }
+                    }
+                }
+            }
+            itemsLods.Clear();
+            return result;
         }
 
         public static void CollectSlots(
@@ -2352,27 +2357,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
             // TODO this also grabs subitems which is not good
 
-            var itemsLods = Plugin.Instance.LodsCache;
-            modObject.GetComponentsInChildren<LODGroup>(true, itemsLods);
-            var lodRenderers = new HashSet<Renderer>();
-            foreach (var itemLods in itemsLods)
-            {
-                var lods = itemLods.GetLODs();
-                if (lods.Length > 1)
-                {
-                    for (var i = 1; i < lods.Length; i++)
-                    {
-                        foreach (var renderer in lods[i].renderers)
-                        {
-                            if (renderer)
-                            {
-                                lodRenderers.Add(renderer);
-                            }
-                        }
-                    }
-                }
-            }
-            itemsLods.Clear();
+            var lodRenderers = WeaponDecalsHost.CollectLowerLODs(modObject, Plugin.Instance.LodsCache);
 
             var meshRenderers = Plugin.Instance.MeshRenderersCache;
             modObject.GetComponentsInChildren<MeshRenderer>(true, meshRenderers);
