@@ -187,15 +187,23 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                 {
                     continue;
                 }
-                if (slotView.Item == null || !slotView.Bone || !slotView.ItemView)
+                if (!slotView.Bone)
                 {
                     continue;
                 }
+
+                // save empty slots too, so decal host can recognize items attaching to that slot in raid,
+                // but dont show them in decal editor ui to not overclutter it
 
                 var pathNew = Concat(path, slot.ID);
                 var slotToRoot = GetChildToParentMatrix(slotView.Bone, decalsRoot);
                 slots.Add(slot, new(slotView.Bone, slotToRoot, pathNew));
                 slotTransforms.Add(slotView.Bone, pathNew);
+
+                if (slotView.Item == null || !slotView.ItemView)
+                {
+                    continue;
+                }
 
                 if (slotView.Item is CompoundItem childCompoundItem)
                 {
