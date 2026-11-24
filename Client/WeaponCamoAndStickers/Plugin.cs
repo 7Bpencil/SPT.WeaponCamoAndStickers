@@ -2451,7 +2451,8 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 			var index = viewForSlot.Bone.childCount - 1;
 			var modObject = viewForSlot.Bone.GetChild(index);
 
-            var meshRenderers = modObject.GetComponentsInChildren<MeshRenderer>(includeInactive: true); // TODO preallocate list
+            var meshRenderers = Plugin.Instance.MeshRenderersCache;
+            modObject.GetComponentsInChildren<MeshRenderer>(includeInactive: true, meshRenderers);
             foreach (var renderer in meshRenderers)
             {
                 if (renderer)
@@ -2459,6 +2460,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                     weaponDecalsHost.Renderers.Remove(renderer);
                 }
             }
+            meshRenderers.Clear();
         }
 
         public void OnDecalsHostCreated_Item(string itemId, ItemType itemType, AssetPoolObject assetPoolObject)
