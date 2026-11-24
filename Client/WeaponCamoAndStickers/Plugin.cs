@@ -2383,7 +2383,12 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                 return;
             }
 
-            // TODO this also grabs subitems which is not good
+            var allWeaponContainers = weaponPrefab.ContainerCollectionView.ContainerBones;
+            var slotTransforms = new HashSet<Transform>(allWeaponContainers.Count);
+            if (slot.ContainedItem is CompoundItem compoundItem)
+            {
+                CollectSlots(allWeaponContainers, compoundItem, slotTransforms);
+            }
 
             var lodRenderers = WeaponDecalsHost.CollectLowerLODs(modObject, Plugin.Instance.LodsCache);
 
@@ -2418,6 +2423,36 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                 weaponDecalsHost.Renderers.Add(renderer, new(rendererToRoot, mesh.bounds, slotData.Path));
             }
             meshRenderers.Clear();
+        }
+
+        public static void CollectSlots(
+            Dictionary<IContainer, ContainerCollectionView.SlotView> allWeaponContainers,
+            CompoundItem compoundItem,
+            HashSet<Transform> slotTransforms)
+        {
+            foreach (var slot in compoundItem.Slots)
+            {
+                if (!allWeaponContainers.TryGetValue(slot, out var slotView))
+                {
+                    continue;
+                }
+                if (!slotView.Bone)
+                {
+                    continue;
+                }
+
+                slotTransforms.Add(slotView.Bone);
+
+                if (slotView.Item == null || !slotView.ItemView)
+                {
+                    continue;
+                }
+
+                if (slotView.Item is CompoundItem childCompoundItem)
+                {
+                    CollectSlots(allWeaponContainers, childCompoundItem, slotTransforms);
+                }
+            }
         }
 
         public void OnRemoveMod(Firearms firearms, Slot slot)
