@@ -2396,33 +2396,47 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             modObject.GetComponentsInChildren<MeshRenderer>(true, meshRenderers);
             foreach (var renderer in meshRenderers)
             {
-                if (!renderer)
-                {
-                    continue;
-                }
-                if (lodRenderers.Contains(renderer))
-                {
-                    continue;
-                }
-                if (weaponDecalsHost.Renderers.ContainsKey(renderer))
-                {
-                    continue;
-                }
-                if (!renderer.TryGetComponent<MeshFilter>(out var meshFilter))
-                {
-                    continue;
-                }
-                var mesh = meshFilter.sharedMesh;
-                if (!mesh)
-                {
-                    continue;
-                }
-
-                var rendererToSlot = WeaponDecalsHost.GetChildToParentMatrix(renderer.transform, slotData.SlotBone);
-                var rendererToRoot = slotData.SlotToRoot * rendererToSlot;
-                weaponDecalsHost.Renderers.Add(renderer, new(rendererToRoot, mesh.bounds, slotData.Path));
+                TryAddRenderer(
+                    renderer,
+                    lodRenderers,
+                    weaponDecalsHost.Renderers,
+                    slotData
+                );
             }
             meshRenderers.Clear();
+        }
+
+        public static void TryAddRenderer(
+            MeshRenderer renderer,
+            HashSet<Renderer> lodRenderers,
+            Dictionary<Renderer, WeaponDecalsHost.RendererData> result,
+            in WeaponDecalsHost.SlotData slotData)
+        {
+            if (!renderer)
+            {
+                return;
+            }
+            if (lodRenderers.Contains(renderer))
+            {
+                return;
+            }
+            if (result.ContainsKey(renderer))
+            {
+                return;
+            }
+            if (!renderer.TryGetComponent<MeshFilter>(out var meshFilter))
+            {
+                return;
+            }
+            var mesh = meshFilter.sharedMesh;
+            if (!mesh)
+            {
+                return;
+            }
+
+            var rendererToSlot = WeaponDecalsHost.GetChildToParentMatrix(renderer.transform, slotData.SlotBone);
+            var rendererToRoot = slotData.SlotToRoot * rendererToSlot;
+            result.Add(renderer, new(rendererToRoot, mesh.bounds, slotData.Path));
         }
 
         public static void CollectSlots(
