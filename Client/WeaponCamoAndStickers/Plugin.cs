@@ -81,12 +81,12 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
         public WeaponDecalsHost(Transform decalsRoot, WeaponPrefab weaponPrefab) : base(decalsRoot)
         {
-            (Renderers, RendererPaths, Slots) = GetRendererTransforms(decalsRoot, weaponPrefab);
+            var weapon = new WeaponPrefab_Proxy(weaponPrefab)._weaponData;
+            (Renderers, RendererPaths, Slots) = GetRendererTransforms(decalsRoot, weaponPrefab, weapon);
         }
 
-        public static (Dictionary<Renderer, RendererData>, HashSet<string>, Dictionary<Slot, SlotData>) GetRendererTransforms(Transform decalsRoot, WeaponPrefab weaponPrefab)
+        public static (Dictionary<Renderer, RendererData>, HashSet<string>, Dictionary<Slot, SlotData>) GetRendererTransforms(Transform decalsRoot, AssetPoolObject weaponPrefab, CompoundItem weapon)
         {
-            var weapon = new WeaponPrefab_Proxy(weaponPrefab)._weaponData;
             var allWeaponContainers = weaponPrefab.ContainerCollectionView.ContainerBones;
 
             var result = new Dictionary<Renderer, RendererData>();
