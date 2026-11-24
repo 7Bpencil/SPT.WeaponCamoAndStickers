@@ -155,6 +155,11 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             var parentTransform = renderer.transform;
             while (parentTransform)
             {
+                if (parentTransform.name.Contains("patron_"))
+                {
+                    // this is bullet renderer, dont paint fucking bullets
+                    return;
+                }
                 if (slotTransforms.TryGetValue(parentTransform, out var slotPath))
                 {
                     var rendererToRoot = GetChildToParentMatrix(renderer.transform, decalsRoot);
