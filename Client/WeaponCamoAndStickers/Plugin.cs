@@ -87,6 +87,9 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
         public static (Dictionary<Renderer, RendererData>, HashSet<string>, Dictionary<Slot, SlotData>) GetRendererTransforms(Transform decalsRoot, AssetPoolObject weaponPrefab, CompoundItem weapon)
         {
+            // insane retarded bullshit and why?
+            // because bsg and modders cant be bothered to setup their items correctly
+
             var allWeaponContainers = weaponPrefab.ContainerCollectionView.ContainerBones;
 
             var result = new Dictionary<Renderer, RendererData>();
@@ -103,52 +106,72 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             weaponPrefab.GetComponentsInChildren<MeshRenderer>(true, meshRenderers);
             foreach (var renderer in meshRenderers)
             {
-                if (!renderer)
-                {
-                    continue;
-                }
-                if (lodRenderers.Contains(renderer))
-                {
-                    continue;
-                }
-                if (result.ContainsKey(renderer))
-                {
-                    continue;
-                }
-                if (!renderer.TryGetComponent<MeshFilter>(out var meshFilter))
-                {
-                    continue;
-                }
-                var mesh = meshFilter.sharedMesh;
-                if (!mesh)
-                {
-                    continue;
-                }
-
-                var parentTransform = renderer.transform;
-                while (parentTransform)
-                {
-                    if (slotTransforms.TryGetValue(parentTransform, out var slotPath))
-                    {
-                        var rendererToRoot = GetChildToParentMatrix(renderer.transform, decalsRoot);
-                        result.Add(renderer, new(rendererToRoot, mesh.bounds, slotPath));
-                        resultPaths.Add(slotPath);
-                        break;
-                    }
-                    if (parentTransform == weaponPrefabTransform)
-                    {
-                        var rendererToRoot = GetChildToParentMatrix(renderer.transform, decalsRoot);
-                        var path = renderer.name;
-                        result.Add(renderer, new(rendererToRoot, mesh.bounds, path));
-                        resultPaths.Add(path);
-                        break;
-                    }
-                    parentTransform = parentTransform.parent;
-                }
+                TryAddRenderer(
+                    renderer,
+                    lodRenderers,
+                    result,
+                    slotTransforms,
+                    decalsRoot,
+                    resultPaths,
+                    weaponPrefabTransform
+                );
             }
             meshRenderers.Clear();
 
             return (result, resultPaths, slots);
+        }
+
+        public static void TryAddRenderer(
+            MeshRenderer renderer,
+            HashSet<Renderer> lodRenderers,
+            Dictionary<Renderer, RendererData> result,
+            Dictionary<Transform, string> slotTransforms,
+            Transform decalsRoot,
+            HashSet<string> resultPaths,
+            Transform weaponPrefabTransform)
+        {
+            if (!renderer)
+            {
+                return;
+            }
+            if (lodRenderers.Contains(renderer))
+            {
+                return;
+            }
+            if (result.ContainsKey(renderer))
+            {
+                return;
+            }
+            if (!renderer.TryGetComponent<MeshFilter>(out var meshFilter))
+            {
+                return;
+            }
+            var mesh = meshFilter.sharedMesh;
+            if (!mesh)
+            {
+                return;
+            }
+
+            var parentTransform = renderer.transform;
+            while (parentTransform)
+            {
+                if (slotTransforms.TryGetValue(parentTransform, out var slotPath))
+                {
+                    var rendererToRoot = GetChildToParentMatrix(renderer.transform, decalsRoot);
+                    result.Add(renderer, new(rendererToRoot, mesh.bounds, slotPath));
+                    resultPaths.Add(slotPath);
+                    return;
+                }
+                if (parentTransform == weaponPrefabTransform)
+                {
+                    var rendererToRoot = GetChildToParentMatrix(renderer.transform, decalsRoot);
+                    var path = renderer.name;
+                    result.Add(renderer, new(rendererToRoot, mesh.bounds, path));
+                    resultPaths.Add(path);
+                    return;
+                }
+                parentTransform = parentTransform.parent;
+            }
         }
 
         public static HashSet<Renderer> CollectLowerLODs(GameObject root, List<LODGroup> itemsLods)
