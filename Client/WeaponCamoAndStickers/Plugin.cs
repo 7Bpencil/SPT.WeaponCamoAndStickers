@@ -75,14 +75,12 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             string Path
         );
 
-        public readonly WeaponPrefab WeaponPrefab;
         public readonly Dictionary<Renderer, RendererData> Renderers;
         public readonly HashSet<string> RendererPaths;
         public readonly Dictionary<Slot, SlotData> Slots;
 
         public WeaponDecalsHost(Transform decalsRoot, WeaponPrefab weaponPrefab) : base(decalsRoot)
         {
-            WeaponPrefab = weaponPrefab;
             (Renderers, RendererPaths, Slots) = GetRendererTransforms(decalsRoot, weaponPrefab);
         }
 
