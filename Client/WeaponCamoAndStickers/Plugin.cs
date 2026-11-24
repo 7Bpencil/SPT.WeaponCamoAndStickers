@@ -2392,6 +2392,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
             var lodRenderers = WeaponDecalsHost.CollectLowerLODs(modObject, Plugin.Instance.LodsCache);
 
+            var modObjectTransform = modObject.transform;
             var meshRenderers = Plugin.Instance.MeshRenderersCache;
             modObject.GetComponentsInChildren<MeshRenderer>(true, meshRenderers);
             foreach (var renderer in meshRenderers)
@@ -2400,7 +2401,9 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                     renderer,
                     lodRenderers,
                     weaponDecalsHost.Renderers,
-                    slotData
+                    slotTransforms,
+                    slotData,
+                    modObjectTransform
                 );
             }
             meshRenderers.Clear();
@@ -2410,7 +2413,9 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             MeshRenderer renderer,
             HashSet<Renderer> lodRenderers,
             Dictionary<Renderer, WeaponDecalsHost.RendererData> result,
-            in WeaponDecalsHost.SlotData slotData)
+            HashSet<Transform> slotTransforms,
+            in WeaponDecalsHost.SlotData slotData,
+            Transform modObjectTransform)
         {
             if (!renderer)
             {
@@ -2434,9 +2439,28 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                 return;
             }
 
-            var rendererToSlot = WeaponDecalsHost.GetChildToParentMatrix(renderer.transform, slotData.SlotBone);
-            var rendererToRoot = slotData.SlotToRoot * rendererToSlot;
-            result.Add(renderer, new(rendererToRoot, mesh.bounds, slotData.Path));
+            var parentTransform = renderer.transform;
+            while (parentTransform)
+            {
+                if (parentTransform.name.Contains("patron_"))
+                {
+                    // this is bullet renderer, dont paint fucking bullets
+                    return;
+                }
+                if (slotTransforms.Contains(parentTransform))
+                {
+                    // TODO dont care about subitems for now
+                    return;
+                }
+                if (parentTransform == modObjectTransform)
+                {
+                    var rendererToSlot = WeaponDecalsHost.GetChildToParentMatrix(renderer.transform, slotData.SlotBone);
+                    var rendererToRoot = slotData.SlotToRoot * rendererToSlot;
+                    result.Add(renderer, new(rendererToRoot, mesh.bounds, slotData.Path));
+                    return;
+                }
+                parentTransform = parentTransform.parent;
+            }
         }
 
         public static void CollectSlots(
