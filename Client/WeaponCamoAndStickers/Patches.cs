@@ -560,9 +560,8 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 		public static ItemIcon GetItemIcon(ItemIconCreator __instance, Item item, in IntVec2 size, bool forcedGeneration = false)
 		{
 			int itemHash = IconsHash.GetItemHash(item); // we postfix GetItemHash separately to keep it compatible with other mods that patch it too
-			ItemIcon icon;
-			bool flag = __instance.TryGetCachedIcon(itemHash, out icon);
-			if (!forcedGeneration && flag && (InGameStatus.InRaid || !icon.IsGeneratedInRaid))
+			bool flag = __instance.TryGetCachedIcon(itemHash, out var icon);
+			if ((!forcedGeneration & flag) && (InGameStatus.InRaid || !icon.IsGeneratedInRaid))
 			{
 				return icon;
 			}
@@ -628,7 +627,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 				if (__instance._fileCacheIndex.Count > 0)
 				{
 					__instance.CheckCacheFolder();
-					File.WriteAllText(__instance._indexPath, JsonExtensions.ToJson(__instance._fileCacheIndex));
+					File.WriteAllText(__instance._indexPath, __instance._fileCacheIndex.ToJson());
 				}
 			}
 		}
@@ -639,20 +638,20 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 			{
 				return null;
 			}
-			ItemIconCreator.IconRenderSettings @struct = ItemIconCreator.IconRenderSettings.Store();
+			ItemIconCreator.IconRenderSettings iconRenderSettings = ItemIconCreator.IconRenderSettings.Store();
 			ItemIconCreator.IconRenderSettings.Reset();
 			// ShaderReplacer.Replace(model); // ShaderReplacer replaces deferred shaders with forward ones, we need original deferred, so disable
 			__instance.SetupScene(model, in size, previewPivot);
-			Light[] light_ = __instance.light_0;
-			for (int i = 0; i < light_.Length; i++)
+			Light[] array = __instance.light_0;
+			for (int i = 0; i < array.Length; i++)
 			{
-				light_[i].enabled = true;
+				array[i].enabled = true;
 			}
 			model.SetActive(value: true);
 			Texture2D texture = method_3(__instance, model, in size); // use our method_3
 			model.SetActive(value: false);
 			// ShaderReplacer.Restore();
-			@struct.Restore();
+			iconRenderSettings.Restore();
 			return ItemIconCreator.CreateSprite(texture);
 		}
 
@@ -666,6 +665,8 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 			// but deferred rendering doesnt work with orthographic projection for Unity reasons,
 			// so we have to also switch to perspective, and change camera position/fov to keep object size the same,
 
+			var camera_0 = __instance.camera_0;
+
 			int x = size.X;
 			int width = x * 2;
 			int y = size.Y;
@@ -674,64 +675,64 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 			// change depth to 24, otherwise background turns white
 			RenderTexture temporary = RenderTexture.GetTemporary(width, height, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Default, 8);
 			temporary.name = "IconCreator TextureDouble";
-			__instance.camera_0.gameObject.SetActive(value: true);
+			camera_0.gameObject.SetActive(value: true);
 
 			// calculate new camera position and fov
-			var cameraTransform = __instance.camera_0.transform;
+			var cameraTransform = camera_0.transform;
 			var modelTransform = model.transform;
 			modelTransform.SetParent(null, worldPositionStays: true); // they keep model as child of camera
 
 			var originalPosition = cameraTransform.position;
-			var originalFov = __instance.camera_0.fieldOfView;
-			var originalNearClip = __instance.camera_0.nearClipPlane;
-			var originalFarClip = __instance.camera_0.farClipPlane;
+			var originalFov = camera_0.fieldOfView;
+			var originalNearClip = camera_0.nearClipPlane;
+			var originalFarClip = camera_0.farClipPlane;
 
  			var targetDistance = 200; // by default distance is around 1, make it 200 to maintain "orthographic" look,
 			var targetRadius = 10; // very conservative
 			var currentDistance = (modelTransform.position - cameraTransform.position).magnitude;
 			var offset = targetDistance - currentDistance;
 			var newPosition = originalPosition - cameraTransform.forward * offset;
-			var newFov = 2 * Mathf.Atan2(__instance.camera_0.orthographicSize, targetDistance);
+			var newFov = 2 * Mathf.Atan2(camera_0.orthographicSize, targetDistance);
 			var newNearClipPlane = Math.Max(originalNearClip, targetDistance - targetRadius);
 			var newFarClipPlane = targetDistance + targetRadius;
 
 			// set
-			__instance.camera_0.orthographic = false;
-			__instance.camera_0.renderingPath = RenderingPath.DeferredShading;
+			camera_0.orthographic = false;
+			camera_0.renderingPath = RenderingPath.DeferredShading;
 			cameraTransform.position = newPosition;
-			__instance.camera_0.fieldOfView = newFov * Mathf.Rad2Deg;
-			__instance.camera_0.nearClipPlane = newNearClipPlane;
-			__instance.camera_0.farClipPlane = newFarClipPlane;
+			camera_0.fieldOfView = newFov * Mathf.Rad2Deg;
+			camera_0.nearClipPlane = newNearClipPlane;
+			camera_0.farClipPlane = newFarClipPlane;
 
-			__instance.camera_0.targetTexture = temporary;
-			__instance.camera_0.clearFlags = CameraClearFlags.Color;
-			__instance.camera_0.backgroundColor = new Color(0f, 0f, 0f, 0f);
-			__instance.camera_0.useOcclusionCulling = false;
+			camera_0.targetTexture = temporary;
+			camera_0.clearFlags = CameraClearFlags.Color;
+			camera_0.backgroundColor = new Color(0f, 0f, 0f, 0f);
+			camera_0.useOcclusionCulling = false;
 			__instance.iconShadow_0.SetTexDimension(width, height);
 			RenderTexture temporary2 = RenderTexture.GetTemporary(x, y);
-			RendererExtensions.ClearTexture(temporary2);
-			__instance.camera_0.Render();
+			temporary2.ClearTexture();
+			camera_0.Render();
 			Graphics.Blit(temporary, temporary2);
 			RenderTexture active = RenderTexture.active;
 			RenderTexture.active = temporary2;
-			Texture2D texture2D = ItemIconCreator.GetTexture(x, y);
-			texture2D.ReadPixels(new Rect(0f, 0f, __instance.camera_0.pixelWidth, __instance.camera_0.pixelHeight), 0, 0, recalculateMipMaps: false);
-			texture2D.Apply();
+			Texture2D texture = ItemIconCreator.GetTexture(x, y);
+			texture.ReadPixels(new Rect(0f, 0f, camera_0.pixelWidth, camera_0.pixelHeight), 0, 0, recalculateMipMaps: false);
+			texture.Apply();
 			RenderTexture.active = active;
-			__instance.camera_0.targetTexture = null;
+			camera_0.targetTexture = null;
 			RenderTexture.ReleaseTemporary(temporary);
 			RenderTexture.ReleaseTemporary(temporary2);
-			__instance.camera_0.gameObject.SetActive(value: false);
+			camera_0.gameObject.SetActive(value: false);
 
 			// revert
-			__instance.camera_0.orthographic = true;
-			__instance.camera_0.renderingPath = RenderingPath.Forward;
+			camera_0.orthographic = true;
+			camera_0.renderingPath = RenderingPath.Forward;
 			cameraTransform.position = originalPosition;
-			__instance.camera_0.fieldOfView = originalFov;
-			__instance.camera_0.nearClipPlane = originalNearClip;
-			__instance.camera_0.farClipPlane = originalFarClip;
+			camera_0.fieldOfView = originalFov;
+			camera_0.nearClipPlane = originalNearClip;
+			camera_0.farClipPlane = originalFarClip;
 
-			return texture2D;
+			return texture;
 		}
 	}
 
