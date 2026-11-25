@@ -76,16 +76,15 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
         // TODO organize data into tree so I can add/remove data easily?
         public readonly Dictionary<Renderer, RendererData> Renderers;
-        public readonly HashSet<string> RendererPaths; // TODO only needed for editor
         public readonly Dictionary<Slot, SlotData> Slots;
 
         public WeaponDecalsHost(Transform decalsRoot, WeaponPrefab weaponPrefab) : base(decalsRoot)
         {
             var weapon = new WeaponPrefab_Proxy(weaponPrefab)._weaponData;
-            (Renderers, RendererPaths, Slots) = GetRendererTransforms(decalsRoot, weaponPrefab, weapon);
+            (Renderers, Slots) = GetRendererTransforms(decalsRoot, weaponPrefab, weapon);
         }
 
-        public static (Dictionary<Renderer, RendererData>, HashSet<string>, Dictionary<Slot, SlotData>) GetRendererTransforms(Transform decalsRoot, AssetPoolObject weaponPrefab, CompoundItem weapon)
+        public static (Dictionary<Renderer, RendererData>, Dictionary<Slot, SlotData>) GetRendererTransforms(Transform decalsRoot, AssetPoolObject weaponPrefab, CompoundItem weapon)
         {
             // I would love to use LODGroups or AssetPoolObject.Renderers,
             // but bsg and modders cant be bothered to setup their items correctly,
@@ -95,7 +94,6 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             var allWeaponContainers = weaponPrefab.ContainerCollectionView.ContainerBones;
 
             var result = new Dictionary<Renderer, RendererData>();
-            var resultPaths = new HashSet<string>();
             var slots = new Dictionary<Slot, SlotData>(allWeaponContainers.Count);
             var slotTransforms = Plugin.Instance.SlotPathsCache;
 
@@ -115,7 +113,6 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                     result,
                     slotTransforms,
                     decalsRoot,
-                    resultPaths,
                     weaponPrefabTransform
                 );
             }
@@ -123,7 +120,17 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             slotTransforms.Clear();
             lodRenderers.Clear();
 
-            return (result, resultPaths, slots);
+            return (result, slots);
+        }
+
+        public static HashSet<string> GetRenedererPaths(WeaponDecalsHost weaponDecalsHost)
+        {
+            var resultPaths = new HashSet<string>();
+            foreach (var rendererData in weaponDecalsHost.Renderers.Values)
+            {
+                resultPaths.Add(rendererData.Path);
+            }
+            return resultPaths;
         }
 
         public static void TryAddRenderer(
@@ -132,7 +139,6 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             Dictionary<Renderer, RendererData> result,
             Dictionary<Transform, string> slotTransforms,
             Transform decalsRoot,
-            HashSet<string> resultPaths,
             Transform weaponPrefabTransform)
         {
             if (!renderer)
@@ -169,7 +175,6 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                 {
                     var rendererToRoot = GetChildToParentMatrix(renderer.transform, decalsRoot);
                     result.Add(renderer, new(rendererToRoot, mesh.bounds, slotPath));
-                    resultPaths.Add(slotPath);
                     return;
                 }
                 if (parentTransform == weaponPrefabTransform)
@@ -177,7 +182,6 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                     var rendererToRoot = GetChildToParentMatrix(renderer.transform, decalsRoot);
                     var path = renderer.name;
                     result.Add(renderer, new(rendererToRoot, mesh.bounds, path));
-                    resultPaths.Add(path);
                     return;
                 }
                 parentTransform = parentTransform.parent;
@@ -2872,12 +2876,9 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                 var itemId = GetOriginalItemId(item.Id);
                 var instanceID = assetPoolObject.gameObject.GetInstanceID();
                 var decalsRoot = GetDecalsRoot(itemType, assetPoolObject);
-                var decalsHost = itemType == ItemType.Weapon && assetPoolObject is WeaponPrefab weaponPrefab
-                    ? new WeaponDecalsHost(decalsRoot, weaponPrefab)
-                    : new SimpleDecalsHost(decalsRoot);
                 var stencilType = GetItemStencilType(itemType);
 
-                CamoEditor = new(new CamoEditor()
+                var camoEditor = new CamoEditor()
                 {
                     Plugin = this,
                     CamoEditorResources = CamoEditorResources,
@@ -2887,11 +2888,24 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                     InstanceID = instanceID,
                     ItemType = itemType,
                     AssetPoolObject = assetPoolObject,
-                    DecalsHost = decalsHost,
                     WeaponPreviewRotator = rotator,
                     PreviewPivot = previewPivot.pivotPosition,
                     StencilType = stencilType,
-                });
+                };
+
+                if (itemType == ItemType.Weapon && assetPoolObject is WeaponPrefab weaponPrefab)
+                {
+                    var decalsHost = new WeaponDecalsHost(decalsRoot, weaponPrefab);
+                    var rendererPaths = WeaponDecalsHost.GetRenedererPaths(decalsHost);
+                    camoEditor.DecalsHost = decalsHost;
+                    camoEditor.RendererPaths = new(rendererPaths);
+                }
+                else
+                {
+                    camoEditor.DecalsHost = new SimpleDecalsHost(decalsRoot);
+                }
+
+                CamoEditor = new(camoEditor);
 
     			Logger.Log(LogLevel.Info, "CamoEditor", "Setup", itemId, itemType);
             }

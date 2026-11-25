@@ -309,6 +309,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
         public ItemType ItemType;
         public AssetPoolObject AssetPoolObject;
         public SimpleDecalsHost DecalsHost; // this editor supports only simple decals hosts (so no skinned meshes)
+        public Option<HashSet<string>> RendererPaths;
         public Transform WeaponPreviewRotator;
         public Vector3 PreviewPivot;
         public byte StencilType;
@@ -518,9 +519,9 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             {
                 if (DecalSettingType == DecalSettingType.Items)
                 {
-                    if (DecalsHost is WeaponDecalsHost weaponDecalsHost)
+                    if (DecalsHost is WeaponDecalsHost weaponDecalsHost && RendererPaths.Some(out var rendererPaths))
                     {
-                        var itemsCount = weaponDecalsHost.RendererPaths.Count;
+                        var itemsCount = rendererPaths.Count;
                         var (_, visibleHeight) = CalculateScrollViewTotalAndVisibleHeight(itemsCount, maxItemsVisible, buttonHeight, smallMargin);
                         return
                             header +
@@ -563,9 +564,9 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             {
                 if (DecalsHost is WeaponDecalsHost weaponDecalsHost)
                 {
-                    if (DecalSettingType == DecalSettingType.Items)
+                    if (DecalSettingType == DecalSettingType.Items && RendererPaths.Some(out var rendererPaths))
                     {
-                        var itemsCount = weaponDecalsHost.RendererPaths.Count;
+                        var itemsCount = rendererPaths.Count;
                         var (_, visibleHeight) = CalculateScrollViewTotalAndVisibleHeight(itemsCount, maxItemsVisible, buttonHeight, smallMargin);
                         return
                             header +
@@ -1257,6 +1258,10 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             {
                 return;
             }
+            if (!RendererPaths.Some(out var rendererPaths))
+            {
+                return;
+            }
 
             {
                 if (GUI.Button(new Rect(x, y, halfBoxWidthButton, buttonHeight), "Enable All"))
@@ -1272,14 +1277,14 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
             var decalsY = y;
 
-            var (totalHeight, visibleHeight) = CalculateScrollViewTotalAndVisibleHeight(weaponDecalsHost.RendererPaths.Count, maxItemsVisible, buttonHeight, smallMargin);
+            var (totalHeight, visibleHeight) = CalculateScrollViewTotalAndVisibleHeight(rendererPaths.Count, maxItemsVisible, buttonHeight, smallMargin);
             var totalRect = new Rect(x, decalsY, boxWidth, totalHeight);
             var visibleRect = new Rect(x, decalsY, boxWidth + 16, visibleHeight);
 
             DrawScrollBar(x + boxWidth + 5, decalsY, totalHeight, visibleHeight, ItemsScrollPosition);
             ItemsScrollPosition = GUI.BeginScrollView(visibleRect, ItemsScrollPosition, totalRect, GUIStyle.none, GUIStyle.none);
 
-            foreach (var rendererPath in weaponDecalsHost.RendererPaths)
+            foreach (var rendererPath in rendererPaths)
             {
                 var buttonBackgroundColor = decalInfo.IsPathIncluded(rendererPath) ? colorIncludedPath : colorExcludedPath;
                 var previousBackgroundColor = GUI.backgroundColor;
@@ -1287,7 +1292,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                 GUI.backgroundColor = buttonBackgroundColor;
                 if (GUI.Button(new Rect(x, y, boxWidth, buttonHeight), rendererPath, CamoEditorStyle.DirectoryButtonStyle))
                 {
-                    Plugin.ToggleIncludedPath(ItemId, decalIndex, decalInfo, rendererPath, weaponDecalsHost.RendererPaths);
+                    Plugin.ToggleIncludedPath(ItemId, decalIndex, decalInfo, rendererPath, rendererPaths);
                 }
                 GUI.backgroundColor = previousBackgroundColor;
                 y += buttonHeight + smallMargin;
