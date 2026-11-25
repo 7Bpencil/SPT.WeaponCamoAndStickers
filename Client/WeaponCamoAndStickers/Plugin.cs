@@ -87,8 +87,10 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
         public static (Dictionary<Renderer, RendererData>, HashSet<string>, Dictionary<Slot, SlotData>) GetRendererTransforms(Transform decalsRoot, AssetPoolObject weaponPrefab, CompoundItem weapon)
         {
-            // insane retarded bullshit and why?
-            // because bsg and modders cant be bothered to setup their items correctly
+            // I would love to use LODGroups or AssetPoolObject.Renderers,
+            // but bsg and modders cant be bothered to setup their items correctly,
+            // most modded items dont have lods, and some renderers are not included in Renderers array,
+            // so we have to brute force via GetComponentsInChildren<MeshRenderer>
 
             var allWeaponContainers = weaponPrefab.ContainerCollectionView.ContainerBones;
 
