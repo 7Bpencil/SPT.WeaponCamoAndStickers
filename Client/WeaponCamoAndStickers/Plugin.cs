@@ -70,7 +70,6 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
         public readonly record struct SlotData
         (
-            Transform SlotBone,
             Matrix4x4 SlotToRoot,
             string Path
         );
@@ -231,7 +230,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
                 var pathNew = Concat(path, slot.ID);
                 var slotToRoot = GetChildToParentMatrix(slotView.Bone, decalsRoot);
-                slots.Add(slot, new(slotView.Bone, slotToRoot, pathNew));
+                slots.Add(slot, new(slotToRoot, pathNew));
                 slotTransforms.Add(slotView.Bone, pathNew);
 
                 if (slotView.Item == null || !slotView.ItemView)
@@ -2389,6 +2388,11 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             }
 
             var allWeaponContainers = weaponPrefab.ContainerCollectionView.ContainerBones;
+            if (!allWeaponContainers.TryGetValue(slot, out var slotView))
+            {
+                return;
+            }
+
             var slotTransforms = SlotTransformsCache;
             if (slot.ContainedItem is CompoundItem compoundItem)
             {
@@ -2408,6 +2412,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                     weaponDecalsHost.Renderers,
                     slotTransforms,
                     slotData,
+                    slotView.Bone,
                     modObjectTransform
                 );
             }
@@ -2421,6 +2426,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             Dictionary<Renderer, WeaponDecalsHost.RendererData> result,
             HashSet<Transform> slotTransforms,
             in WeaponDecalsHost.SlotData slotData,
+            Transform slotBone,
             Transform modObjectTransform)
         {
             if (!renderer)
@@ -2460,7 +2466,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                 }
                 if (parentTransform == modObjectTransform)
                 {
-                    var rendererToSlot = WeaponDecalsHost.GetChildToParentMatrix(renderer.transform, slotData.SlotBone);
+                    var rendererToSlot = WeaponDecalsHost.GetChildToParentMatrix(renderer.transform, slotBone);
                     var rendererToRoot = slotData.SlotToRoot * rendererToSlot;
                     result.Add(renderer, new(rendererToRoot, mesh.bounds, slotData.Path));
                     return;
