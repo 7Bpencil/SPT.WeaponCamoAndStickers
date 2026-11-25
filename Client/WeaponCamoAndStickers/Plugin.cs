@@ -74,6 +74,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             string Path
         );
 
+        // TODO organize data into tree so I can add/remove data easily?
         public readonly Dictionary<Renderer, RendererData> Renderers;
         public readonly HashSet<string> RendererPaths; // TODO only needed for editor
         public readonly Dictionary<Slot, SlotData> Slots;
@@ -504,6 +505,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
         public List<LODGroup> LodsCache = new();
         public Dictionary<Transform, string> SlotPathsCache = new();
         public HashSet<Transform> SlotTransformsCache = new();
+        public List<Slot> RemovedSlotsCache = new();
 
         private void Awake()
         {
@@ -2505,7 +2507,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             }
         }
 
-        public void OnRemoveMod(Firearms firearms, Slot slot)
+        public Option<WeaponDecalsHost> OnRemoveMod_Prefix(Firearms firearms, Slot slot)
         {
             var weaponPrefab = firearms.WeaponPrefab;
             var weapon = new WeaponPrefab_Proxy(weaponPrefab)._weaponData;
@@ -2513,28 +2515,30 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
             if (!ItemsWithDecals.TryGetValue(itemId, out var itemsWithDecals))
             {
-                return;
+                return default;
             }
 
             var instanceID = weaponPrefab.gameObject.GetInstanceID();
             if (!itemsWithDecals.Items.TryGetValue(instanceID, out var itemWithDecals))
             {
-                return;
+                return default;
             }
 
             if (itemWithDecals.DecalsHost is not WeaponDecalsHost weaponDecalsHost)
             {
-                return;
+                return default;
             }
 
             if (!weaponDecalsHost.Slots.ContainsKey(slot))
             {
-                return;
+                return default;
             }
 
 			var viewForSlot = firearms.ContainerCollectionView.GetViewForSlot(slot);
 			var index = viewForSlot.Bone.childCount - 1;
 			var modObject = viewForSlot.Bone.GetChild(index);
+
+            // cleaning soon to be dead renderers
 
             var meshRenderers = Plugin.Instance.MeshRenderersCache;
             modObject.GetComponentsInChildren<MeshRenderer>(includeInactive: true, meshRenderers);
@@ -2546,6 +2550,30 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                 }
             }
             meshRenderers.Clear();
+
+            return new(weaponDecalsHost);
+        }
+
+        public void OnRemoveMod_Postfix(Firearms firearms, Slot slot, WeaponDecalsHost weaponDecalsHost)
+        {
+            var weaponPrefab = firearms.WeaponPrefab;
+
+            // cleaning dead slots
+
+            var allWeaponContainers = weaponPrefab.ContainerCollectionView.ContainerBones;
+            var removedSlots = RemovedSlotsCache;
+            foreach (var cachedSlot in weaponDecalsHost.Slots.Keys)
+            {
+                if (!allWeaponContainers.ContainsKey(cachedSlot))
+                {
+                    removedSlots.Add(cachedSlot);
+                }
+            }
+            foreach (var removedSlot in removedSlots)
+            {
+                weaponDecalsHost.Slots.Remove(removedSlot);
+            }
+            removedSlots.Clear();
         }
 
         public void OnDecalsHostCreated_Item(string itemId, ItemType itemType, AssetPoolObject assetPoolObject)

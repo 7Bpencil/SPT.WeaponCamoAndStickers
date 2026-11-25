@@ -309,9 +309,18 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
         }
 
         [PatchPrefix]
-        private static void Prefix(Firearms __instance, Slot slot)
+        private static void Prefix(out Option<WeaponDecalsHost> __state, Firearms __instance, Slot slot)
 		{
-			Plugin.Instance.OnRemoveMod(__instance, slot);
+			__state = Plugin.Instance.OnRemoveMod_Prefix(__instance, slot);
+		}
+
+        [PatchPostfix]
+        private static void Postfix(Option<WeaponDecalsHost> __state, Firearms __instance, Slot slot)
+		{
+			if (__state.Some(out var state))
+			{
+				Plugin.Instance.OnRemoveMod_Postfix(__instance, slot, state);
+			}
 		}
 	}
 
