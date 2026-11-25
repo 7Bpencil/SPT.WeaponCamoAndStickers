@@ -504,7 +504,6 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
         public List<MeshRenderer> MeshRenderersCache = new();
         public List<LODGroup> LodsCache = new();
         public Dictionary<Transform, string> SlotPathsCache = new();
-        public HashSet<Transform> SlotTransformsCache = new();
         public List<Slot> RemovedSlotsCache = new();
 
         private void Awake()
@@ -2395,10 +2394,11 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                 return;
             }
 
-            var slotTransforms = SlotTransformsCache;
+            var slots = weaponDecalsHost.Slots;
+            var slotTransforms = SlotPathsCache;
             if (slot.ContainedItem is CompoundItem compoundItem)
             {
-                CollectSlots(allWeaponContainers, compoundItem, slotTransforms);
+                CollectSlots(allWeaponContainers, compoundItem, slotData, slotView.Bone, slotData.Path, slots, slotTransforms);
             }
 
             var lodRenderers = WeaponDecalsHost.CollectLowerLODs(modObject, Plugin.Instance.LodsCache);
@@ -2426,7 +2426,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             MeshRenderer renderer,
             HashSet<Renderer> lodRenderers,
             Dictionary<Renderer, WeaponDecalsHost.RendererData> result,
-            HashSet<Transform> slotTransforms,
+            Dictionary<Transform, string> slotTransforms,
             in WeaponDecalsHost.SlotData slotData,
             Transform slotBone,
             Transform modObjectTransform)
@@ -2461,9 +2461,11 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                     // this is bullet renderer, dont paint fucking bullets
                     return;
                 }
-                if (slotTransforms.Contains(parentTransform))
+                if (slotTransforms.TryGetValue(parentTransform, out var slotPath))
                 {
-                    // TODO dont care about subitems for now
+                    var rendererToSlot = WeaponDecalsHost.GetChildToParentMatrix(renderer.transform, slotBone);
+                    var rendererToRoot = slotData.SlotToRoot * rendererToSlot;
+                    result.Add(renderer, new(rendererToRoot, mesh.bounds, slotPath));
                     return;
                 }
                 if (parentTransform == modObjectTransform)
@@ -2480,7 +2482,11 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
         public static void CollectSlots(
             Dictionary<IContainer, ContainerCollectionView.SlotView> allWeaponContainers,
             CompoundItem compoundItem,
-            HashSet<Transform> slotTransforms)
+            in WeaponDecalsHost.SlotData rootSlotData,
+            Transform rootSlotTransform,
+            string path,
+            Dictionary<Slot, WeaponDecalsHost.SlotData> slots,
+            Dictionary<Transform, string> slotTransforms)
         {
             foreach (var slot in compoundItem.Slots)
             {
@@ -2493,7 +2499,11 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                     continue;
                 }
 
-                slotTransforms.Add(slotView.Bone);
+                var pathNew = WeaponDecalsHost.Concat(path, slot.ID);
+                var slotToRootSlot = WeaponDecalsHost.GetChildToParentMatrix(slotView.Bone, rootSlotTransform); // TODO not sure if its correct
+                var slotToRoot = rootSlotData.SlotToRoot * slotToRootSlot;
+                slots.Add(slot, new(slotToRoot, pathNew));
+                slotTransforms.Add(slotView.Bone, pathNew);
 
                 if (slotView.Item == null || !slotView.ItemView)
                 {
@@ -2502,7 +2512,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
                 if (slotView.Item is CompoundItem childCompoundItem)
                 {
-                    CollectSlots(allWeaponContainers, childCompoundItem, slotTransforms);
+                    CollectSlots(allWeaponContainers, childCompoundItem, rootSlotData, rootSlotTransform, pathNew, slots, slotTransforms);
                 }
             }
         }
