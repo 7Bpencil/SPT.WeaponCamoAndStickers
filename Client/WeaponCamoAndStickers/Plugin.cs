@@ -75,7 +75,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
         );
 
         public readonly Dictionary<Renderer, RendererData> Renderers;
-        public readonly HashSet<string> RendererPaths;
+        public readonly HashSet<string> RendererPaths; // TODO only needed for editor
         public readonly Dictionary<Slot, SlotData> Slots;
 
         public WeaponDecalsHost(Transform decalsRoot, WeaponPrefab weaponPrefab) : base(decalsRoot)
