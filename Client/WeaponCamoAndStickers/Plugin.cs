@@ -95,7 +95,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             var result = new Dictionary<Renderer, RendererData>();
             var resultPaths = new HashSet<string>();
             var slots = new Dictionary<Slot, SlotData>(allWeaponContainers.Count);
-            var slotTransforms = new Dictionary<Transform, string>(allWeaponContainers.Count);
+            var slotTransforms = Plugin.Instance.SlotPathsCache;
 
             CollectSlots(allWeaponContainers, weapon, decalsRoot, "", slots, slotTransforms);
 
@@ -117,6 +117,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                 );
             }
             meshRenderers.Clear();
+            slotTransforms.Clear();
 
             return (result, resultPaths, slots);
         }
@@ -500,6 +501,8 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
         public List<MeshRenderer> MeshRenderersCache = new();
         public List<LODGroup> LodsCache = new();
+        public Dictionary<Transform, string> SlotPathsCache = new();
+        public HashSet<Transform> SlotTransformsCache = new();
 
         private void Awake()
         {
@@ -2384,7 +2387,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             }
 
             var allWeaponContainers = weaponPrefab.ContainerCollectionView.ContainerBones;
-            var slotTransforms = new HashSet<Transform>(allWeaponContainers.Count);
+            var slotTransforms = SlotTransformsCache;
             if (slot.ContainedItem is CompoundItem compoundItem)
             {
                 CollectSlots(allWeaponContainers, compoundItem, slotTransforms);
@@ -2407,6 +2410,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                 );
             }
             meshRenderers.Clear();
+            slotTransforms.Clear();
         }
 
         public static void TryAddRenderer(
