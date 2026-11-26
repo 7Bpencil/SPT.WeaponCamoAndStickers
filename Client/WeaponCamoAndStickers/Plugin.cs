@@ -42,20 +42,39 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
     public interface IDecalsHost
     {
         public Transform GetDecalRoot(string bone);
+        public int GetGameObjectLayer();
+        public (Vector3, float) GetBoundingSphere();
     }
 
     public class SimpleDecalsHost : IDecalsHost
     {
         public readonly Transform DecalsRoot;
+        public readonly Vector3 PivotOffset;
 
-        public SimpleDecalsHost(Transform decalsRoot)
+        public SimpleDecalsHost(ItemType itemType, AssetPoolObject assetPoolObject)
         {
-            DecalsRoot = decalsRoot;
+            DecalsRoot = Plugin.GetDecalsRoot(itemType, assetPoolObject);
+            if (assetPoolObject.TryGetComponent<PreviewPivot>(out var previewPivot))
+            {
+                var pivotPositionWorld = assetPoolObject.transform.TransformPoint(previewPivot.pivotPosition);
+                PivotOffset = DecalsRoot.InverseTransformPoint(pivotPositionWorld);
+            }
         }
 
         public Transform GetDecalRoot(string bone)
         {
             return DecalsRoot;
+        }
+
+        public int GetGameObjectLayer()
+        {
+            return DecalsRoot.gameObject.layer;
+        }
+
+        public (Vector3, float) GetBoundingSphere()
+        {
+			var center = DecalsRoot.TransformPoint(PivotOffset);
+            return (center, 1); // sphere of 1m radius around item pivot point
         }
     }
 
@@ -78,10 +97,10 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
         public readonly Dictionary<Renderer, RendererData> Renderers;
         public readonly Dictionary<Slot, SlotData> Slots;
 
-        public WeaponDecalsHost(Transform decalsRoot, WeaponPrefab weaponPrefab) : base(decalsRoot)
+        public WeaponDecalsHost(ItemType itemType, WeaponPrefab weaponPrefab) : base(itemType, weaponPrefab)
         {
             var weapon = new WeaponPrefab_Proxy(weaponPrefab)._weaponData;
-            (Renderers, Slots) = GetRendererTransforms(decalsRoot, weaponPrefab, weapon);
+            (Renderers, Slots) = GetRendererTransforms(DecalsRoot, weaponPrefab, weapon);
         }
 
         public static (Dictionary<Renderer, RendererData>, Dictionary<Slot, SlotData>) GetRendererTransforms(Transform decalsRoot, AssetPoolObject weaponPrefab, CompoundItem weapon)
@@ -270,9 +289,9 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
         public readonly Transform DefaultDecalsRoot;
         public readonly Skeleton Skeleton;
 
-        public SkinnedDecalsHost(Transform defaultDecalsRoot, Skeleton skeleton)
+        public SkinnedDecalsHost(Skeleton skeleton, string defaultBonePath = "Root_Joint/Base HumanPelvis")
         {
-            DefaultDecalsRoot = defaultDecalsRoot;
+            DefaultDecalsRoot = skeleton.Bones[defaultBonePath];
             Skeleton = skeleton;
         }
 
@@ -288,6 +307,16 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             }
 
             return DefaultDecalsRoot;
+        }
+
+        public int GetGameObjectLayer()
+        {
+            return DefaultDecalsRoot.gameObject.layer;
+        }
+
+        public (Vector3, float) GetBoundingSphere()
+        {
+            return (DefaultDecalsRoot.position, 1); // 1m radius sphere around pelvis
         }
     }
 
@@ -2361,8 +2390,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                 return;
             }
 
-            var decalsRoot = GetDecalsRoot(itemType, weaponPrefab);
-            var decalsHost = new WeaponDecalsHost(decalsRoot, weaponPrefab);
+            var decalsHost = new WeaponDecalsHost(itemType, weaponPrefab);
             OnDecalsHostCreated(itemId, instanceID, decalsHost, itemsWithDecals);
         }
 
@@ -2622,8 +2650,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                 return;
             }
 
-            var decalsRoot = GetDecalsRoot(itemType, assetPoolObject);
-            var decalsHost = new SimpleDecalsHost(decalsRoot);
+            var decalsHost = new SimpleDecalsHost(itemType, assetPoolObject);
             OnDecalsHostCreated(itemId, instanceID, decalsHost, itemsWithDecals);
         }
 
@@ -2722,7 +2749,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                 return;
             }
 
-			var decalsHost = new SkinnedDecalsHost(skin.transform, skeleton);
+			var decalsHost = new SkinnedDecalsHost(skeleton);
 			OnDecalsHostCreated(itemId, instanceID, decalsHost, itemsWithDecals);
         }
 
@@ -2739,7 +2766,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             if (DressesWaitingToBeSkinned.Remove(instanceID, out var itemId) &&
                 ItemsWithDecals.TryGetValue(itemId, out var itemsWithDecals))
             {
-				var decalsHost = new SkinnedDecalsHost(gameObject.transform, playerBody.SkeletonRootJoint);
+				var decalsHost = new SkinnedDecalsHost(playerBody.SkeletonRootJoint);
 				OnDecalsHostCreated(itemId, instanceID, decalsHost, itemsWithDecals);
                 Logger.Log(LogLevel.Info, "Dress", "Equipped", itemId, instanceID);
             }
@@ -2869,7 +2896,6 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                 var runtimeGizmos = editorCamera.gameObject.AddComponent<RuntimeGizmos>();
                 var itemId = GetOriginalItemId(item.Id);
                 var instanceID = assetPoolObject.gameObject.GetInstanceID();
-                var decalsRoot = GetDecalsRoot(itemType, assetPoolObject);
                 var stencilType = GetItemStencilType(itemType);
 
                 var camoEditor = new CamoEditor()
@@ -2889,14 +2915,14 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
                 if (itemType == ItemType.Weapon && assetPoolObject is WeaponPrefab weaponPrefab)
                 {
-                    var decalsHost = new WeaponDecalsHost(decalsRoot, weaponPrefab);
+                    var decalsHost = new WeaponDecalsHost(itemType, weaponPrefab);
                     var rendererPaths = WeaponDecalsHost.GetRenedererPaths(decalsHost);
                     camoEditor.DecalsHost = decalsHost;
                     camoEditor.RendererPaths = new(rendererPaths);
                 }
                 else
                 {
-                    camoEditor.DecalsHost = new SimpleDecalsHost(decalsRoot);
+                    camoEditor.DecalsHost = new SimpleDecalsHost(itemType, assetPoolObject);
                 }
 
                 CamoEditor = new(camoEditor);

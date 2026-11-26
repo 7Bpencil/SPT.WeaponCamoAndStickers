@@ -9,6 +9,43 @@ using UnityEngine.Rendering;
 
 namespace SevenBoldPencil.WeaponCamoAndStickers
 {
+	public readonly struct ViewFrustum
+	{
+	    public readonly Matrix4x4 View;
+	    public readonly float Near, Far, TanH, TanV, SecH, SecV;
+		public readonly int CullingMask;
+
+		public ViewFrustum(Camera camera)
+		{
+	        View = camera.worldToCameraMatrix;
+	        Near = camera.nearClipPlane;
+	        Far = camera.farClipPlane;
+			CullingMask = camera.cullingMask;
+
+	        var p = camera.projectionMatrix;
+
+            TanH = Mathf.Abs(1f / p.m00);
+            TanV = Mathf.Abs(1f / p.m11);
+            SecH = Mathf.Sqrt(1f + TanH * TanH);
+            SecV = Mathf.Sqrt(1f + TanV * TanV);
+		}
+
+		public static bool TestSphere(in ViewFrustum viewFrustum, Vector3 c, float r)
+		{
+	        var p = viewFrustum.View.MultiplyPoint3x4(c);
+	        var z = -p.z;
+	        if (z + r < viewFrustum.Near || z - r > viewFrustum.Far) return false;
+            if (Mathf.Abs(p.x) > z * viewFrustum.TanH + r * viewFrustum.SecH) return false;
+            if (Mathf.Abs(p.y) > z * viewFrustum.TanV + r * viewFrustum.SecV) return false;
+			return true;
+		}
+
+		public static bool TestLayer(int cullingMask, int layer)
+	    {
+	        return (cullingMask & (1 << layer)) != 0;
+	    }
+	}
+
 	public class DecalRenderer
 	{
 		public static readonly int int_2 = Shader.PropertyToID("_NormalsCopy");
@@ -70,21 +107,34 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 			// InstanceIdToItemId lists only actually spawned instances,
 			// so iterating over it is more optimal
 
+			var viewFrustum = new ViewFrustum(currentCamera);
 			foreach (var (instanceID, itemId) in InstanceIdToItemId)
 			{
 				if (ItemsWithDecals.TryGetValue(itemId, out var itemsWithDecals) &&
 					itemsWithDecals.Items.TryGetValue(instanceID, out var itemWithDecals))
 				{
-					// TODO some simple culling
 					var decalsInfo = itemsWithDecals.DecalsInfo;
-					DrawDecalsOnItem(itemWithDecals, decalsInfo, buffer);
+					DrawDecalsOnItem(itemWithDecals, decalsInfo, viewFrustum, buffer);
 				}
 			}
 		}
 
-		private void DrawDecalsOnItem(ItemWithDecals itemWithDecals, List<DecalInfo> decalsInfo, CommandBuffer buffer)
+		private void DrawDecalsOnItem(ItemWithDecals itemWithDecals, List<DecalInfo> decalsInfo, in ViewFrustum viewFrustum, CommandBuffer buffer)
 		{
-			if (itemWithDecals.DecalsHost is WeaponDecalsHost weaponDecalsHost)
+			var decalsHost = itemWithDecals.DecalsHost;
+			var layer = decalsHost.GetGameObjectLayer();
+			if (!ViewFrustum.TestLayer(viewFrustum.CullingMask, layer))
+			{
+				return;
+			}
+
+			var (bsCenter, bsRadius) = decalsHost.GetBoundingSphere();
+			if (!ViewFrustum.TestSphere(viewFrustum, bsCenter, bsRadius))
+			{
+				return;
+			}
+
+			if (decalsHost is WeaponDecalsHost weaponDecalsHost)
 			{
 				DrawDecalsOnItem_Mesh(weaponDecalsHost, itemWithDecals, decalsInfo, buffer);
 			}

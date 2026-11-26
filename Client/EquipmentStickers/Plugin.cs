@@ -267,7 +267,7 @@ namespace SevenBoldPencil.EquipmentStickers
 
             var itemId = profileId + skinId;
             var instanceID = skin.gameObject.GetInstanceID();
-			var decalsHost = new SkinnedDecalsHost(skin.transform, playerBody.SkeletonRootJoint);
+			var decalsHost = new SkinnedDecalsHost(playerBody.SkeletonRootJoint);
 
             Logger.Log(LogLevel.Info, "CamoEditor", "Setup skin", itemId, instanceID);
 
@@ -312,7 +312,7 @@ namespace SevenBoldPencil.EquipmentStickers
 
 			var itemId = item.Id;
 			var instanceID = model.GetInstanceID();
-			var decalsHost = new SkinnedDecalsHost(assetPoolObject.transform, playerBody.SkeletonRootJoint);
+			var decalsHost = new SkinnedDecalsHost(playerBody.SkeletonRootJoint);
             var stencilType = BigPlugin.GetItemStencilType(itemType);
 
             Logger.Log(LogLevel.Info, "CamoEditor", "Setup item", itemId, instanceID);
