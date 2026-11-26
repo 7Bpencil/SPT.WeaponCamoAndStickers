@@ -82,18 +82,6 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 			}
 		}
 
-		private void DrawDecalsOnItem(string itemId, CommandBuffer buffer)
-		{
-			if (ItemsWithDecals.TryGetValue(itemId, out var itemsWithDecals))
-			{
-				var decalsInfo = itemsWithDecals.DecalsInfo;
-				foreach (var itemWithDecals in itemsWithDecals.Items.Values)
-				{
-					DrawDecalsOnItem(itemWithDecals, decalsInfo, buffer);
-				}
-			}
-		}
-
 		private void DrawDecalsOnItem(ItemWithDecals itemWithDecals, List<DecalInfo> decalsInfo, CommandBuffer buffer)
 		{
 			if (itemWithDecals.DecalsHost is WeaponDecalsHost weaponDecalsHost)

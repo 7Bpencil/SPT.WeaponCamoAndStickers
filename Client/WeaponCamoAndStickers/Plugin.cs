@@ -2703,12 +2703,6 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 			return weaponPrefab.Hierarchy.GetTransform(ECharacterWeaponBones.weapon);
 		}
 
-        // TODO add ability to select attachment point (ECharacterWeaponBones.weapon or EWeaponModType.mod_magazine)
-        // public static Transform GetModTransform(WeaponPrefab weaponPrefab, EWeaponModType modType)
-        // {
-        //     return TransformTools.FindTransformRecursive(weaponPrefab.Hierarchy.GetTransform(ECharacterWeaponBones.Weapon_root), modType.ToString()).GetChild(0).transform;
-        // }
-
         public void OnSkinCreated(string profileId, string skinId, LoddedSkin skin, Skeleton skeleton)
         {
     		// opposite to other items skinId is the same for all players,
