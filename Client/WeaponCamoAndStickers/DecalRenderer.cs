@@ -77,36 +77,36 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 				{
 					// TODO some simple culling
 					var decalsInfo = itemsWithDecals.DecalsInfo;
-					DrawDecalsOnItem(itemWithDecals, decalsInfo, currentCamera, buffer);
+					DrawDecalsOnItem(itemWithDecals, decalsInfo, buffer);
 				}
 			}
 		}
 
-		private void DrawDecalsOnItem(string itemId, Camera currentCamera, CommandBuffer buffer)
+		private void DrawDecalsOnItem(string itemId, CommandBuffer buffer)
 		{
 			if (ItemsWithDecals.TryGetValue(itemId, out var itemsWithDecals))
 			{
 				var decalsInfo = itemsWithDecals.DecalsInfo;
 				foreach (var itemWithDecals in itemsWithDecals.Items.Values)
 				{
-					DrawDecalsOnItem(itemWithDecals, decalsInfo, currentCamera, buffer);
+					DrawDecalsOnItem(itemWithDecals, decalsInfo, buffer);
 				}
 			}
 		}
 
-		private void DrawDecalsOnItem(ItemWithDecals itemWithDecals, List<DecalInfo> decalsInfo, Camera currentCamera, CommandBuffer buffer)
+		private void DrawDecalsOnItem(ItemWithDecals itemWithDecals, List<DecalInfo> decalsInfo, CommandBuffer buffer)
 		{
 			if (itemWithDecals.DecalsHost is WeaponDecalsHost weaponDecalsHost)
 			{
-				DrawDecalsOnItem_Mesh(weaponDecalsHost, itemWithDecals, decalsInfo, currentCamera, buffer);
+				DrawDecalsOnItem_Mesh(weaponDecalsHost, itemWithDecals, decalsInfo, buffer);
 			}
 			else
 			{
-				DrawDecalsOnItem_Box(itemWithDecals, decalsInfo, currentCamera, buffer);
+				DrawDecalsOnItem_Box(itemWithDecals, decalsInfo, buffer);
 			}
 		}
 
-		private void DrawDecalsOnItem_Box(ItemWithDecals itemWithDecals, List<DecalInfo> decalsInfo, Camera currentCamera, CommandBuffer buffer)
+		private void DrawDecalsOnItem_Box(ItemWithDecals itemWithDecals, List<DecalInfo> decalsInfo, CommandBuffer buffer)
 		{
 			var decals = itemWithDecals.Decals;
 			for (var i = 0; i < decals.Count; i++)
@@ -168,7 +168,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 			buffer.DrawMesh(Cube, resultMatrix, material);
 		}
 
-		private void DrawDecalsOnItem_Mesh(WeaponDecalsHost weaponDecalsHost, ItemWithDecals itemWithDecals, List<DecalInfo> decalsInfo, Camera currentCamera, CommandBuffer buffer)
+		private void DrawDecalsOnItem_Mesh(WeaponDecalsHost weaponDecalsHost, ItemWithDecals itemWithDecals, List<DecalInfo> decalsInfo, CommandBuffer buffer)
 		{
 			var decals = itemWithDecals.Decals;
 			for (var i = 0; i < decals.Count; i++)
