@@ -723,7 +723,6 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             // new Patch_BotCreatorClient_CreateBot().Enable(); // TODO disabled while I am figuring out optimization
             new Patch_ItemIconCreator_GetItemIcon().Enable();
             new Patch_IconsHash_GetItemHash().Enable();
-            new Patch_IconsHash_HashForItem().Enable();
 
             TryEnableFikaSupport(assemblyDir);
             TryEnablePackNStrapSupport();

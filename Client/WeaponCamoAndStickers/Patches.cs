@@ -560,9 +560,15 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
         [PatchPrefix]
 		public static bool Prefix(ItemIconCreator __instance, ref ItemIcon __result, Item item, in IntVec2 size, bool forcedGeneration = false)
 		{
-			// all items go through custom route, its simpler that way
-			__result = GetItemIcon(__instance, item, size);
-			return false;
+			// only items with decals go through custom route
+			if (Plugin.Instance.CanItemHaveDecals(item) &&
+				Plugin.Instance.GetDecalsCount(item.Id) > 0)
+			{
+				__result = GetItemIcon(__instance, item, size);
+				return false;
+			}
+
+			return true;
 		}
 
 		// everything below is mostly copy-paste of original methods, read comments to know what changed
@@ -745,8 +751,6 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 		}
 	}
 
-	// sadly postfixing GetItemHash and HashForItem is not enough,
-	// full solution is to rewrite entire GetItemHash method chain
 	public class Patch_IconsHash_GetItemHash : ModulePatch
 	{
         protected override MethodBase GetTargetMethod()
@@ -773,25 +777,6 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 			var saveTimeOffset = saveTime - newStartPointOffset;
 			var saveTimeOffsetSeconds = (int)(saveTimeOffset / 1000);
 			return saveTimeOffsetSeconds;
-		}
-	}
-
-	public class Patch_IconsHash_HashForItem : ModulePatch
-	{
-        protected override MethodBase GetTargetMethod()
-        {
-            return AccessTools.Method(typeof(IconsHash), nameof(IconsHash.HashForItem));
-        }
-
-        [PatchPostfix]
-        public static void Postfix(Item item, ref int __result)
-		{
-			if (Plugin.Instance.CanItemHaveDecals(item) &&
-				Plugin.Instance.GetDecalsInfo(item.Id).Some(out var decalsInfo) &&
-				decalsInfo.Count > 0)
-			{
-				__result ^= Patch_IconsHash_GetItemHash.GetSaveTimeInt(decalsInfo[0].SaveTime) / 2;
-			}
 		}
 	}
 }
