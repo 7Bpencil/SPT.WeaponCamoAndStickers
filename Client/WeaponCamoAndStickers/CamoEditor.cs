@@ -309,7 +309,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
         public ItemType ItemType;
         public AssetPoolObject AssetPoolObject;
         public SimpleDecalsHost DecalsHost; // this editor supports only simple decals hosts (so no skinned meshes)
-        public Option<HashSet<string>> RendererPaths;
+        public Option<List<WeaponDecalsHost.RendererPath>> RendererPaths;
         public Transform WeaponPreviewRotator;
         public Vector3 PreviewPivot;
         public byte StencilType;
@@ -347,6 +347,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
         public static readonly Rect colorPickerRect = new(0, 252, 230, 304);
         public static readonly Color colorExcludedPath = new(1, 0.4f, 0.4f);
         public static readonly Color colorIncludedPath = new(0.3f, 1.0f, 0.3f);
+        public static readonly Color colorHierarchy = new(0.225f, 0.225f, 0.225f);
 
         public static Rect GetDefaultWindowRect()
         {
@@ -1286,13 +1287,18 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
             foreach (var rendererPath in rendererPaths)
             {
-                var buttonBackgroundColor = decalInfo.IsPathIncluded(rendererPath) ? colorIncludedPath : colorExcludedPath;
+                var buttonBackgroundColor = decalInfo.IsPathIncluded(rendererPath.FullPath) ? colorIncludedPath : colorExcludedPath;
                 var previousBackgroundColor = GUI.backgroundColor;
 
+                DrawOlderRelativesDownIcons(x, y, rendererPath);
+                DrawSiblingsDownIcon(x, y, rendererPath);
+
+                var offset = rendererPath.Depth * bigMargin;
+
                 GUI.backgroundColor = buttonBackgroundColor;
-                if (GUI.Button(new Rect(x, y, boxWidth, buttonHeight), rendererPath, CamoEditorStyle.DirectoryButtonStyle))
+                if (GUI.Button(new Rect(x + offset, y, boxWidth - offset, buttonHeight), rendererPath.ShortPath, CamoEditorStyle.DirectoryButtonStyle))
                 {
-                    Plugin.ToggleIncludedPath(ItemId, decalIndex, decalInfo, rendererPath, rendererPaths);
+                    Plugin.ToggleIncludedPath(ItemId, decalIndex, decalInfo, rendererPath.FullPath, rendererPaths);
                 }
                 GUI.backgroundColor = previousBackgroundColor;
                 y += buttonHeight + smallMargin;
@@ -1300,6 +1306,41 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             y += visibleHeight + bigMargin;
 
             GUI.EndScrollView();
+        }
+
+        private void DrawSiblingsDownIcon(int x, int y, in WeaponDecalsHost.RendererPath path)
+        {
+            if (path.Depth == 0)
+            {
+                return;
+            }
+
+            var offset = (path.Depth - 1) * bigMargin;
+
+            DrawColor(new Rect(x + offset, y + 15, 10, 3), colorHierarchy);
+
+            if (path.HasSiblingsDown)
+            {
+                DrawColor(new Rect(x + offset, y, 3, buttonHeight + smallMargin), colorHierarchy);
+            }
+            else
+            {
+                DrawColor(new Rect(x + offset, y, 3, 15 + 3), colorHierarchy);
+            }
+        }
+
+        private void DrawOlderRelativesDownIcons(int x, int y, in WeaponDecalsHost.RendererPath path)
+        {
+            if (path.Depth == 0)
+            {
+                return;
+            }
+
+            foreach (var depth in path.OlderRelativesDown)
+            {
+                var offset = (depth - 1) * bigMargin;
+                DrawColor(new Rect(x + offset, y, 3, buttonHeight + smallMargin), colorHierarchy);
+            }
         }
 
         private void DrawDecalEditUI_Texture(int x, ref int y, int decalIndex, DecalInfo decalInfo, Decal decal)

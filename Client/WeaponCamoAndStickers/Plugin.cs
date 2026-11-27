@@ -93,7 +93,6 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             string Path
         );
 
-        // TODO organize data into tree so I can add/remove data easily?
         public readonly Dictionary<Renderer, RendererData> Renderers;
         public readonly Dictionary<Slot, SlotData> Slots;
 
@@ -142,14 +141,113 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             return (result, slots);
         }
 
-        public static HashSet<string> GetRenedererPaths(WeaponDecalsHost weaponDecalsHost)
+        public readonly record struct RendererPathEarly
+        (
+            string FullPath,
+            string ShortPath,
+            int Depth
+        );
+
+        public readonly record struct RendererPath
+        (
+            string FullPath,
+            string ShortPath,
+            int Depth,
+            bool HasSiblingsDown,
+            List<int> OlderRelativesDown
+        );
+
+        public static List<RendererPath> GetRendererPaths(WeaponDecalsHost weaponDecalsHost)
         {
-            var resultPaths = new HashSet<string>();
+            var set = new HashSet<string>();
             foreach (var rendererData in weaponDecalsHost.Renderers.Values)
             {
-                resultPaths.Add(rendererData.Path);
+                set.Add(rendererData.Path);
             }
-            return resultPaths;
+
+            var list = new List<string>(set);
+            list.Sort();
+
+            var rootRenderers = new List<string>();
+            var childRenderers = new List<RendererPathEarly>();
+            foreach (var path in list)
+            {
+                if (path.StartsWith("mod"))
+                {
+                    var split = path.Split("/");
+                    childRenderers.Add(new(path, split[^1], split.Length - 1));
+                }
+                else
+                {
+                    rootRenderers.Add(path);
+                }
+            }
+
+            var result = new List<RendererPath>(rootRenderers.Count + childRenderers.Count);
+            foreach (var path in rootRenderers)
+            {
+                result.Add(new(path, path, 0, false, null));
+            }
+            for (var i = 0; i < childRenderers.Count; i++)
+            {
+                var child = childRenderers[i];
+                var hasSiblingsDown = SearchForSiblingDown(i, child.Depth, childRenderers);
+                var olderRelativesDown = SearchForOlderRelativesDown(i, child.Depth, childRenderers);
+                result.Add(new(child.FullPath, child.ShortPath, child.Depth, hasSiblingsDown, olderRelativesDown));
+            }
+            return result;
+        }
+
+        // if theres a path with lower level, then theres no siblings, so └
+        // if theres a path with the same level, then we met a sibling ├
+        // if theres only paths with lower levels, then we only have children: └
+        public static bool SearchForSiblingDown(int i, int targetDepth, List<RendererPathEarly> childRenderers)
+        {
+            if (targetDepth == 0)
+            {
+                return false;
+            }
+            for (var k = i + 1; k < childRenderers.Count; k++)
+            {
+                var childDown = childRenderers[k];
+                if (childDown.Depth < targetDepth)
+                {
+                    return false;
+                }
+                if (childDown.Depth == targetDepth)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        // if depth > 1 then there can be additional │ on the left
+        // scan down and check if theres any lower path with depth > 0,
+        // if there is, add it depth to the list
+        public static List<int> SearchForOlderRelativesDown(int i, int targetDepth, List<RendererPathEarly> childRenderers)
+        {
+            if (targetDepth == 0)
+            {
+                return null;
+            }
+            var result = new List<int>();
+            var lowestRelativeDepth = targetDepth;
+            for (var k = i + 1; k < childRenderers.Count; k++)
+            {
+                var childDown = childRenderers[k];
+                if (childDown.Depth == 0)
+                {
+                    // we met root slot which breaks the line
+                    break;
+                }
+                if (childDown.Depth < lowestRelativeDepth)
+                {
+                    lowestRelativeDepth = childDown.Depth;
+                    result.Add(childDown.Depth);
+                }
+            }
+            return result;
         }
 
         public static void TryAddRenderer(
@@ -2245,7 +2343,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             ApplyMaskUV(itemId, decalIndex);
         }
 
-        public static void ToggleIncludedPath(string itemId, int decalIndex, DecalInfo decalInfo, string path, HashSet<string> paths)
+        public static void ToggleIncludedPath(string itemId, int decalIndex, DecalInfo decalInfo, string path, List<WeaponDecalsHost.RendererPath> paths)
         {
             if (decalInfo.IncludedPathsOption.Some(out var includedPaths))
             {
@@ -2253,7 +2351,11 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             }
             else
             {
-                var newIncludedPaths = new HashSet<string>(paths);
+                var newIncludedPaths = new HashSet<string>(paths.Count);
+                foreach (var rootPath in paths)
+                {
+                    newIncludedPaths.Add(rootPath.FullPath);
+                }
                 newIncludedPaths.Remove(path);
                 decalInfo.IncludedPathsOption = new(newIncludedPaths);
             }
@@ -2916,7 +3018,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                 if (itemType == ItemType.Weapon && assetPoolObject is WeaponPrefab weaponPrefab)
                 {
                     var decalsHost = new WeaponDecalsHost(itemType, weaponPrefab);
-                    var rendererPaths = WeaponDecalsHost.GetRenedererPaths(decalsHost);
+                    var rendererPaths = WeaponDecalsHost.GetRendererPaths(decalsHost);
                     camoEditor.DecalsHost = decalsHost;
                     camoEditor.RendererPaths = new(rendererPaths);
                 }
