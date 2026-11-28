@@ -432,7 +432,7 @@ namespace SevenBoldPencil.EquipmentStickers
                 var totalRect = new Rect(x, decalsY, boxWidth, totalHeight);
                 var visibleRect = new Rect(x, decalsY, boxWidth + 16, visibleHeight);
 
-                BigCamoEditor.DrawScrollBar(x + boxWidth + 5, decalsY, totalHeight, visibleHeight, DecalsScrollPosition);
+                DecalsScrollPosition.y = BigCamoEditor.DrawScrollBar(x + boxWidth + 3, decalsY, totalHeight, visibleHeight, DecalsScrollPosition.y, CamoEditorStyle);
                 DecalsScrollPosition = GUI.BeginScrollView(visibleRect, DecalsScrollPosition, totalRect, GUIStyle.none, GUIStyle.none);
 
                 for (var i = 0; i < decalsInfo.Count; i++)

@@ -457,13 +457,16 @@ namespace SevenBoldPencil.MaterialEditor
             var totalRect = new Rect(0, scrollRectY, boxWidth + bigMargin, totalHeight);
             var visibleRect = new Rect(0, scrollRectY, boxWidth + bigMargin + 16, visibleHeight);
 
+            var hasScrollBar = totalHeight > visibleHeight;
+            var separatorWidth = hasScrollBar ? windowWidth - bigMargin + 3 : windowWidth; // keep it flush with right side
+            MaterialsScrollPosition.y = BigCamoEditor.DrawScrollBar(bigMargin + boxWidth + 3, scrollRectY, totalHeight, visibleHeight, MaterialsScrollPosition.y, CamoEditorStyle);
             MaterialsScrollPosition = GUI.BeginScrollView(visibleRect, MaterialsScrollPosition, totalRect, GUIStyle.none, GUIStyle.none);
 
             for (var i = 0; i < Items.Count - 1; i++)
             {
                 var item = Items[i];
                 DrawItemMaterials(ref x, ref y, i, item);
-                BigCamoEditor.DrawColor(new Rect(0, y, windowWidth, smallMargin), separatorColor);
+                BigCamoEditor.DrawColor(new Rect(0, y, separatorWidth, smallMargin), separatorColor);
                 y += smallMargin;
             }
             {
@@ -473,9 +476,6 @@ namespace SevenBoldPencil.MaterialEditor
             }
 
             GUI.EndScrollView();
-
-            BigCamoEditor.DrawScrollBar(bigMargin + boxWidth + 5, scrollRectY, totalHeight, visibleHeight, MaterialsScrollPosition, drawBackground:false);
-
 			GUI.DragWindow();
         }
 

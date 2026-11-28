@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using EFT.AssetsManager;
+using HarmonyLib;
 using SevenBoldPencil.Common;
 using System;
 using System.Collections.Generic;
@@ -102,6 +103,16 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             alignment = TextAnchor.MiddleLeft,
             clipping = TextClipping.Clip,
             wordWrap = false,
+        };
+
+        public GUIStyle VerticalScrollbarSliderStyle = new(currentSkin.verticalScrollbar)
+        {
+            fixedWidth = scrollBarWidth,
+        };
+
+        public GUIStyle VerticalScrollbarThumbStyle = new(currentSkin.verticalScrollbarThumb)
+        {
+            fixedWidth = scrollBarWidth,
         };
 
         public GUIContent DeleteDecal = new(resources.DeleteIcon, "Delete");
@@ -281,7 +292,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
         public static readonly Color backgroundColor = new(0.15f, 0.15f, 0.15f);
         public static readonly Color separatorColor = new(0.1f, 0.1f, 0.1f);
         public static readonly Color scrollBarHandleColor = new(0.72f, 0.76f, 0.79f);
-        public const int scrollBarWidth = 4;
+        public const int scrollBarWidth = 8;
 
         public static readonly string[] DecalSettingsToolbar_Paint_Weapons = ["Items", "Texture", "Mask"];
         public static readonly string[] DecalSettingsToolbar_Eraser_Weapons = ["Items", "Mask"];
@@ -750,7 +761,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                 var totalRect = new Rect(x, decalsY, boxWidth, totalHeight);
                 var visibleRect = new Rect(x, decalsY, boxWidth + 16, visibleHeight);
 
-                DrawScrollBar(x + boxWidth + 5, decalsY, totalHeight, visibleHeight, DecalsScrollPosition);
+                DecalsScrollPosition.y = DrawScrollBar(x + boxWidth + 3, decalsY, totalHeight, visibleHeight, DecalsScrollPosition.y, CamoEditorStyle);
                 DecalsScrollPosition = GUI.BeginScrollView(visibleRect, DecalsScrollPosition, totalRect, GUIStyle.none, GUIStyle.none);
 
                 for (var i = 0; i < decalsInfo.Count; i++)
@@ -1282,7 +1293,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             var totalRect = new Rect(x, decalsY, boxWidth, totalHeight);
             var visibleRect = new Rect(x, decalsY, boxWidth + 16, visibleHeight);
 
-            DrawScrollBar(x + boxWidth + 5, decalsY, totalHeight, visibleHeight, ItemsScrollPosition);
+            ItemsScrollPosition.y = DrawScrollBar(x + boxWidth + 3, decalsY, totalHeight, visibleHeight, ItemsScrollPosition.y, CamoEditorStyle);
             ItemsScrollPosition = GUI.BeginScrollView(visibleRect, ItemsScrollPosition, totalRect, GUIStyle.none, GUIStyle.none);
 
             foreach (var rendererPath in rendererPaths)
@@ -1832,20 +1843,16 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             }
         }
 
-        // render my own vertical scroll bar because unity's one cannot be set slimmer than 15 px...
-        public static void DrawScrollBar(int x, int y, int totalHeight, int visibleHeight, Vector2 scrollPosition, bool drawBackground = true)
+        public delegate float ScrollerDelegate(Rect position, float value, float size, float leftValue, float rightValue, GUIStyle slider, GUIStyle thumb, GUIStyle leftButton, GUIStyle rightButton, bool horiz);
+        public static readonly ScrollerDelegate Scroller = AccessTools.MethodDelegate<ScrollerDelegate>(AccessTools.Method(typeof(GUI), "Scroller"));
+
+        public static float DrawScrollBar(int x, int y, int totalHeight, int visibleHeight, float scrollPosition, CamoEditorStyle camoEditorStyle)
         {
             if (totalHeight > visibleHeight)
             {
-                var handleHeight = visibleHeight * visibleHeight / (float)totalHeight;
-                var handlePositionT = scrollPosition.y / (float)totalHeight;
-                var handlePosition = handlePositionT * visibleHeight;
-                if (drawBackground)
-                {
-                    DrawColor(new Rect(x, y, scrollBarWidth, visibleHeight), separatorColor);
-                }
-                DrawColor(new Rect(x, y + handlePosition, scrollBarWidth, handleHeight), scrollBarHandleColor);
+                return Scroller.Invoke(new Rect(x, y, scrollBarWidth, visibleHeight), scrollPosition, visibleHeight, 0, totalHeight, camoEditorStyle.VerticalScrollbarSliderStyle, camoEditorStyle.VerticalScrollbarThumbStyle, GUIStyle.none, GUIStyle.none, false);
             }
+            return scrollPosition;
         }
 
         public static Option<T> DrawTextField<T>(int x, int y, ref WeaponCamoAndStickers.TextField<T> textField, GUIStyle textFieldStyle) where T : IEquatable<T>
@@ -2002,7 +2009,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                 var totalRect = new Rect(x, decalsY, boxWidth, totalHeight);
                 var visibleRect = new Rect(x, decalsY, boxWidth + 16, visibleHeight);
 
-                CamoEditor.DrawScrollBar(x + boxWidth + 5, decalsY, totalHeight, visibleHeight, presetsScrollPosition);
+                presetsScrollPosition.y = CamoEditor.DrawScrollBar(x + boxWidth + 3, decalsY, totalHeight, visibleHeight, presetsScrollPosition.y, CamoEditorStyle);
                 presetsScrollPosition = GUI.BeginScrollView(visibleRect, presetsScrollPosition, totalRect, GUIStyle.none, GUIStyle.none);
 
                 Option<string> deletedPresetNameOption = default;
@@ -2066,7 +2073,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             var visibleRect = new Rect(x, y, boxWidth + 16, visibleHeight);
             var visibleRectInner = new Rect(x, y + ScrollPosition.y, boxWidth, visibleHeight);
 
-            CamoEditor.DrawScrollBar(x + boxWidth + 5, y, totalHeight, visibleHeight, ScrollPosition);
+            ScrollPosition.y = CamoEditor.DrawScrollBar(x + boxWidth + 3, y, totalHeight, visibleHeight, ScrollPosition.y, CamoEditorStyle);
             ScrollPosition = GUI.BeginScrollView(visibleRect, ScrollPosition, totalRect, GUIStyle.none, GUIStyle.none);
 
             DrawAllTextures(ref x, ref y, visibleRectInner, TexturesDirectory, false);
