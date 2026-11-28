@@ -58,6 +58,8 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
         public Texture2D StaticIcon = bundle.LoadAsset<Texture2D>("Assets/WeaponCamoAndStickers/Icons/house.png");
         public Texture2D EquipmentIcon = bundle.LoadAsset<Texture2D>("Assets/WeaponCamoAndStickers/Icons/bullet-proof-vest.png");
         public Texture2D WeaponIcon = bundle.LoadAsset<Texture2D>("Assets/WeaponCamoAndStickers/Icons/submachine-gun.png");
+        public Texture2D FaceOriginIcon = bundle.LoadAsset<Texture2D>("Assets/WeaponCamoAndStickers/Icons/origin-face.png");
+        public Texture2D CenterOriginIcon = bundle.LoadAsset<Texture2D>("Assets/WeaponCamoAndStickers/Icons/origin-center.png");
     }
 
     public class CamoEditorStyle(GUISkin currentSkin, CamoEditorResources resources)
@@ -148,6 +150,9 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
         public GUIContent MaskUVAngle = new(resources.EditMaskUVAngleIcon, "Mask UV Angle");
         public GUIContent MaskUVTiling = new(resources.EditMaskUVTilingIcon, "Mask UV Tiling");
 
+        public GUIContent OriginModeFace = new(resources.FaceOriginIcon, "Origin Mode: Face");
+        public GUIContent OriginModeCenter = new(resources.CenterOriginIcon, "Origin Mode: Center");
+
         public GUIContent GetVisibilityIcon(bool isVisible)
         {
             return isVisible ? HideDecal : ShowDecal;
@@ -171,6 +176,15 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                 DecalMirrorMode.Disabled => MirrorModeDisabled,
                 DecalMirrorMode.Enabled => MirrorModeEnabled,
                 DecalMirrorMode.EnabledNoFlip => MirrorModeEnabledNoFlip,
+            };
+        }
+
+        public GUIContent GetOriginModeIcon(DecalOriginMode originMode)
+        {
+            return originMode switch
+            {
+                DecalOriginMode.Face => OriginModeFace,
+                DecalOriginMode.Center => OriginModeCenter,
             };
         }
     }
@@ -1097,7 +1111,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
         {
             {
                 var lineX = x;
-                var buttonsCount = 4;
+                var buttonsCount = 5;
                 var backButtonWidth = boxWidth - (buttonHeight + smallMargin) * buttonsCount;
                 if (GUI.Button(new Rect(lineX, y, backButtonWidth, buttonHeight), "Back"))
                 {
@@ -1146,6 +1160,12 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                 if (GUI.Button(new Rect(lineX, y, buttonHeight, buttonHeight), CamoEditorStyle.GetStencilTypeIcon(decalInfo.StencilType)))
                 {
                     Plugin.SwitchStencilType(ItemId, decalIndex, decalInfo);
+                }
+                lineX += buttonHeight + smallMargin;
+
+                if (GUI.Button(new Rect(lineX, y, buttonHeight, buttonHeight), CamoEditorStyle.GetOriginModeIcon(decalInfo.OriginMode)))
+                {
+                    Plugin.SwitchOriginMode(ItemId, decalIndex, decalInfo);
                 }
                 lineX += buttonHeight + smallMargin;
 
@@ -1887,30 +1907,30 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 			{
 				case DecalMirrorMode.Disabled:
 				{
-					DrawDecal(decal, runtimeGizmos);
+					DrawDecal(decal, decalInfo.OriginMode, runtimeGizmos);
 					break;
 				}
 				case DecalMirrorMode.Enabled:
 				{
-					DrawDecal(decal, runtimeGizmos);
-					DrawDecalMirrored(decal, runtimeGizmos);
+					DrawDecal(decal, decalInfo.OriginMode, runtimeGizmos);
+					DrawDecalMirrored(decal, decalInfo.OriginMode, runtimeGizmos);
 					break;
 				}
 				case DecalMirrorMode.EnabledNoFlip:
 				{
-					DrawDecal(decal, runtimeGizmos);
-					DrawDecalMirrored(decal, runtimeGizmos);
+					DrawDecal(decal, decalInfo.OriginMode, runtimeGizmos);
+					DrawDecalMirrored(decal, decalInfo.OriginMode, runtimeGizmos);
 					break;
 				}
 			}
         }
 
-		private static void DrawDecal(Decal decal, RuntimeGizmos runtimeGizmos)
+		private static void DrawDecal(Decal decal, DecalOriginMode originMode, RuntimeGizmos runtimeGizmos)
 		{
-			DrawDecal(decal.DecalTransform.localToWorldMatrix, runtimeGizmos);
+			DrawDecal(decal.DecalTransform.localToWorldMatrix, originMode, runtimeGizmos);
 		}
 
-		private static void DrawDecalMirrored(Decal decal, RuntimeGizmos runtimeGizmos)
+		private static void DrawDecalMirrored(Decal decal, DecalOriginMode originMode, RuntimeGizmos runtimeGizmos)
 		{
 			var localPosition = decal.DecalTransform.localPosition;
 			var localRotation = decal.DecalTransform.localRotation;
@@ -1922,18 +1942,21 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 			var localMatrix = Matrix4x4.TRS(localPosition, localRotation, localScale);
 			var localToWorldMatrix = decal.DecalRoot.localToWorldMatrix * localMatrix;
 
-			DrawDecal(localToWorldMatrix, runtimeGizmos);
+			DrawDecal(localToWorldMatrix, originMode, runtimeGizmos);
 		}
 
-        private static void DrawDecal(in Matrix4x4 localToWorldMatrix, RuntimeGizmos runtimeGizmos)
+        private static void DrawDecal(in Matrix4x4 localToWorldMatrix, DecalOriginMode originMode, RuntimeGizmos runtimeGizmos)
         {
-			// its easier to accurately place decal when
-			// its transform handle is located on the face
-			// of projector volume, instead of geometric center.
-
-			var offset = new Vector3(0, -0.5f, 0);
-			var resultMatrix = localToWorldMatrix * Matrix4x4.Translate(offset);
-            runtimeGizmos.Cubes.Add(resultMatrix);
+            if (originMode == DecalOriginMode.Center)
+            {
+                runtimeGizmos.Cubes.Add(localToWorldMatrix);
+            }
+            if (originMode == DecalOriginMode.Face)
+            {
+    			var offset = new Vector3(0, -0.5f, 0);
+    			var resultMatrix = localToWorldMatrix * Matrix4x4.Translate(offset);
+                runtimeGizmos.Cubes.Add(resultMatrix);
+            }
         }
     }
 

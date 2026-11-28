@@ -576,7 +576,7 @@ namespace SevenBoldPencil.EquipmentStickers
         {
 			{
                 var lineX = x;
-                var buttonsCount = 1;
+                var buttonsCount = 2;
                 var backButtonWidth = boxWidth - (buttonHeight + smallMargin) * buttonsCount;
 	            if (GUI.Button(new Rect(lineX, y, backButtonWidth, buttonHeight), "Back"))
 	            {
@@ -589,6 +589,12 @@ namespace SevenBoldPencil.EquipmentStickers
                 if (GUI.Button(new Rect(lineX, y, buttonHeight, buttonHeight), CamoEditorStyle.GetStencilTypeIcon(decalInfo.StencilType)))
                 {
                     BigPlugin.SwitchStencilType(itemId, decalIndex, decalInfo);
+                }
+                lineX += buttonHeight + smallMargin;
+
+                if (GUI.Button(new Rect(lineX, y, buttonHeight, buttonHeight), CamoEditorStyle.GetOriginModeIcon(decalInfo.OriginMode)))
+                {
+                    BigPlugin.SwitchOriginMode(itemId, decalIndex, decalInfo);
                 }
 			}
             y += buttonHeight + mediumMargin;

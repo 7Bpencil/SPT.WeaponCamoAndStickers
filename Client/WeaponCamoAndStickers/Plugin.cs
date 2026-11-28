@@ -435,7 +435,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
     public class DecalInfo
     {
-        public const int CurrentSchemaVersion = 10;
+        public const int CurrentSchemaVersion = 11;
 
         public int SchemaVersion;
         public long SaveTime;
@@ -457,6 +457,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
         public DecalPaintMode PaintMode;
         public byte StencilType;
         public Option<HashSet<string>> IncludedPathsOption; // Option mainly for compatibility reasons
+        public DecalOriginMode OriginMode;
 
         public bool IsPathIncluded(string path)
         {
@@ -489,6 +490,13 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
         Disabled,
         Enabled,
         EnabledNoFlip,
+        MODES_COUNT,
+    }
+
+    public enum DecalOriginMode : byte
+    {
+        Face,
+        Center,
         MODES_COUNT,
     }
 
@@ -1383,6 +1391,11 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                     decalInfo.SchemaVersion = 10;
                     decalInfo.IncludedPathsOption = default;
                 }
+                if (decalInfo.SchemaVersion == 10)
+                {
+                    decalInfo.SchemaVersion = 11;
+                    decalInfo.OriginMode = DecalOriginMode.Face;
+                }
             }
         }
 
@@ -1907,6 +1920,11 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             ApplyStencilType(itemId, decalIndex);
         }
 
+        public void SwitchOriginMode(string itemId, int decalIndex, DecalInfo decalInfo)
+        {
+            decalInfo.OriginMode = (DecalOriginMode)(((int)decalInfo.OriginMode + 1) % (int)DecalOriginMode.MODES_COUNT);
+        }
+
         public void SwitchIsVisible(string itemId, int decalIndex, DecalInfo decalInfo)
         {
             decalInfo.IsVisible = !decalInfo.IsVisible;
@@ -2120,6 +2138,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                 PaintMode = DecalPaintMode.Erase,
                 StencilType = stencilType,
 				IncludedPathsOption = default,
+                OriginMode = DecalOriginMode.Face,
             };
 
             return decalInfo;
@@ -2165,6 +2184,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                 PaintMode = DecalPaintMode.Paint,
                 StencilType = stencilType,
 				IncludedPathsOption = default,
+                OriginMode = DecalOriginMode.Face,
             };
 
             return decalInfo;
@@ -3659,6 +3679,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                 PaintMode = DecalPaintMode.Paint,
                 StencilType = 2,
 				IncludedPathsOption = default,
+                OriginMode = DecalOriginMode.Face,
             };
         }
 

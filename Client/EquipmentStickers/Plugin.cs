@@ -17,6 +17,7 @@ using BigPlugin = SevenBoldPencil.WeaponCamoAndStickers.Plugin;
 using CamoEditorResources = SevenBoldPencil.WeaponCamoAndStickers.CamoEditorResources;
 using DecalMirrorMode = SevenBoldPencil.WeaponCamoAndStickers.DecalMirrorMode;
 using DecalPaintMode = SevenBoldPencil.WeaponCamoAndStickers.DecalPaintMode;
+using DecalOriginMode = SevenBoldPencil.WeaponCamoAndStickers.DecalOriginMode;
 using DecalInfo = SevenBoldPencil.WeaponCamoAndStickers.DecalInfo;
 using SkinnedDecalsHost = SevenBoldPencil.WeaponCamoAndStickers.SkinnedDecalsHost;
 using HandleType = SevenBoldPencil.WeaponCamoAndStickers.HandleType;
@@ -399,6 +400,7 @@ namespace SevenBoldPencil.EquipmentStickers
                 PaintMode = DecalPaintMode.Paint,
                 StencilType = stencilType,
 				IncludedPathsOption = default,
+                OriginMode = DecalOriginMode.Face,
             };
 
             return decalInfo;
