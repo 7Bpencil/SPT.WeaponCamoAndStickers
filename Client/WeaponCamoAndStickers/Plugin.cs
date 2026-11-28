@@ -96,47 +96,47 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
         public readonly Dictionary<Renderer, RendererData> Renderers;
         public readonly Dictionary<Slot, SlotData> Slots;
 
-        public WeaponDecalsHost(ItemType itemType, WeaponPrefab weaponPrefab) : base(itemType, weaponPrefab)
+        public WeaponDecalsHost(ItemType itemType, WeaponPrefab weaponPrefab, CollectionsCache cache) : base(itemType, weaponPrefab)
         {
             var weapon = new WeaponPrefab_Proxy(weaponPrefab)._weaponData;
-            (Renderers, Slots) = GetRendererTransforms(DecalsRoot, weaponPrefab, weapon);
+            (Renderers, Slots) = GetRendererTransforms(DecalsRoot, weaponPrefab, weapon, cache);
         }
 
-        public static (Dictionary<Renderer, RendererData>, Dictionary<Slot, SlotData>) GetRendererTransforms(Transform decalsRoot, AssetPoolObject weaponPrefab, CompoundItem weapon)
+        public static (Dictionary<Renderer, RendererData>, Dictionary<Slot, SlotData>) GetRendererTransforms(Transform decalsRoot, AssetPoolObject weaponPrefab, CompoundItem weapon, CollectionsCache cache)
         {
             // I would love to use LODGroups or AssetPoolObject.Renderers,
             // but bsg and modders cant be bothered to setup their items correctly,
             // most modded items dont have lods, and some renderers are not included in Renderers array,
             // so we have to brute force via GetComponentsInChildren<MeshRenderer>
 
+            var weaponPrefabTransform = weaponPrefab.transform;
             var allWeaponContainers = weaponPrefab.ContainerCollectionView.ContainerBones;
-
             var result = new Dictionary<Renderer, RendererData>();
             var slots = new Dictionary<Slot, SlotData>(allWeaponContainers.Count);
-            var slotTransforms = Plugin.Instance.SlotPathsCache;
 
-            CollectSlots(allWeaponContainers, weapon, decalsRoot, "", slots, slotTransforms);
-
-            var lodRenderers = Plugin.Instance.LodRenderersCache;
-            CollectLowerLODs(weaponPrefab.gameObject, lodRenderers, Plugin.Instance.LodGroupsCache);
-
-            var weaponPrefabTransform = weaponPrefab.transform;
-            var meshRenderers = Plugin.Instance.MeshRenderersCache;
-            weaponPrefab.GetComponentsInChildren<MeshRenderer>(true, meshRenderers);
-            foreach (var renderer in meshRenderers)
+            using (cache)
             {
-                TryAddRenderer(
-                    renderer,
-                    lodRenderers,
-                    result,
-                    slotTransforms,
-                    decalsRoot,
-                    weaponPrefabTransform
-                );
+                var slotTransforms = cache.SlotPathsCache;
+                var lodRenderers = cache.LodRenderersCache;
+                var lodGroups = cache.LodGroupsCache;
+                var meshRenderers = cache.MeshRenderersCache;
+
+                CollectSlots(allWeaponContainers, weapon, decalsRoot, "", slots, slotTransforms);
+                CollectLowerLODs(weaponPrefab.gameObject, lodRenderers, lodGroups);
+
+                weaponPrefab.GetComponentsInChildren<MeshRenderer>(true, meshRenderers);
+                foreach (var renderer in meshRenderers)
+                {
+                    TryAddRenderer(
+                        renderer,
+                        lodRenderers,
+                        result,
+                        slotTransforms,
+                        decalsRoot,
+                        weaponPrefabTransform
+                    );
+                }
             }
-            meshRenderers.Clear();
-            slotTransforms.Clear();
-            lodRenderers.Clear();
 
             return (result, slots);
         }
@@ -561,6 +561,24 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
         public HashSet<string> MasksDirectory;
     }
 
+    public class CollectionsCache : IDisposable
+    {
+        public readonly List<MeshRenderer> MeshRenderersCache = new();
+        public readonly HashSet<Renderer> LodRenderersCache = new();
+        public readonly List<LODGroup> LodGroupsCache = new();
+        public readonly Dictionary<Transform, string> SlotPathsCache = new();
+        public readonly List<Slot> RemovedSlotsCache = new();
+
+        public void Dispose()
+        {
+            MeshRenderersCache.Clear();
+            LodRenderersCache.Clear();
+            LodGroupsCache.Clear();
+            SlotPathsCache.Clear();
+            RemovedSlotsCache.Clear();
+        }
+    }
+
     [BepInPlugin("7Bpencil.WeaponCamoAndStickers", "7Bpencil.WeaponCamoAndStickers", PluginVersion)]
     [BepInDependency("com.fika.core", BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency("com.wtt.packnstrap", BepInDependency.DependencyFlags.SoftDependency)]
@@ -632,11 +650,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
         public bool IsPackNStrapSupportEnabled;
 
-        public List<MeshRenderer> MeshRenderersCache = new();
-        public HashSet<Renderer> LodRenderersCache = new();
-        public List<LODGroup> LodGroupsCache = new();
-        public Dictionary<Transform, string> SlotPathsCache = new();
-        public List<Slot> RemovedSlotsCache = new();
+        public CollectionsCache CollectionsCache = new();
 
         private void Awake()
         {
@@ -2491,7 +2505,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                 return;
             }
 
-            var decalsHost = new WeaponDecalsHost(itemType, weaponPrefab);
+            var decalsHost = new WeaponDecalsHost(itemType, weaponPrefab, CollectionsCache);
             OnDecalsHostCreated(itemId, instanceID, decalsHost, itemsWithDecals);
         }
 
@@ -2528,34 +2542,37 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                 return;
             }
 
-            var slots = weaponDecalsHost.Slots;
-            var slotTransforms = SlotPathsCache;
-            if (slot.ContainedItem is CompoundItem compoundItem)
-            {
-                CollectSlots(allWeaponContainers, compoundItem, slotData, slotView.Bone, slotData.Path, slots, slotTransforms);
-            }
-
-            var lodRenderers = Plugin.Instance.LodRenderersCache;
-            WeaponDecalsHost.CollectLowerLODs(modObject, lodRenderers, Plugin.Instance.LodGroupsCache);
-
             var modObjectTransform = modObject.transform;
-            var meshRenderers = Plugin.Instance.MeshRenderersCache;
-            modObject.GetComponentsInChildren<MeshRenderer>(true, meshRenderers);
-            foreach (var renderer in meshRenderers)
+            var slots = weaponDecalsHost.Slots;
+
+            using (var cache = CollectionsCache)
             {
-                TryAddRenderer(
-                    renderer,
-                    lodRenderers,
-                    weaponDecalsHost.Renderers,
-                    slotTransforms,
-                    slotData,
-                    slotView.Bone,
-                    modObjectTransform
-                );
+                var slotTransforms = cache.SlotPathsCache;
+                var lodRenderers = cache.LodRenderersCache;
+                var lodGroups = cache.LodGroupsCache;
+                var meshRenderers = cache.MeshRenderersCache;
+
+                if (slot.ContainedItem is CompoundItem compoundItem)
+                {
+                    CollectSlots(allWeaponContainers, compoundItem, slotData, slotView.Bone, slotData.Path, slots, slotTransforms);
+                }
+
+                WeaponDecalsHost.CollectLowerLODs(modObject, lodRenderers, lodGroups);
+
+                modObject.GetComponentsInChildren<MeshRenderer>(true, meshRenderers);
+                foreach (var renderer in meshRenderers)
+                {
+                    TryAddRenderer(
+                        renderer,
+                        lodRenderers,
+                        weaponDecalsHost.Renderers,
+                        slotTransforms,
+                        slotData,
+                        slotView.Bone,
+                        modObjectTransform
+                    );
+                }
             }
-            meshRenderers.Clear();
-            slotTransforms.Clear();
-            lodRenderers.Clear();
         }
 
         public static void TryAddRenderer(
@@ -2685,17 +2702,19 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 			var modObject = viewForSlot.Bone.GetChild(index);
 
             // cleaning soon to be dead renderers
-
-            var meshRenderers = Plugin.Instance.MeshRenderersCache;
-            modObject.GetComponentsInChildren<MeshRenderer>(includeInactive: true, meshRenderers);
-            foreach (var renderer in meshRenderers)
+            using (var cache = CollectionsCache)
             {
-                if (renderer)
+                var meshRenderers = cache.MeshRenderersCache;
+
+                modObject.GetComponentsInChildren<MeshRenderer>(includeInactive: true, meshRenderers);
+                foreach (var renderer in meshRenderers)
                 {
-                    weaponDecalsHost.Renderers.Remove(renderer);
+                    if (renderer)
+                    {
+                        weaponDecalsHost.Renderers.Remove(renderer);
+                    }
                 }
             }
-            meshRenderers.Clear();
 
             return new(weaponDecalsHost);
         }
@@ -2703,23 +2722,24 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
         public void OnRemoveMod_Postfix(Firearms firearms, Slot slot, WeaponDecalsHost weaponDecalsHost)
         {
             var weaponPrefab = firearms.WeaponPrefab;
+            var allWeaponContainers = weaponPrefab.ContainerCollectionView.ContainerBones;
 
             // cleaning dead slots
-
-            var allWeaponContainers = weaponPrefab.ContainerCollectionView.ContainerBones;
-            var removedSlots = RemovedSlotsCache;
-            foreach (var cachedSlot in weaponDecalsHost.Slots.Keys)
+            using (var cache = CollectionsCache)
             {
-                if (!allWeaponContainers.ContainsKey(cachedSlot))
+                var removedSlots = cache.RemovedSlotsCache;
+                foreach (var cachedSlot in weaponDecalsHost.Slots.Keys)
                 {
-                    removedSlots.Add(cachedSlot);
+                    if (!allWeaponContainers.ContainsKey(cachedSlot))
+                    {
+                        removedSlots.Add(cachedSlot);
+                    }
+                }
+                foreach (var removedSlot in removedSlots)
+                {
+                    weaponDecalsHost.Slots.Remove(removedSlot);
                 }
             }
-            foreach (var removedSlot in removedSlots)
-            {
-                weaponDecalsHost.Slots.Remove(removedSlot);
-            }
-            removedSlots.Clear();
         }
 
         public void OnDecalsHostCreated_Item(string itemId, ItemType itemType, AssetPoolObject assetPoolObject)
@@ -3016,7 +3036,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
                 if (itemType == ItemType.Weapon && assetPoolObject is WeaponPrefab weaponPrefab)
                 {
-                    var decalsHost = new WeaponDecalsHost(itemType, weaponPrefab);
+                    var decalsHost = new WeaponDecalsHost(itemType, weaponPrefab, CollectionsCache);
                     var rendererPaths = WeaponDecalsHost.GetRendererPaths(decalsHost);
                     camoEditor.DecalsHost = decalsHost;
                     camoEditor.RendererPaths = new(rendererPaths);
