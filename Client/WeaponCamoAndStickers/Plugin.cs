@@ -172,7 +172,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             var childRenderers = new List<RendererPathEarly>();
             foreach (var path in list)
             {
-                if (path.StartsWith("mod"))
+                if (path.StartsWith("mod_"))
                 {
                     var split = path.Split("/");
                     childRenderers.Add(new(path, split[^1], split.Length - 1));
@@ -283,7 +283,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             var parentTransform = renderer.transform;
             while (parentTransform)
             {
-                if (parentTransform.name.Contains("patron_"))
+                if (parentTransform.name.StartsWith("patron_"))
                 {
                     // this is bullet renderer, dont paint fucking bullets
                     return;
@@ -2609,7 +2609,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             var parentTransform = renderer.transform;
             while (parentTransform)
             {
-                if (parentTransform.name.Contains("patron_"))
+                if (parentTransform.name.StartsWith("patron_"))
                 {
                     // this is bullet renderer, dont paint fucking bullets
                     return;
