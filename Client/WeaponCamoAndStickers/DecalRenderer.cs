@@ -292,7 +292,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 			var hasInclusionMask = includedPathsOption.Some(out var includedPaths);
 			foreach (var (renderer, rendererData) in weaponDecalsHost.Renderers)
 			{
-				if (renderer.isVisible && (hasInclusionMask && includedPaths.Contains(rendererData.Path) || !hasInclusionMask))
+				if (renderer && renderer.isVisible && (hasInclusionMask && includedPaths.Contains(rendererData.Path) || !hasInclusionMask))
 				{
 					var fromObject = rootToDecal * rendererData.RendererToRoot;
 					if (DecalOverlapsMesh(fromObject, rendererData.MeshBounds))
