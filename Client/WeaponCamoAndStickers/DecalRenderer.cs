@@ -49,6 +49,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 	public class DecalRenderer
 	{
 		public static readonly int int_2 = Shader.PropertyToID("_NormalsCopy");
+		public static readonly int _FromObject = Shader.PropertyToID("_DecalFromObject");
 
 		private Mesh Cube;
 		private Dictionary<string, ItemsWithDecals> ItemsWithDecals;
@@ -297,7 +298,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 					var fromObject = rootToDecal * rendererData.RendererToRoot;
 					if (DecalOverlapsMesh(fromObject, rendererData.MeshBounds))
 					{
-						buffer.SetGlobalMatrix("_DecalFromObject", fromObject);
+						buffer.SetGlobalMatrix(_FromObject, fromObject);
 						buffer.DrawRenderer(renderer, decalMaterial);
 					}
 				}
