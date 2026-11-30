@@ -15,6 +15,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 		public static readonly int _MainTexUV = Shader.PropertyToID("_MainTexUV");
 		public static readonly int _MaskTex = Shader.PropertyToID("_MaskTex");
 		public static readonly int _MaskTexUV = Shader.PropertyToID("_MaskTexUV");
+		public static readonly int _Color = Shader.PropertyToID("_Color");
 		public static readonly int _Temperature = Shader.PropertyToID("_Temperature");
     	public static readonly int _MaxAngle = Shader.PropertyToID("_MaxAngle");
     	public static readonly int _AspectRatio = Shader.PropertyToID("_AspectRatio");
@@ -97,7 +98,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
         public void ChangeColor(Vector4 colorHSVA)
         {
-            DecalMaterial.color = colorHSVA.HSVAtoRGBA();
+			DecalMaterial.SetColor(_Color, colorHSVA.HSVAtoRGBA());
         }
 
         public void ChangeMaxAngle(float maxAngle)
