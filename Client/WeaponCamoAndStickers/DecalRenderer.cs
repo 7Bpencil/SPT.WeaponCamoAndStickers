@@ -48,7 +48,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
 	public class DecalRenderer
 	{
-		public static readonly int int_2 = Shader.PropertyToID("_NormalsCopy");
+		public static readonly int _NormalsCopy = Shader.PropertyToID("_NormalsCopy");
 		public static readonly int _FromObject = Shader.PropertyToID("_DecalFromObject");
 
 		private Mesh Cube;
@@ -90,15 +90,15 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 		public void SetupBufferAndDrawDecals(Camera currentCamera, CommandBuffer buffer)
 		{
 			buffer.Clear();
-			buffer.GetTemporaryRT(int_2, -1, -1);
-			buffer.Blit(BuiltinRenderTextureType.GBuffer2, int_2);
+			buffer.GetTemporaryRT(_NormalsCopy, -1, -1);
+			buffer.Blit(BuiltinRenderTextureType.GBuffer2, _NormalsCopy);
 			buffer.SetRenderTarget
 			(
 				BuiltinRenderTextureType.GBuffer0,
 				BuiltinRenderTextureType.CameraTarget
 			);
 			DrawAllDecals(currentCamera, buffer);
-			buffer.ReleaseTemporaryRT(int_2);
+			buffer.ReleaseTemporaryRT(_NormalsCopy);
 		}
 
 		private void DrawAllDecals(Camera currentCamera, CommandBuffer buffer)
