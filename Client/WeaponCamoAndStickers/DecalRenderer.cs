@@ -48,8 +48,8 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
 	public class DecalRenderer
 	{
-		public static readonly int _NormalsCopy = Shader.PropertyToID("_NormalsCopy");
-		public static readonly int _FromObject = Shader.PropertyToID("_DecalFromObject");
+		public static readonly int _NormalsCopy = Shader.PropertyToID("_Decal_NormalsCopy");
+		public static readonly int _FromObject = Shader.PropertyToID("_Decal_FromObject");
 
 		private Mesh Cube;
 		private Dictionary<string, ItemsWithDecals> ItemsWithDecals;

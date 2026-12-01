@@ -9,18 +9,18 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 {
 	public class Decal : MonoBehaviour
 	{
-		public static readonly int _StencilType = Shader.PropertyToID("_StencilType");
-		public static readonly int _StencilPassOperation = Shader.PropertyToID("_StencilPassOperation");
-		public static readonly int _MainTex = Shader.PropertyToID("_MainTex");
-		public static readonly int _MainTexUV = Shader.PropertyToID("_MainTexUV");
-		public static readonly int _MaskTex = Shader.PropertyToID("_MaskTex");
-		public static readonly int _MaskTexUV = Shader.PropertyToID("_MaskTexUV");
-		public static readonly int _Color = Shader.PropertyToID("_Color");
-		public static readonly int _Temperature = Shader.PropertyToID("_Temperature");
-    	public static readonly int _MaxAngle = Shader.PropertyToID("_MaxAngle");
-    	public static readonly int _AspectRatio = Shader.PropertyToID("_AspectRatio");
-    	public static readonly int _MainTexRotation = Shader.PropertyToID("_MainTexRotation");
-    	public static readonly int _MaskTexRotation = Shader.PropertyToID("_MaskTexRotation");
+		public static readonly int _StencilType = Shader.PropertyToID("_Decal_StencilType");
+		public static readonly int _StencilPassOperation = Shader.PropertyToID("_Decal_StencilPassOperation");
+		public static readonly int _MainTex = Shader.PropertyToID("_Decal_MainTex");
+		public static readonly int _MainTexUV = Shader.PropertyToID("_Decal_MainTexUV");
+		public static readonly int _MaskTex = Shader.PropertyToID("_Decal_MaskTex");
+		public static readonly int _MaskTexUV = Shader.PropertyToID("_Decal_MaskTexUV");
+		public static readonly int _Color = Shader.PropertyToID("_Decal_Color");
+		public static readonly int _Temperature = Shader.PropertyToID("_Decal_Temperature");
+    	public static readonly int _MaxAngle = Shader.PropertyToID("_Decal_MaxAngle");
+    	public static readonly int _AspectRatio = Shader.PropertyToID("_Decal_AspectRatio");
+    	public static readonly int _MainTexRotation = Shader.PropertyToID("_Decal_MainTexRotation");
+    	public static readonly int _MaskTexRotation = Shader.PropertyToID("_Decal_MaskTexRotation");
 
 		public Material DecalMaterial;
 		public LocalKeyword DecalMaterialKeywordErase;
@@ -30,7 +30,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 		public void Init(DecalInfo info, Transform root, Shader shader)
 		{
 			DecalMaterial = new Material(shader);
-			DecalMaterialKeywordErase = new LocalKeyword(shader, "ERASE");
+			DecalMaterialKeywordErase = new LocalKeyword(shader, "DECAL_ERASE");
 			DecalTransform = transform;
 			DecalRoot = root;
 
