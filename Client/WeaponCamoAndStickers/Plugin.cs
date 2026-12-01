@@ -621,8 +621,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
         private string PresetsDir;
         private string ClosedDirectoriesPath;
         private string FavouriteTexturesPath;
-        private Shader DecalBoxShader;
-        private Shader DecalMeshShader;
+        private Shader DecalShader;
         private Shader CombineTexturesShader; // used by MaterialEditor
         private Texture2D ErrorTexture;
         private DecalTextureData ErrorTextureData;
@@ -687,8 +686,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
 			var bundlePath = Path.Combine(assemblyDir, "bundles", "weapon-camo-and-stickers");
             var bundle = AssetBundle.LoadFromFile(bundlePath);
-            DecalBoxShader = bundle.LoadAsset<Shader>("Assets/WeaponCamoAndStickers/Shaders/DecalBox.shader");
-            DecalMeshShader = bundle.LoadAsset<Shader>("Assets/WeaponCamoAndStickers/Shaders/DecalMesh.shader");
+            DecalShader = bundle.LoadAsset<Shader>("Assets/WeaponCamoAndStickers/Shaders/Decal.shader");
             CombineTexturesShader = bundle.LoadAsset<Shader>("Assets/WeaponCamoAndStickers/Shaders/CombineTextures.shader");
             ErrorTexture = bundle.LoadAsset<Texture2D>("Assets/WeaponCamoAndStickers/Textures/missing.png");
             ErrorTextureData = new()
@@ -2821,8 +2819,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 		{
             var decal = new GameObject("Decal", typeof(Decal)).GetComponent<Decal>();
             var decalRoot = decalsHost.GetDecalRoot(decalInfo.Bone);
-            var decalShader = decalsHost is WeaponDecalsHost ? DecalMeshShader : DecalBoxShader;
-			decal.Init(decalInfo, decalRoot, decalShader);
+			decal.Init(decalInfo, decalRoot, DecalShader);
             AcquireDecalTextureAsset(decal, decalInfo.Texture, DecalChangeTexture, DecalChangeTexture);
             AcquireDecalTextureAsset(decal, decalInfo.Mask, DecalChangeMask, DecalChangeMask);
 			return decal;

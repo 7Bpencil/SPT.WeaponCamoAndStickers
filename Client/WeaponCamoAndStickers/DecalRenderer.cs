@@ -48,6 +48,9 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
 	public class DecalRenderer
 	{
+		public const int DecalBoxPass = 0;
+		public const int DecalMeshPass = 1;
+
 		public static readonly int _NormalsCopy = Shader.PropertyToID("_Decal_NormalsCopy");
 		public static readonly int _FromObject = Shader.PropertyToID("_Decal_FromObject");
 
@@ -204,13 +207,13 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
 			if (originMode == DecalOriginMode.Center)
 			{
-				buffer.DrawMesh(Cube, localToWorldMatrix, material);
+				buffer.DrawMesh(Cube, localToWorldMatrix, material, 0, DecalBoxPass);
 			}
 			if (originMode == DecalOriginMode.Face)
 			{
 				var offset = new Vector3(0, -0.5f, 0);
 				var resultMatrix = localToWorldMatrix * Matrix4x4.Translate(offset);
-				buffer.DrawMesh(Cube, resultMatrix, material);
+				buffer.DrawMesh(Cube, resultMatrix, material, 0, DecalBoxPass);
 			}
 		}
 
@@ -299,7 +302,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 					if (DecalOverlapsMesh(fromObject, rendererData.MeshBounds))
 					{
 						buffer.SetGlobalMatrix(_FromObject, fromObject);
-						buffer.DrawRenderer(renderer, decalMaterial);
+						buffer.DrawRenderer(renderer, decalMaterial, 0, DecalMeshPass);
 					}
 				}
 			}
