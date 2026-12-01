@@ -4,7 +4,7 @@
 Shader "WeaponCamoAndStickers/DecalBox" {
     Properties {
         [MaterialEnum(Static, 0, Characters, 1, Hands, 2)] _StencilType ("_StencilType", Float) = 2
-		[MaterialEnum(Keep, 0, DecrementWrap, 7)] _StencilPassOperation ("Stencil Pass Operation", Float) = 0
+        [MaterialEnum(Keep, 0, DecrementWrap, 7)] _StencilPassOperation ("Stencil Pass Operation", Float) = 0
         _MainTex ("Diffuse", 2D) = "white" {}
         _MainTexUV ("Diffuse UV", Vector) = (0, 0, 1, 1)
         _MaskTex ("Mask", 2D) = "white" {}
@@ -19,10 +19,10 @@ Shader "WeaponCamoAndStickers/DecalBox" {
             Tags { "LIGHTMODE" = "DEFERRED" }
             Blend SrcAlpha OneMinusSrcAlpha
 
-			// this combination prevents decal disappearing
-			// when camera gets inside decal cube and/or
-			// really close to weapon mesh and/or
-			// is viewed under really acute grazing angles
+            // this combination prevents decal disappearing
+            // when camera gets inside decal cube and/or
+            // really close to weapon mesh and/or
+            // is viewed under really acute grazing angles
 
             Cull Off
             ZClip False
@@ -39,11 +39,11 @@ Shader "WeaponCamoAndStickers/DecalBox" {
                 ReadMask 3
                 WriteMask 3
                 Comp Equal
-				Pass [_StencilPassOperation]
+                Pass [_StencilPassOperation]
             }
             CGPROGRAM
 
-			#include "UnityCG.cginc"
+            #include "UnityCG.cginc"
             #pragma vertex vert
             #pragma fragment frag
             #pragma multi_compile_local _ ERASE
@@ -95,24 +95,24 @@ Shader "WeaponCamoAndStickers/DecalBox" {
             float2 _MainTexRotation;
             float2 _MaskTexRotation;
 
-			float2 rotate(float2 vec, float2 rot)
-			{
-				return float2(
-	                rot.x * vec.x - rot.y * vec.y,
-	                rot.y * vec.x + rot.x * vec.y
-				);
-			}
+            float2 rotate(float2 vec, float2 rot)
+            {
+                return float2(
+                    rot.x * vec.x - rot.y * vec.y,
+                    rot.y * vec.x + rot.x * vec.y
+                );
+            }
 
-			float2 transformUV(float2 uv, float2 rot, float2 offset, float2 scale, float aspect)
-			{
-				uv += offset;
-				uv.x *= aspect;
-				uv = rotate(uv, rot);
-				uv.x /= aspect;
-				uv *= scale;
-				uv += 0.5;
-			    return uv;
-			}
+            float2 transformUV(float2 uv, float2 rot, float2 offset, float2 scale, float aspect)
+            {
+                uv += offset;
+                uv.x *= aspect;
+                uv = rotate(uv, rot);
+                uv.x /= aspect;
+                uv *= scale;
+                uv += 0.5;
+                return uv;
+            }
 
             fout frag(v2f i)
             {
@@ -121,40 +121,40 @@ Shader "WeaponCamoAndStickers/DecalBox" {
                 float2 screenUV = i.screenPosition.xy / i.screenPosition.ww;
                 float3 viewRay = i.worldPositionVS * (_ProjectionParams.z / i.worldPositionVS.z);
                 float3 viewPosition = viewRay * Linear01Depth(tex2D(_CameraDepthTexture, screenUV));
-				float3 worldPosition = mul(unity_CameraToWorld, float4(viewPosition, 1));
-				float3 localPosition = mul(unity_WorldToObject, float4(worldPosition, 1));
+                float3 worldPosition = mul(unity_CameraToWorld, float4(viewPosition, 1));
+                float3 localPosition = mul(unity_WorldToObject, float4(worldPosition, 1));
 
-				clip(0.5 - abs(localPosition));
+                clip(0.5 - abs(localPosition));
 
                 float3 normal = tex2D(_NormalsCopy, screenUV) * 2 - 1;
                 float3 objectAxisY = normalize(i.objectAxisY);
 #if ERASE
-				clip(dot(normal, objectAxisY) - -0.1);
+                clip(dot(normal, objectAxisY) - -0.1);
 
-				float2 uvY = localPosition.xz;
+                float2 uvY = localPosition.xz;
                 float2 maskUV = transformUV(uvY, _MaskTexRotation, _MaskTexUV.xy, _MaskTexUV.zw, _AspectRatio);
                 float maskAlpha = tex2D(_MaskTex, maskUV).a;
 
-				clip(maskAlpha - _MaxAngle);
+                clip(maskAlpha - _MaxAngle);
 
-				o.sv_target = 0;
+                o.sv_target = 0;
 #else
-				clip(dot(normal, objectAxisY) - _MaxAngle);
+                clip(dot(normal, objectAxisY) - _MaxAngle);
 
-				float2 uvY = localPosition.xz;
+                float2 uvY = localPosition.xz;
                 float2 mainUV = transformUV(uvY, _MainTexRotation, _MainTexUV.xy, _MainTexUV.zw, _AspectRatio);
                 float2 maskUV = transformUV(uvY, _MaskTexRotation, _MaskTexUV.xy, _MaskTexUV.zw, _AspectRatio);
 
                 float4 visibleColor = tex2D(_MainTex, mainUV) * tex2D(_MaskTex, maskUV) * _Color;
 
-				if (_ThermalVisionOn > 0)
-				{
-	                o.sv_target.xyz = clamp(visibleColor.xyz * _Temperature.z, _Temperature.x, _Temperature.y) + _Temperature.w;
-				}
-				else
-				{
-	                o.sv_target.xyz = visibleColor.xyz;
-				}
+                if (_ThermalVisionOn > 0)
+                {
+                    o.sv_target.xyz = clamp(visibleColor.xyz * _Temperature.z, _Temperature.x, _Temperature.y) + _Temperature.w;
+                }
+                else
+                {
+                    o.sv_target.xyz = visibleColor.xyz;
+                }
 
                 o.sv_target.w = visibleColor.w;
 #endif
