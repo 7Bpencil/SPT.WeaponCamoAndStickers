@@ -126,10 +126,11 @@ Shader "WeaponCamoAndStickers/DecalBox" {
 
                 clip(0.5 - abs(localPosition));
 
+                float3 axisY = normalize(i.objectAxisY);
                 float3 normal = tex2D(_Decal_NormalsCopy, screenUV) * 2 - 1;
-                float3 objectAxisY = normalize(i.objectAxisY);
+                float facing = dot(normal, axisY);
 #if DECAL_ERASE
-                clip(dot(normal, objectAxisY) - -0.1);
+                clip(facing - -0.1);
 
                 float2 uvY = localPosition.xz;
                 float2 maskUV = transformUV(uvY, _Decal_MaskTexRotation, _Decal_MaskTexUV.xy, _Decal_MaskTexUV.zw, _Decal_AspectRatio);
@@ -139,7 +140,7 @@ Shader "WeaponCamoAndStickers/DecalBox" {
 
                 o.sv_target = 0;
 #else
-                clip(dot(normal, objectAxisY) - _Decal_MaxAngle);
+                clip(facing - _Decal_MaxAngle);
 
                 float2 uvY = localPosition.xz;
                 float2 mainUV = transformUV(uvY, _Decal_MainTexRotation, _Decal_MainTexUV.xy, _Decal_MainTexUV.zw, _Decal_AspectRatio);
