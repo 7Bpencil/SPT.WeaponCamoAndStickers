@@ -12,6 +12,7 @@ Shader "WeaponCamoAndStickers/Decal" {
         _Decal_Color ("Main color", Color) = (1, 1, 1, 1)
         _Decal_Temperature ("_Temperature(min, max, factor)", Vector) = (0.1, 0.13, 0.33, 0)
         _Decal_MaxAngle ("Max angle", Range(-0.1, 1.1)) = -0.1
+        _Decal_BlendSharpness ("Triplanar blend sharpness", Range(1, 16)) = 4
     }
     SubShader {
         CGINCLUDE
@@ -27,12 +28,13 @@ Shader "WeaponCamoAndStickers/Decal" {
         float4 _Decal_MaskTexUV;
         float4 _Decal_Temperature;
         float _Decal_MaxAngle;
+        float _Decal_BlendSharpness;
         float _ThermalVisionOn;
 
         sampler2D _Decal_MainTex;
         sampler2D _Decal_MaskTex;
 
-        float _Decal_AspectRatio;
+        float3 _Decal_BoxSize;
         float2 _Decal_MainTexRotation;
         float2 _Decal_MaskTexRotation;
 
@@ -55,27 +57,29 @@ Shader "WeaponCamoAndStickers/Decal" {
             return uv;
         }
 
-        fout ShadeDecal(float3 decalPos, float facing)
+        float2 MainUV(float2 p, float2 scaleMul, float aspect)
+        {
+            return transformUV(p, _Decal_MainTexRotation, _Decal_MainTexUV.xy, _Decal_MainTexUV.zw * scaleMul, aspect);
+        }
+
+        float2 MaskUV(float2 p, float2 scaleMul, float aspect)
+        {
+            return transformUV(p, _Decal_MaskTexRotation, _Decal_MaskTexUV.xy, _Decal_MaskTexUV.zw * scaleMul, aspect);
+        }
+
+        float4 SampleDecal(float2 p, float2 scaleMul, float aspect)
+        {
+            return tex2D(_Decal_MainTex, MainUV(p, scaleMul, aspect)) * tex2D(_Decal_MaskTex, MaskUV(p, scaleMul, aspect)) * _Decal_Color;
+        }
+
+        float SampleMaskAlpha(float2 p, float2 scaleMul, float aspect)
+        {
+            return tex2D(_Decal_MaskTex, MaskUV(p, scaleMul, aspect)).a;
+        }
+
+        fout ToOutput(float4 visibleColor)
         {
             fout o;
-#if DECAL_ERASE
-            clip(facing - -0.1);
-
-            float2 uvY = decalPos.xz;
-            float2 maskUV = transformUV(uvY, _Decal_MaskTexRotation, _Decal_MaskTexUV.xy, _Decal_MaskTexUV.zw, _Decal_AspectRatio);
-            float maskAlpha = tex2D(_Decal_MaskTex, maskUV).a;
-
-            clip(maskAlpha - _Decal_MaxAngle);
-
-            o.sv_target = 0;
-#else
-            clip(facing - _Decal_MaxAngle);
-
-            float2 uvY = decalPos.xz;
-            float2 mainUV = transformUV(uvY, _Decal_MainTexRotation, _Decal_MainTexUV.xy, _Decal_MainTexUV.zw, _Decal_AspectRatio);
-            float2 maskUV = transformUV(uvY, _Decal_MaskTexRotation, _Decal_MaskTexUV.xy, _Decal_MaskTexUV.zw, _Decal_AspectRatio);
-
-            float4 visibleColor = tex2D(_Decal_MainTex, mainUV) * tex2D(_Decal_MaskTex, maskUV) * _Decal_Color;
 
             if (_ThermalVisionOn > 0)
             {
@@ -87,8 +91,72 @@ Shader "WeaponCamoAndStickers/Decal" {
             }
 
             o.sv_target.w = visibleColor.w;
-#endif
+
             return o;
+        }
+
+        fout ToEraseOutput()
+        {
+            fout o;
+            o.sv_target = 0;
+            return o;
+        }
+
+        fout ShadeDecalTriplanar(float3 decalPos, float3 normalDS)
+        {
+            float3 w = pow(abs(normalDS), _Decal_BlendSharpness);
+            w /= max(w.x + w.y + w.z, 1e-5);
+
+            float3 s = 2 * step(0, normalDS) - 1;
+
+            float2 uvX = float2(decalPos.y * s.x, decalPos.z);
+            float2 uvY = float2(decalPos.x, decalPos.z);
+            float2 uvZ = float2(decalPos.x * s.z, decalPos.y);
+
+            float2 scaleY = float2(1, 1);
+            float2 scaleX = float2(_Decal_BoxSize.y / _Decal_BoxSize.x, 1);
+            float2 scaleZ = float2(1, _Decal_BoxSize.y / _Decal_BoxSize.z);
+
+            float aspectY = _Decal_BoxSize.x / _Decal_BoxSize.z;
+            float aspectX = _Decal_BoxSize.y / _Decal_BoxSize.z;
+            float aspectZ = _Decal_BoxSize.x / _Decal_BoxSize.y;
+#if _DECAL_ERASE
+            float maskAlpha = w.x * SampleMaskAlpha(uvX, scaleX, aspectX)
+                            + w.y * SampleMaskAlpha(uvY, scaleY, aspectY)
+                            + w.z * SampleMaskAlpha(uvZ, scaleZ, aspectZ);
+
+            clip(maskAlpha - _Decal_MaxAngle);
+
+            return ToEraseOutput();
+#else
+            float4 visibleColor = w.x * SampleDecal(uvX, scaleX, aspectX)
+                                + w.y * SampleDecal(uvY, scaleY, aspectY)
+                                + w.z * SampleDecal(uvZ, scaleZ, aspectZ);
+
+            return ToOutput(visibleColor);
+#endif
+        }
+
+        fout ShadeDecal(float3 decalPos, float facing)
+        {
+#if defined(_DECAL_SIDES_BOTH)
+            facing = abs(facing);
+#endif
+            float2 uvY = decalPos.xz;
+            float aspect = _Decal_BoxSize.x / _Decal_BoxSize.z;
+#if _DECAL_ERASE
+            clip(facing - -0.1);
+
+            float maskAlpha = SampleMaskAlpha(uvY, float2(1, 1), aspect);
+
+            clip(maskAlpha - _Decal_MaxAngle);
+
+            return ToEraseOutput();
+#else
+            clip(facing - _Decal_MaxAngle);
+
+            return ToOutput(SampleDecal(uvY, float2(1, 1), aspect));
+#endif
         }
         ENDCG
 
@@ -118,7 +186,8 @@ Shader "WeaponCamoAndStickers/Decal" {
             CGPROGRAM
             #pragma vertex vert_box
             #pragma fragment frag_box
-            #pragma multi_compile_local _ DECAL_ERASE
+            #pragma multi_compile_local _ _DECAL_ERASE
+            #pragma multi_compile_local _DECAL_SIDES_ONE _DECAL_SIDES_BOTH _DECAL_SIDES_TRIPLANAR
 
             struct appdata_box
             {
@@ -130,7 +199,6 @@ Shader "WeaponCamoAndStickers/Decal" {
                 float4 position : SV_POSITION;
                 float4 screenPosition : TEXCOORD0;
                 float3 worldPositionVS : TEXCOORD1;
-                float3 objectAxisY : TEXCOORD2;
             };
 
             sampler2D _CameraDepthTexture;
@@ -144,7 +212,6 @@ Shader "WeaponCamoAndStickers/Decal" {
                 o.position = mul(unity_MatrixVP, worldPosition);
                 o.screenPosition = ComputeScreenPos(o.position);
                 o.worldPositionVS = mul(unity_MatrixV, worldPosition).xyz * float3(-1, -1, 1);
-                o.objectAxisY = unity_ObjectToWorld._m01_m11_m21;
 
                 return o;
             }
@@ -159,11 +226,19 @@ Shader "WeaponCamoAndStickers/Decal" {
 
                 clip(0.5 - abs(localPosition));
 
-                float3 axisY = normalize(i.objectAxisY);
-                float3 normal = tex2D(_Decal_NormalsCopy, screenUV) * 2 - 1;
-                float facing = dot(normal, axisY);
+                float3 normal = tex2D(_Decal_NormalsCopy, screenUV).xyz * 2 - 1;
 
-                return ShadeDecal(localPosition, facing);
+                float3 axisY = normalize(unity_WorldToObject[1].xyz);
+#if defined(_DECAL_SIDES_TRIPLANAR)
+                float3 axisX = normalize(unity_WorldToObject[0].xyz);
+                float3 axisZ = normalize(unity_WorldToObject[2].xyz);
+
+                float3 normalDS = float3(dot(normal, axisX), dot(normal, axisY), dot(normal, axisZ));
+
+                return ShadeDecalTriplanar(localPosition, normalDS);
+#else
+                return ShadeDecal(localPosition, dot(normal, axisY));
+#endif
             }
             ENDCG
         }
@@ -187,7 +262,8 @@ Shader "WeaponCamoAndStickers/Decal" {
             CGPROGRAM
             #pragma vertex vert_mesh
             #pragma fragment frag_mesh
-            #pragma multi_compile_local _ DECAL_ERASE
+            #pragma multi_compile_local _ _DECAL_ERASE
+            #pragma multi_compile_local _DECAL_SIDES_ONE _DECAL_SIDES_BOTH _DECAL_SIDES_TRIPLANAR
 
             struct appdata_mesh
             {
@@ -220,11 +296,19 @@ Shader "WeaponCamoAndStickers/Decal" {
             {
                 clip(0.5 - abs(i.decalPos));
 
-                float3 axisY = normalize(UnityObjectToWorldNormal(_Decal_FromObject[1].xyz));
                 float3 normal = normalize(i.normalWS);
-                float facing = dot(normal, axisY);
 
-                return ShadeDecal(i.decalPos, facing);
+                float3 axisY = UnityObjectToWorldNormal(_Decal_FromObject[1].xyz);
+#if defined(_DECAL_SIDES_TRIPLANAR)
+                float3 axisX = UnityObjectToWorldNormal(_Decal_FromObject[0].xyz);
+                float3 axisZ = UnityObjectToWorldNormal(_Decal_FromObject[2].xyz);
+
+                float3 normalDS = float3(dot(normal, axisX), dot(normal, axisY), dot(normal, axisZ));
+
+                return ShadeDecalTriplanar(i.decalPos, normalDS);
+#else
+                return ShadeDecal(i.decalPos, dot(normal, axisY));
+#endif
             }
             ENDCG
         }

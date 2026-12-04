@@ -435,7 +435,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
     public class DecalInfo
     {
-        public const int CurrentSchemaVersion = 11;
+        public const int CurrentSchemaVersion = 12;
 
         public int SchemaVersion;
         public long SaveTime;
@@ -458,6 +458,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
         public byte StencilType;
         public Option<HashSet<string>> IncludedPathsOption; // Option mainly for compatibility reasons
         public DecalOriginMode OriginMode;
+        public DecalProjectionMode ProjectionMode;
 
         public bool IsPathIncluded(string path)
         {
@@ -499,6 +500,14 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
         Center,
         MODES_COUNT,
     }
+
+	public enum DecalProjectionMode : byte
+	{
+		One,
+		Two,
+		Six,
+        MODES_COUNT,
+	}
 
     public class DecalTextureData
     {
@@ -1394,6 +1403,11 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                     decalInfo.SchemaVersion = 11;
                     decalInfo.OriginMode = DecalOriginMode.Face;
                 }
+                if (decalInfo.SchemaVersion == 11)
+                {
+                    decalInfo.SchemaVersion = 12;
+                    decalInfo.ProjectionMode = DecalProjectionMode.One;
+                }
             }
         }
 
@@ -1819,6 +1833,14 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             });
         }
 
+        public void ApplyProjectionMode(string itemId, int decalIndex)
+        {
+            ModifyDecalOnItems(itemId, decalIndex, static (decal, decalInfo) =>
+            {
+                decal.ChangeProjectionMode(decalInfo.ProjectionMode);
+            });
+        }
+
         public void ApplyTextureUV(string itemId, int decalIndex)
         {
             ModifyDecalOnItems(itemId, decalIndex, static (decal, decalInfo) =>
@@ -1921,6 +1943,12 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
         public void SwitchOriginMode(string itemId, int decalIndex, DecalInfo decalInfo)
         {
             decalInfo.OriginMode = (DecalOriginMode)(((int)decalInfo.OriginMode + 1) % (int)DecalOriginMode.MODES_COUNT);
+        }
+
+        public void SwitchProjectionMode(string itemId, int decalIndex, DecalInfo decalInfo)
+        {
+            decalInfo.ProjectionMode = (DecalProjectionMode)(((int)decalInfo.ProjectionMode + 1) % (int)DecalProjectionMode.MODES_COUNT);
+            ApplyProjectionMode(itemId, decalIndex);
         }
 
         public void SwitchIsVisible(string itemId, int decalIndex, DecalInfo decalInfo)
@@ -2137,6 +2165,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                 StencilType = stencilType,
 				IncludedPathsOption = default,
                 OriginMode = DecalOriginMode.Face,
+				ProjectionMode = DecalProjectionMode.One,
             };
 
             return decalInfo;
@@ -2183,6 +2212,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                 StencilType = stencilType,
 				IncludedPathsOption = default,
                 OriginMode = DecalOriginMode.Face,
+				ProjectionMode = DecalProjectionMode.One,
             };
 
             return decalInfo;
@@ -3587,15 +3617,16 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             var (weaponCenter, weaponSize) = GetWeaponBounds(weaponPrefab);
             var positionY = weaponCenter.x;
             var positionZ = weaponCenter.y / 2f; // I have no idea why center.y gets multiplied by 2
-            var size = new Vector3(weaponSize.x, defaultDecalDepth, weaponSize.y);
+            var size = new Vector3(weaponSize.x, weaponSize.z, weaponSize.y);
             var opacity = UnityEngine.Random.Range(0.6f, 1f);
-            var left = GenerateRandomDecal(new(-defaultDecalDepth, positionY, positionZ), new(0, 0, 90), size, camo, mask, opacity);
-            left.MirrorMode = DecalMirrorMode.Enabled;
-            FixTextureUV(left);
+            var camoDecal = GenerateRandomDecal(new(0, positionY, positionZ), new(0, 0, 90), size, camo, mask, opacity);
+            camoDecal.OriginMode = DecalOriginMode.Center;
+			camoDecal.ProjectionMode = DecalProjectionMode.Six;
+            FixTextureUV(camoDecal);
 
             // TODO generate a couple of stickers
 
-            return new([left]);
+            return new([camoDecal]);
         }
 
         public (Vector3 center, Vector3 scale) GetWeaponBounds(WeaponPrefab weaponPrefab)
@@ -3677,6 +3708,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                 StencilType = 2,
 				IncludedPathsOption = default,
                 OriginMode = DecalOriginMode.Face,
+				ProjectionMode = DecalProjectionMode.One,
             };
         }
 

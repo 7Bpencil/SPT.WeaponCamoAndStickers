@@ -70,6 +70,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers.Fika
             writer.Put(d.StencilType);
             SerializeIncludedPaths(writer, d.IncludedPathsOption);
             writer.PutEnum<DecalOriginMode>(d.OriginMode);
+            writer.PutEnum<DecalProjectionMode>(d.ProjectionMode);
         }
 
         private static DecalInfo DeserializeDecalInfo(NetDataReader reader)
@@ -97,6 +98,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers.Fika
                 StencilType = reader.GetByte(),
                 IncludedPathsOption = DeserializeIncludedPaths(reader),
                 OriginMode = reader.GetEnum<DecalOriginMode>(),
+                ProjectionMode = reader.GetEnum<DecalProjectionMode>(),
             };
         }
 

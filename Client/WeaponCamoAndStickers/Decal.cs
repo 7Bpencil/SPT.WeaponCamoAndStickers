@@ -18,19 +18,25 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 		public static readonly int _Color = Shader.PropertyToID("_Decal_Color");
 		public static readonly int _Temperature = Shader.PropertyToID("_Decal_Temperature");
     	public static readonly int _MaxAngle = Shader.PropertyToID("_Decal_MaxAngle");
-    	public static readonly int _AspectRatio = Shader.PropertyToID("_Decal_AspectRatio");
+		public static readonly int _BoxSize = Shader.PropertyToID("_Decal_BoxSize");
     	public static readonly int _MainTexRotation = Shader.PropertyToID("_Decal_MainTexRotation");
     	public static readonly int _MaskTexRotation = Shader.PropertyToID("_Decal_MaskTexRotation");
 
 		public Material DecalMaterial;
 		public LocalKeyword DecalMaterialKeywordErase;
+		public LocalKeyword DecalMaterialKeywordOne;
+		public LocalKeyword DecalMaterialKeywordTwo;
+		public LocalKeyword DecalMaterialKeywordSix;
 		public Transform DecalTransform;
 		public Transform DecalRoot;
 
 		public void Init(DecalInfo info, Transform root, Shader shader)
 		{
 			DecalMaterial = new Material(shader);
-			DecalMaterialKeywordErase = new LocalKeyword(shader, "DECAL_ERASE");
+			DecalMaterialKeywordErase = new LocalKeyword(shader, "_DECAL_ERASE");
+			DecalMaterialKeywordOne = new LocalKeyword(shader, "_DECAL_SIDES_ONE");
+			DecalMaterialKeywordTwo = new LocalKeyword(shader, "_DECAL_SIDES_BOTH");
+			DecalMaterialKeywordSix = new LocalKeyword(shader, "_DECAL_SIDES_TRIPLANAR");
 			DecalTransform = transform;
 			DecalRoot = root;
 
@@ -47,6 +53,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 			ChangeMaxAngle(info.MaxAngle);
 			ChangePaintMode(info.PaintMode);
 			ChangeStencilType(info.StencilType);
+			ChangeProjectionMode(info.ProjectionMode);
 
 			DecalMaterial.SetColor(_Temperature, new Color(0.1f, 1, 1, 0));
 		}
@@ -59,9 +66,14 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
 		public void ChangeLocalScale(Vector3 localScale)
 		{
-			var aspectRatio = Mathf.Abs(localScale.x / localScale.z);
+			var boxSize = new Vector3
+			(
+				Mathf.Abs(localScale.x),
+				Mathf.Abs(localScale.y),
+				Mathf.Abs(localScale.z)
+			);
 			DecalTransform.localScale = localScale;
-            DecalMaterial.SetFloat(_AspectRatio, aspectRatio);
+			DecalMaterial.SetVector(_BoxSize, boxSize);
 		}
 
         public void ChangeTexture(Texture diffuse)
@@ -134,6 +146,34 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 			if (DecalMaterial)
 			{
 				Destroy(DecalMaterial);
+			}
+		}
+
+		public void ChangeProjectionMode(DecalProjectionMode projectionMode)
+		{
+			switch (projectionMode)
+			{
+				case DecalProjectionMode.One:
+				{
+					DecalMaterial.SetKeyword(DecalMaterialKeywordOne, true);
+					DecalMaterial.SetKeyword(DecalMaterialKeywordTwo, false);
+					DecalMaterial.SetKeyword(DecalMaterialKeywordSix, false);
+					break;
+				}
+				case DecalProjectionMode.Two:
+				{
+					DecalMaterial.SetKeyword(DecalMaterialKeywordOne, false);
+					DecalMaterial.SetKeyword(DecalMaterialKeywordTwo, true);
+					DecalMaterial.SetKeyword(DecalMaterialKeywordSix, false);
+					break;
+				}
+				case DecalProjectionMode.Six:
+				{
+					DecalMaterial.SetKeyword(DecalMaterialKeywordOne, false);
+					DecalMaterial.SetKeyword(DecalMaterialKeywordTwo, false);
+					DecalMaterial.SetKeyword(DecalMaterialKeywordSix, true);
+					break;
+				}
 			}
 		}
 	}

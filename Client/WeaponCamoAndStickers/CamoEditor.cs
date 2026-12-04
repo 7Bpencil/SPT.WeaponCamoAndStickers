@@ -60,6 +60,9 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
         public Texture2D WeaponIcon = bundle.LoadAsset<Texture2D>("Assets/WeaponCamoAndStickers/Icons/submachine-gun.png");
         public Texture2D FaceOriginIcon = bundle.LoadAsset<Texture2D>("Assets/WeaponCamoAndStickers/Icons/origin-face.png");
         public Texture2D CenterOriginIcon = bundle.LoadAsset<Texture2D>("Assets/WeaponCamoAndStickers/Icons/origin-center.png");
+        public Texture2D ProjectionOneIcon = bundle.LoadAsset<Texture2D>("Assets/WeaponCamoAndStickers/Icons/cube-one.png");
+        public Texture2D ProjectionTwoIcon = bundle.LoadAsset<Texture2D>("Assets/WeaponCamoAndStickers/Icons/cube-two.png");
+        public Texture2D ProjectionSixIcon = bundle.LoadAsset<Texture2D>("Assets/WeaponCamoAndStickers/Icons/cube-six.png");
     }
 
     public class CamoEditorStyle(GUISkin currentSkin, CamoEditorResources resources)
@@ -153,6 +156,10 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
         public GUIContent OriginModeFace = new(resources.FaceOriginIcon, "Origin Mode: Face");
         public GUIContent OriginModeCenter = new(resources.CenterOriginIcon, "Origin Mode: Center");
 
+        public GUIContent ProjectionModeOne = new(resources.ProjectionOneIcon, "Projection Mode: One side");
+        public GUIContent ProjectionModeTwo = new(resources.ProjectionTwoIcon, "Projection Mode: Both sides");
+        public GUIContent ProjectionModeSix = new(resources.ProjectionSixIcon, "Projection Mode: All sides");
+
         public GUIContent GetVisibilityIcon(bool isVisible)
         {
             return isVisible ? HideDecal : ShowDecal;
@@ -185,6 +192,16 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             {
                 DecalOriginMode.Face => OriginModeFace,
                 DecalOriginMode.Center => OriginModeCenter,
+            };
+        }
+
+        public GUIContent GetProjectionModeIcon(DecalProjectionMode projectionMode)
+        {
+            return projectionMode switch
+            {
+                DecalProjectionMode.One => ProjectionModeOne,
+                DecalProjectionMode.Two => ProjectionModeTwo,
+                DecalProjectionMode.Six => ProjectionModeSix,
             };
         }
     }
@@ -1111,7 +1128,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
         {
             {
                 var lineX = x;
-                var buttonsCount = 5;
+                var buttonsCount = 6;
                 var backButtonWidth = boxWidth - (buttonHeight + smallMargin) * buttonsCount;
                 if (GUI.Button(new Rect(lineX, y, backButtonWidth, buttonHeight), "Back"))
                 {
@@ -1166,6 +1183,12 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                 if (GUI.Button(new Rect(lineX, y, buttonHeight, buttonHeight), CamoEditorStyle.GetOriginModeIcon(decalInfo.OriginMode)))
                 {
                     Plugin.SwitchOriginMode(ItemId, decalIndex, decalInfo);
+                }
+                lineX += buttonHeight + smallMargin;
+
+                if (GUI.Button(new Rect(lineX, y, buttonHeight, buttonHeight), CamoEditorStyle.GetProjectionModeIcon(decalInfo.ProjectionMode)))
+                {
+                    Plugin.SwitchProjectionMode(ItemId, decalIndex, decalInfo);
                 }
                 lineX += buttonHeight + smallMargin;
 
