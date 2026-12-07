@@ -272,19 +272,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
 		private static void DrawWeaponDecal(in TransformLocal decalTransformLocal, Material decalMaterial, DecalOriginMode originMode, Option<HashSet<string>> includedPathsOption, CommandBuffer buffer, WeaponDecalsHost weaponDecalsHost)
 		{
-			// TODO rootToDecal can be precomputed on closing the editor
-			var newLocalPosition = Vector3.zero;
-			if (originMode == DecalOriginMode.Center)
-			{
-				newLocalPosition = decalTransformLocal.Position;
-			}
-			if (originMode == DecalOriginMode.Face)
-			{
-				newLocalPosition = decalTransformLocal.Position + decalTransformLocal.Rotation * Vector3.Scale(decalTransformLocal.Scale, new(0, -0.5f, 0));
-			}
-			var decalToRoot = Matrix4x4.TRS(newLocalPosition, decalTransformLocal.Rotation, decalTransformLocal.Scale);
-			var rootToDecal = decalToRoot.inverse;
-
+			var rootToDecal = GetRootToDecal(decalTransformLocal, originMode);
 			var hasInclusionMask = includedPathsOption.Some(out var includedPaths);
 			foreach (var (renderer, rendererData) in weaponDecalsHost.Renderers)
 			{
@@ -298,6 +286,23 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 					}
 				}
 			}
+		}
+
+		public static Matrix4x4 GetRootToDecal(in TransformLocal decalTransformLocal, DecalOriginMode originMode)
+		{
+			// TODO rootToDecal can be precomputed on closing the editor
+			var newLocalPosition = Vector3.zero;
+			if (originMode == DecalOriginMode.Center)
+			{
+				newLocalPosition = decalTransformLocal.Position;
+			}
+			if (originMode == DecalOriginMode.Face)
+			{
+				newLocalPosition = decalTransformLocal.Position + decalTransformLocal.Rotation * Vector3.Scale(decalTransformLocal.Scale, new(0, -0.5f, 0));
+			}
+			var decalToRoot = Matrix4x4.TRS(newLocalPosition, decalTransformLocal.Rotation, decalTransformLocal.Scale);
+			var rootToDecal = decalToRoot.inverse;
+			return rootToDecal;
 		}
 
 		public static bool DecalOverlapsMesh(in Matrix4x4 fromObject, in Bounds meshBounds)
