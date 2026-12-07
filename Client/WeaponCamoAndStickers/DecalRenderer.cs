@@ -217,7 +217,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 			}
 		}
 
-		private void DrawWeaponDecals(WeaponDecalsHost weaponDecalsHost, ItemWithDecals itemWithDecals, List<DecalInfo> decalsInfo, CommandBuffer buffer)
+		private static void DrawWeaponDecals(WeaponDecalsHost weaponDecalsHost, ItemWithDecals itemWithDecals, List<DecalInfo> decalsInfo, CommandBuffer buffer)
 		{
 			var decals = itemWithDecals.Decals;
 			for (var i = 0; i < decals.Count; i++)
@@ -250,7 +250,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 			}
 		}
 
-		private void DrawWeaponDecal(Decal decal, DecalOriginMode originMode, Option<HashSet<string>> includedPathsOption, CommandBuffer buffer, WeaponDecalsHost weaponDecalsHost)
+		private static void DrawWeaponDecal(Decal decal, DecalOriginMode originMode, Option<HashSet<string>> includedPathsOption, CommandBuffer buffer, WeaponDecalsHost weaponDecalsHost)
 		{
 			var localPosition = decal.DecalTransform.localPosition;
 			var localRotation = decal.DecalTransform.localRotation;
@@ -258,7 +258,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 			DrawWeaponDecal(new(localPosition, localRotation, localScale), decal.DecalMaterial, originMode, includedPathsOption, buffer, weaponDecalsHost);
 		}
 
-		private void DrawWeaponDecalMirrored(Decal decal, DecalOriginMode originMode, bool flipHorizontally, Option<HashSet<string>> includedPathsOption, CommandBuffer buffer, WeaponDecalsHost weaponDecalsHost)
+		private static void DrawWeaponDecalMirrored(Decal decal, DecalOriginMode originMode, bool flipHorizontally, Option<HashSet<string>> includedPathsOption, CommandBuffer buffer, WeaponDecalsHost weaponDecalsHost)
 		{
 			var localPosition = decal.DecalTransform.localPosition;
 			var localRotation = decal.DecalTransform.localRotation;
@@ -274,7 +274,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 			Vector3 Scale
 		);
 
-		private void DrawWeaponDecal(in TransformLocal decalTransformLocal, Material decalMaterial, DecalOriginMode originMode, Option<HashSet<string>> includedPathsOption, CommandBuffer buffer, WeaponDecalsHost weaponDecalsHost)
+		private static void DrawWeaponDecal(in TransformLocal decalTransformLocal, Material decalMaterial, DecalOriginMode originMode, Option<HashSet<string>> includedPathsOption, CommandBuffer buffer, WeaponDecalsHost weaponDecalsHost)
 		{
 			// its easier to accurately place decal when
 			// its transform handle is located on the face
