@@ -153,7 +153,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 			{
 				NonInteractiveTooltip = Plugin.Instance.CanItemHaveDecals(item)
 					? GetRequiresBenchTooltip()
-					: new(new FailedResult("Only following items can be painted: Weapons, Knives, Helmets, Facemasks, Containers, Vests, Backpacks, Armbands, Battle Belts")),
+					: new(new FailedResult("Only following items can be painted: Weapons, Magazines, Knives, Helmets, Facemasks, Containers, Vests, Backpacks, Armbands, Battle Belts")),
 			};
 	    }
 
@@ -560,8 +560,14 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
         [PatchPrefix]
 		public static bool Prefix(ItemIconCreator __instance, ref ItemIcon __result, Item item, in IntVec2 size, bool forcedGeneration = false)
 		{
-			// only items with decals go through custom route
-			if (Plugin.Instance.CanItemHaveDecals(item) &&
+			// we send through custom route:
+			// - items with decals
+			// - items that theoretically can have child items with decals
+			// (we could go through entire item hierarchy and check every child item for decals,
+			// but its simpler to just assume that they do)
+
+			if (Plugin.Instance.CanItemHaveChildItemsWithDecals(item) ||
+				Plugin.Instance.CanItemHaveDecals(item) &&
 				Plugin.Instance.GetDecalsCount(item.Id) > 0)
 			{
 				__result = GetItemIcon(__instance, item, size);
@@ -751,6 +757,8 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 		}
 	}
 
+	// sadly postfixing GetItemHash and HashForItem is not enough,
+	// full solution is to rewrite entire GetItemHash method chain
 	public class Patch_IconsHash_GetItemHash : ModulePatch
 	{
         protected override MethodBase GetTargetMethod()
@@ -777,6 +785,25 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 			var saveTimeOffset = saveTime - newStartPointOffset;
 			var saveTimeOffsetSeconds = (int)(saveTimeOffset / 1000);
 			return saveTimeOffsetSeconds;
+		}
+	}
+
+	public class Patch_IconsHash_HashForItem : ModulePatch
+	{
+        protected override MethodBase GetTargetMethod()
+        {
+            return AccessTools.Method(typeof(IconsHash), nameof(IconsHash.HashForItem));
+        }
+
+        [PatchPostfix]
+        public static void Postfix(Item item, ref int __result)
+		{
+			if (Plugin.Instance.CanItemHaveDecals(item) &&
+				Plugin.Instance.GetDecalsInfo(item.Id).Some(out var decalsInfo) &&
+				decalsInfo.Count > 0)
+			{
+				__result ^= Patch_IconsHash_GetItemHash.GetSaveTimeInt(decalsInfo[0].SaveTime) / 2;
+			}
 		}
 	}
 }

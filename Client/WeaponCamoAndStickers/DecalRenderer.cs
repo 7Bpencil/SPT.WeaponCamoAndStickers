@@ -138,13 +138,12 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 				return;
 			}
 
-			if (decalsHost is WeaponDecalsHost weaponDecalsHost)
+			switch (decalsHost)
 			{
-				DrawWeaponDecals(weaponDecalsHost, itemWithDecals, decalsInfo, buffer);
-			}
-			else
-			{
-				DrawBoxDecals(itemWithDecals, decalsInfo, buffer);
+				case WeaponDecalsHost weaponDecalsHost: DrawWeaponDecals(weaponDecalsHost, itemWithDecals, decalsInfo, buffer); break;
+				case ItemDecalsHost itemDecalsHost: DrawItemDecals(itemDecalsHost, itemWithDecals, decalsInfo, buffer); break;
+				case SimpleDecalsHost: DrawBoxDecals(itemWithDecals, decalsInfo, buffer); break;
+				case SkinnedDecalsHost: DrawBoxDecals(itemWithDecals, decalsInfo, buffer); break;
 			}
 		}
 
@@ -317,6 +316,74 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 		    return Mathf.Abs(c.x) <= 0.5f + ex &&
 		           Mathf.Abs(c.y) <= 0.5f + ey &&
 		           Mathf.Abs(c.z) <= 0.5f + ez;
+		}
+
+		public static void DrawItemDecals(ItemDecalsHost itemDecalsHost, ItemWithDecals itemWithDecals, List<DecalInfo> decalsInfo, CommandBuffer buffer)
+		{
+			var decals = itemWithDecals.Decals;
+			for (var i = 0; i < decals.Count; i++)
+			{
+				var decalInfo = decalsInfo[i];
+				var decal = decals[i];
+				if (decalInfo.IsVisible && decal)
+				{
+					switch (decalInfo.MirrorMode)
+					{
+						case DecalMirrorMode.Disabled:
+						{
+							DrawItemDecal(decal, decalInfo.OriginMode, buffer, itemDecalsHost);
+							break;
+						}
+						case DecalMirrorMode.Enabled:
+						{
+							DrawItemDecal(decal, decalInfo.OriginMode, buffer, itemDecalsHost);
+							DrawItemDecalMirrored(decal, decalInfo.OriginMode, true, buffer, itemDecalsHost);
+							break;
+						}
+						case DecalMirrorMode.EnabledNoFlip:
+						{
+							DrawItemDecal(decal, decalInfo.OriginMode, buffer, itemDecalsHost);
+							DrawItemDecalMirrored(decal, decalInfo.OriginMode, false, buffer, itemDecalsHost);
+							break;
+						}
+					}
+				}
+			}
+		}
+
+		private static void DrawItemDecal(Decal decal, DecalOriginMode originMode, CommandBuffer buffer, ItemDecalsHost itemDecalsHost)
+		{
+			var localPosition = decal.DecalTransform.localPosition;
+			var localRotation = decal.DecalTransform.localRotation;
+			var localScale = decal.DecalTransform.localScale;
+			DrawItemDecal(new(localPosition, localRotation, localScale), decal.DecalMaterial, originMode, buffer, itemDecalsHost);
+		}
+
+		private static void DrawItemDecalMirrored(Decal decal, DecalOriginMode originMode, bool flipHorizontally, CommandBuffer buffer, ItemDecalsHost itemDecalsHost)
+		{
+			var localPosition = decal.DecalTransform.localPosition;
+			var localRotation = decal.DecalTransform.localRotation;
+			var localScale = decal.DecalTransform.localScale;
+			Plugin.MirrorLeftRight(ref localPosition, ref localRotation, ref localScale, flipHorizontally);
+			DrawItemDecal(new(localPosition, localRotation, localScale), decal.DecalMaterial, originMode, buffer, itemDecalsHost);
+		}
+
+		private static void DrawItemDecal(in TransformLocal decalTransformLocal, Material decalMaterial, DecalOriginMode originMode, CommandBuffer buffer, ItemDecalsHost itemDecalsHost)
+		{
+			var rootToDecal = GetRootToDecal(decalTransformLocal, originMode);
+			foreach (var rendererData in itemDecalsHost.Renderers)
+			{
+				var renderer = rendererData.Renderer;
+				if (renderer && renderer.isVisible)
+				{
+					var fromObject = rootToDecal * rendererData.RendererToRoot;
+					if (DecalOverlapsMesh(fromObject, rendererData.MeshBounds))
+					{
+						buffer.SetGlobalMatrix(_FromObject, fromObject);
+						buffer.DrawRenderer(renderer, decalMaterial, 0, DecalMeshPass);
+					}
+				}
+			}
 		}
 
 	}

@@ -36,6 +36,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
         Vest,
         Backpack,
         ArmBand,
+        Magazine,
         PackNStrapCustomBelt
     }
 
@@ -75,6 +76,71 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
         {
 			var center = DecalsRoot.TransformPoint(PivotOffset);
             return (center, 1); // sphere of 1m radius around item pivot point
+        }
+    }
+
+    public class ItemDecalsHost : SimpleDecalsHost
+    {
+        public readonly record struct RendererData
+        (
+            Renderer Renderer,
+            Matrix4x4 RendererToRoot,
+            Bounds MeshBounds
+        );
+
+        public readonly List<RendererData> Renderers;
+
+        public ItemDecalsHost(ItemType itemType, AssetPoolObject assetPoolObject) : base(itemType, assetPoolObject)
+        {
+            Renderers = GetRenderers(DecalsRoot, assetPoolObject);
+        }
+
+        public static List<RendererData> GetRenderers(Transform decalsRoot, AssetPoolObject assetPoolObject)
+        {
+            // There are modded items without LODGroup (they effectively have only lod 0),
+            // and sometimes modders forget to push renderers to AssetPoolObject.Renderers list,
+            // so such items wont get painted at all. I could run GetComponentsInChildren<MeshRenderer>
+            // similarly to WeaponDecalsHost, but it gets pretty complicated and expensive.
+            // Another drawback is we dont paint child items, but its fine for our use case (stickers on magazines)
+
+            if (assetPoolObject.TryGetComponent<LODGroup>(out var lODGroup))
+            {
+                var lods = lODGroup.GetLODs();
+                if (lods.Length > 0)
+                {
+                    var renderers = lods[0].renderers;
+                    var result = new List<RendererData>(renderers.Length);
+                    foreach (var renderer in renderers)
+                    {
+                        TryAddRenderer(renderer, result, decalsRoot);
+                    }
+                    return result;
+                }
+            }
+            else
+            {
+                var renderers = assetPoolObject.Renderers;
+                var result = new List<RendererData>(renderers.Count);
+                foreach (var renderer in renderers)
+                {
+                    TryAddRenderer(renderer, result, decalsRoot);
+                }
+                return result;
+            }
+            return [];
+        }
+
+        public static void TryAddRenderer(Renderer renderer, List<RendererData> result, Transform decalsRoot)
+        {
+            if (renderer is MeshRenderer && renderer.TryGetComponent<MeshFilter>(out var meshFilter))
+            {
+                var mesh = meshFilter.sharedMesh;
+                if (mesh)
+                {
+                    var rendererToRoot = WeaponDecalsHost.GetChildToParentMatrix(renderer.transform, decalsRoot);
+                    result.Add(new(renderer, rendererToRoot, mesh.bounds));
+                }
+            }
         }
     }
 
@@ -754,6 +820,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             // new Patch_BotCreatorClient_CreateBot().Enable(); // TODO disabled while I am figuring out optimization
             new Patch_ItemIconCreator_GetItemIcon().Enable();
             new Patch_IconsHash_GetItemHash().Enable();
+            new Patch_IconsHash_HashForItem().Enable();
 
             TryEnableFikaSupport(assemblyDir);
             TryEnablePackNStrapSupport();
@@ -2058,6 +2125,10 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             {
                 return GetStartDecalTransform_Headwear(weaponPreviewRotator, previewPivot);
             }
+            if (itemType == ItemType.Magazine)
+            {
+                return GetStartDecalTransform_Magazine(weaponPreviewRotator, previewPivot);
+            }
 
             return GetStartDecalTransform_Other(weaponPreviewRotator, previewPivot);
         }
@@ -2130,6 +2201,23 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             {
                 // right
                 return new(new(0.135f, previewPivot.y, previewPivot.z), new(270, 270, 0), helmetLocalScale);
+            }
+        }
+
+        public static StartDecalTransform GetStartDecalTransform_Magazine(Transform weaponPreviewRotator, Vector3 previewPivot)
+        {
+            const float magazineStickerSize = 0.08f;
+            var magazineLocalScale = new Vector3(magazineStickerSize, defaultDecalDepth, magazineStickerSize);
+            var rotatorY = weaponPreviewRotator.localEulerAngles.y;
+            if (Math.Cos(rotatorY * Mathf.Deg2Rad) > 0)
+            {
+                // left
+                return new(new(-defaultDecalDepth, previewPivot.y, previewPivot.z), new(270, 90, 0), magazineLocalScale);
+            }
+            else
+            {
+                // right
+                return new(new(defaultDecalDepth, previewPivot.y, previewPivot.z), new(270, 270, 0), magazineLocalScale);
             }
         }
 
@@ -2821,8 +2909,16 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                 return;
             }
 
-            var decalsHost = new SimpleDecalsHost(itemType, assetPoolObject);
-            OnDecalsHostCreated(itemId, instanceID, decalsHost, itemsWithDecals);
+            if (itemType == ItemType.Magazine)
+            {
+                var decalsHost = new ItemDecalsHost(itemType, assetPoolObject);
+                OnDecalsHostCreated(itemId, instanceID, decalsHost, itemsWithDecals);
+            }
+            else
+            {
+                var decalsHost = new SimpleDecalsHost(itemType, assetPoolObject);
+                OnDecalsHostCreated(itemId, instanceID, decalsHost, itemsWithDecals);
+            }
         }
 
         public void OnDecalsHostCreated(string itemId, int instanceID, IDecalsHost decalsHost, ItemsWithDecals itemsWithDecals)
@@ -3090,6 +3186,10 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                     camoEditor.DecalsHost = decalsHost;
                     camoEditor.RendererPaths = new(rendererPaths);
                 }
+                else if (itemType == ItemType.Magazine)
+                {
+                    camoEditor.DecalsHost = new ItemDecalsHost(itemType, assetPoolObject);
+                }
                 else
                 {
                     camoEditor.DecalsHost = new SimpleDecalsHost(itemType, assetPoolObject);
@@ -3126,6 +3226,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                 ItemType.Vest => 1,
                 ItemType.Backpack => 1,
                 ItemType.ArmBand => 1,
+                ItemType.Magazine => 2,
                 ItemType.PackNStrapCustomBelt => 1,
                 _ => throw new ArgumentException($"Unknown item type: {itemType}"),
             };
@@ -3733,6 +3834,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                 Vest => new(ItemType.Vest),
                 Backpack => new(ItemType.Backpack),
                 ArmBand => new(ItemType.ArmBand),
+                Magazine => new(ItemType.Magazine),
                 _ => CheckForCustomItem(item),
             };
         }
@@ -3749,5 +3851,10 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             return default;
         }
 
+        // Weapons can have painted mags
+        public bool CanItemHaveChildItemsWithDecals(Item item)
+        {
+            return item is Weapon;
+        }
     }
 }
