@@ -140,7 +140,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
 			if (decalsHost is WeaponDecalsHost weaponDecalsHost)
 			{
-				DrawDecalsOnItem_Mesh(weaponDecalsHost, itemWithDecals, decalsInfo, buffer);
+				DrawWeaponDecals(weaponDecalsHost, itemWithDecals, decalsInfo, buffer);
 			}
 			else
 			{
@@ -217,7 +217,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 			}
 		}
 
-		private void DrawDecalsOnItem_Mesh(WeaponDecalsHost weaponDecalsHost, ItemWithDecals itemWithDecals, List<DecalInfo> decalsInfo, CommandBuffer buffer)
+		private void DrawWeaponDecals(WeaponDecalsHost weaponDecalsHost, ItemWithDecals itemWithDecals, List<DecalInfo> decalsInfo, CommandBuffer buffer)
 		{
 			var decals = itemWithDecals.Decals;
 			for (var i = 0; i < decals.Count; i++)
@@ -230,19 +230,19 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 					{
 						case DecalMirrorMode.Disabled:
 						{
-							DrawDecal_Mesh(decal, decalInfo.OriginMode, decalInfo.IncludedPathsOption, buffer, weaponDecalsHost);
+							DrawWeaponDecal(decal, decalInfo.OriginMode, decalInfo.IncludedPathsOption, buffer, weaponDecalsHost);
 							break;
 						}
 						case DecalMirrorMode.Enabled:
 						{
-							DrawDecal_Mesh(decal, decalInfo.OriginMode, decalInfo.IncludedPathsOption, buffer, weaponDecalsHost);
-							DrawDecalMirrored_Mesh(decal, decalInfo.OriginMode, true, decalInfo.IncludedPathsOption, buffer, weaponDecalsHost);
+							DrawWeaponDecal(decal, decalInfo.OriginMode, decalInfo.IncludedPathsOption, buffer, weaponDecalsHost);
+							DrawWeaponDecalMirrored(decal, decalInfo.OriginMode, true, decalInfo.IncludedPathsOption, buffer, weaponDecalsHost);
 							break;
 						}
 						case DecalMirrorMode.EnabledNoFlip:
 						{
-							DrawDecal_Mesh(decal, decalInfo.OriginMode, decalInfo.IncludedPathsOption, buffer, weaponDecalsHost);
-							DrawDecalMirrored_Mesh(decal, decalInfo.OriginMode, false, decalInfo.IncludedPathsOption, buffer, weaponDecalsHost);
+							DrawWeaponDecal(decal, decalInfo.OriginMode, decalInfo.IncludedPathsOption, buffer, weaponDecalsHost);
+							DrawWeaponDecalMirrored(decal, decalInfo.OriginMode, false, decalInfo.IncludedPathsOption, buffer, weaponDecalsHost);
 							break;
 						}
 					}
@@ -250,21 +250,21 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 			}
 		}
 
-		private void DrawDecal_Mesh(Decal decal, DecalOriginMode originMode, Option<HashSet<string>> includedPathsOption, CommandBuffer buffer, WeaponDecalsHost weaponDecalsHost)
+		private void DrawWeaponDecal(Decal decal, DecalOriginMode originMode, Option<HashSet<string>> includedPathsOption, CommandBuffer buffer, WeaponDecalsHost weaponDecalsHost)
 		{
 			var localPosition = decal.DecalTransform.localPosition;
 			var localRotation = decal.DecalTransform.localRotation;
 			var localScale = decal.DecalTransform.localScale;
-			DrawDecal_Mesh(new(localPosition, localRotation, localScale), decal.DecalMaterial, originMode, includedPathsOption, buffer, weaponDecalsHost);
+			DrawWeaponDecal(new(localPosition, localRotation, localScale), decal.DecalMaterial, originMode, includedPathsOption, buffer, weaponDecalsHost);
 		}
 
-		private void DrawDecalMirrored_Mesh(Decal decal, DecalOriginMode originMode, bool flipHorizontally, Option<HashSet<string>> includedPathsOption, CommandBuffer buffer, WeaponDecalsHost weaponDecalsHost)
+		private void DrawWeaponDecalMirrored(Decal decal, DecalOriginMode originMode, bool flipHorizontally, Option<HashSet<string>> includedPathsOption, CommandBuffer buffer, WeaponDecalsHost weaponDecalsHost)
 		{
 			var localPosition = decal.DecalTransform.localPosition;
 			var localRotation = decal.DecalTransform.localRotation;
 			var localScale = decal.DecalTransform.localScale;
 			Plugin.MirrorLeftRight(ref localPosition, ref localRotation, ref localScale, flipHorizontally);
-			DrawDecal_Mesh(new(localPosition, localRotation, localScale), decal.DecalMaterial, originMode, includedPathsOption, buffer, weaponDecalsHost);
+			DrawWeaponDecal(new(localPosition, localRotation, localScale), decal.DecalMaterial, originMode, includedPathsOption, buffer, weaponDecalsHost);
 		}
 
 		public readonly record struct TransformLocal
@@ -274,7 +274,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 			Vector3 Scale
 		);
 
-		private void DrawDecal_Mesh(in TransformLocal decalTransformLocal, Material decalMaterial, DecalOriginMode originMode, Option<HashSet<string>> includedPathsOption, CommandBuffer buffer, WeaponDecalsHost weaponDecalsHost)
+		private void DrawWeaponDecal(in TransformLocal decalTransformLocal, Material decalMaterial, DecalOriginMode originMode, Option<HashSet<string>> includedPathsOption, CommandBuffer buffer, WeaponDecalsHost weaponDecalsHost)
 		{
 			// its easier to accurately place decal when
 			// its transform handle is located on the face
