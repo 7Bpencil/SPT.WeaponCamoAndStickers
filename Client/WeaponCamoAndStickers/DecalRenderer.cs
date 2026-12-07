@@ -201,10 +201,6 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
 		private void DrawBoxDecal(in Matrix4x4 localToWorldMatrix, Material material, DecalOriginMode originMode, CommandBuffer buffer)
 		{
-			// its easier to accurately place decal when
-			// its transform handle is located on the face
-			// of projector volume, instead of geometric center.
-
 			if (originMode == DecalOriginMode.Center)
 			{
 				buffer.DrawMesh(Cube, localToWorldMatrix, material, 0, DecalBoxPass);
@@ -276,10 +272,6 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
 		private static void DrawWeaponDecal(in TransformLocal decalTransformLocal, Material decalMaterial, DecalOriginMode originMode, Option<HashSet<string>> includedPathsOption, CommandBuffer buffer, WeaponDecalsHost weaponDecalsHost)
 		{
-			// its easier to accurately place decal when
-			// its transform handle is located on the face
-			// of projector volume, instead of geometric center.
-
 			// TODO rootToDecal can be precomputed on closing the editor
 			var newLocalPosition = Vector3.zero;
 			if (originMode == DecalOriginMode.Center)

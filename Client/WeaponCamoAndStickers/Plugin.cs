@@ -494,6 +494,8 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
         MODES_COUNT,
     }
 
+    // Face mode is more intuitive for stickers,
+    // Origin mode makes more sense for camos
     public enum DecalOriginMode : byte
     {
         Face,
