@@ -144,11 +144,11 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 			}
 			else
 			{
-				DrawDecalsOnItem_Box(itemWithDecals, decalsInfo, buffer);
+				DrawBoxDecals(itemWithDecals, decalsInfo, buffer);
 			}
 		}
 
-		private void DrawDecalsOnItem_Box(ItemWithDecals itemWithDecals, List<DecalInfo> decalsInfo, CommandBuffer buffer)
+		private void DrawBoxDecals(ItemWithDecals itemWithDecals, List<DecalInfo> decalsInfo, CommandBuffer buffer)
 		{
 			var decals = itemWithDecals.Decals;
 			for (var i = 0; i < decals.Count; i++)
@@ -161,19 +161,19 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 					{
 						case DecalMirrorMode.Disabled:
 						{
-							DrawDecal_Box(decal, decalInfo.OriginMode, buffer);
+							DrawBoxDecal(decal, decalInfo.OriginMode, buffer);
 							break;
 						}
 						case DecalMirrorMode.Enabled:
 						{
-							DrawDecal_Box(decal, decalInfo.OriginMode, buffer);
-							DrawDecalMirrored_Box(decal, decalInfo.OriginMode, true, buffer);
+							DrawBoxDecal(decal, decalInfo.OriginMode, buffer);
+							DrawBoxDecalMirrored(decal, decalInfo.OriginMode, true, buffer);
 							break;
 						}
 						case DecalMirrorMode.EnabledNoFlip:
 						{
-							DrawDecal_Box(decal, decalInfo.OriginMode, buffer);
-							DrawDecalMirrored_Box(decal, decalInfo.OriginMode, false, buffer);
+							DrawBoxDecal(decal, decalInfo.OriginMode, buffer);
+							DrawBoxDecalMirrored(decal, decalInfo.OriginMode, false, buffer);
 							break;
 						}
 					}
@@ -181,12 +181,12 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 			}
 		}
 
-		private void DrawDecal_Box(Decal decal, DecalOriginMode originMode, CommandBuffer buffer)
+		private void DrawBoxDecal(Decal decal, DecalOriginMode originMode, CommandBuffer buffer)
 		{
-			DrawDecal_Box(decal.DecalTransform.localToWorldMatrix, decal.DecalMaterial, originMode, buffer);
+			DrawBoxDecal(decal.DecalTransform.localToWorldMatrix, decal.DecalMaterial, originMode, buffer);
 		}
 
-		private void DrawDecalMirrored_Box(Decal decal, DecalOriginMode originMode, bool flipHorizontally, CommandBuffer buffer)
+		private void DrawBoxDecalMirrored(Decal decal, DecalOriginMode originMode, bool flipHorizontally, CommandBuffer buffer)
 		{
 			var localPosition = decal.DecalTransform.localPosition;
 			var localRotation = decal.DecalTransform.localRotation;
@@ -196,10 +196,10 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 			var localMatrix = Matrix4x4.TRS(localPosition, localRotation, localScale);
 			var localToWorldMatrix = decal.DecalRoot.localToWorldMatrix * localMatrix;
 
-			DrawDecal_Box(localToWorldMatrix, decal.DecalMaterial, originMode, buffer);
+			DrawBoxDecal(localToWorldMatrix, decal.DecalMaterial, originMode, buffer);
 		}
 
-		private void DrawDecal_Box(in Matrix4x4 localToWorldMatrix, Material material, DecalOriginMode originMode, CommandBuffer buffer)
+		private void DrawBoxDecal(in Matrix4x4 localToWorldMatrix, Material material, DecalOriginMode originMode, CommandBuffer buffer)
 		{
 			// its easier to accurately place decal when
 			// its transform handle is located on the face
