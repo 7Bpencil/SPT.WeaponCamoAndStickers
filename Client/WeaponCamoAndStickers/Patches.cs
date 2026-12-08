@@ -154,7 +154,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 			{
 				NonInteractiveTooltip = Plugin.Instance.CanItemHaveDecals(item)
 					? GetRequiresBenchTooltip()
-					: new(new FailedResult("Only following items can be painted: Weapons, Magazines, Knives, Helmets, Facemasks, Containers, Vests, Backpacks, Armbands, Battle Belts")),
+					: new(new FailedResult("Only following items can be painted: Weapons, Magazines, Knives, Helmets, Facemasks, Containers, Vests, Backpacks, Armbands, Headphones, Battle Belts")),
 			};
 	    }
 

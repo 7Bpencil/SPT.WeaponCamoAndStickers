@@ -38,6 +38,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
         Backpack,
         ArmBand,
         Magazine,
+        Headphones,
         PackNStrapCustomBelt
     }
 
@@ -2131,6 +2132,10 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             {
                 return GetStartDecalTransform_Magazine(weaponPreviewRotator, previewPivot);
             }
+            if (itemType == ItemType.Headphones)
+            {
+                return GetStartDecalTransform_Headphones(weaponPreviewRotator, previewPivot);
+            }
 
             return GetStartDecalTransform_Other(weaponPreviewRotator, previewPivot);
         }
@@ -2220,6 +2225,27 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             {
                 // right
                 return new(new(defaultDecalDepth, previewPivot.y, previewPivot.z), new(270, 270, 0), magazineLocalScale);
+            }
+        }
+
+        public static StartDecalTransform GetStartDecalTransform_Headphones(Transform weaponPreviewRotator, Vector3 previewPivot)
+        {
+            const float headphonesStickerSize = 0.08f;
+            const float headphonesX = 0.131f;
+            const float headphonesY = 0.036f;
+            const float headphonesZ = 0.018f;
+
+            var headphonesLocalScale = new Vector3(headphonesStickerSize, defaultDecalDepth, headphonesStickerSize);
+            var rotatorY = weaponPreviewRotator.localEulerAngles.y;
+            if (Math.Cos(rotatorY * Mathf.Deg2Rad) > 0)
+            {
+                // left
+                return new(new(-headphonesX, headphonesY, headphonesZ), new(270, 90, 0), headphonesLocalScale);
+            }
+            else
+            {
+                // right
+                return new(new(headphonesX, headphonesY, headphonesZ), new(270, 270, 0), headphonesLocalScale);
             }
         }
 
@@ -3229,6 +3255,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                 ItemType.Backpack => 1,
                 ItemType.ArmBand => 1,
                 ItemType.Magazine => 2,
+                ItemType.Headphones => 1,
                 ItemType.PackNStrapCustomBelt => 1,
                 _ => throw new ArgumentException($"Unknown item type: {itemType}"),
             };
@@ -3837,6 +3864,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                 Backpack => new(ItemType.Backpack),
                 ArmBand => new(ItemType.ArmBand),
                 Magazine => new(ItemType.Magazine),
+                Headphones => new(ItemType.Headphones),
                 _ => CheckForCustomItem(item),
             };
         }
