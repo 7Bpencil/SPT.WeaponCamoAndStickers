@@ -184,10 +184,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
             using (cache)
             {
-                var slotTransforms = cache.SlotPathsCache;
-                var lodRenderers = cache.LodRenderersCache;
-                var lodGroups = cache.LodGroupsCache;
-                var meshRenderers = cache.MeshRenderersCache;
+                var (meshRenderers, lodRenderers, lodGroups, slotTransforms, _) = cache;
 
                 CollectSlots(allWeaponContainers, weapon, decalsRoot, "", slots, slotTransforms);
                 CollectLowerLODs(weaponPrefab.gameObject, lodRenderers, lodGroups);
@@ -648,20 +645,22 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
         public HashSet<string> MasksDirectory;
     }
 
-    public class CollectionsCache : IDisposable
+    public record CollectionsCache
+    (
+        List<MeshRenderer> MeshRenderersCache,
+        HashSet<Renderer> LodRenderersCache,
+        List<LODGroup> LodGroupsCache,
+        Dictionary<Transform, string> SlotTransformsCache,
+        List<Slot> RemovedSlotsCache) : IDisposable
     {
-        public readonly List<MeshRenderer> MeshRenderersCache = new();
-        public readonly HashSet<Renderer> LodRenderersCache = new();
-        public readonly List<LODGroup> LodGroupsCache = new();
-        public readonly Dictionary<Transform, string> SlotPathsCache = new();
-        public readonly List<Slot> RemovedSlotsCache = new();
+        public CollectionsCache() : this(new(), new(), new(), new(), new()) {}
 
         public void Dispose()
         {
             MeshRenderersCache.Clear();
             LodRenderersCache.Clear();
             LodGroupsCache.Clear();
-            SlotPathsCache.Clear();
+            SlotTransformsCache.Clear();
             RemovedSlotsCache.Clear();
         }
     }
@@ -2713,10 +2712,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
             using (var cache = CollectionsCache)
             {
-                var slotTransforms = cache.SlotPathsCache;
-                var lodRenderers = cache.LodRenderersCache;
-                var lodGroups = cache.LodGroupsCache;
-                var meshRenderers = cache.MeshRenderersCache;
+                var (meshRenderers, lodRenderers, lodGroups, slotTransforms, _) = cache;
 
                 if (slot.ContainedItem is CompoundItem compoundItem)
                 {
@@ -2871,7 +2867,6 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             using (var cache = CollectionsCache)
             {
                 var meshRenderers = cache.MeshRenderersCache;
-
                 modObject.GetComponentsInChildren<MeshRenderer>(includeInactive: true, meshRenderers);
                 foreach (var renderer in meshRenderers)
                 {
