@@ -8,6 +8,7 @@ using BepInEx.Logging;
 using Diz.Skinning;
 using EFT;
 using EFT.AssetsManager;
+using EFT.Interactive;
 using EFT.InventoryLogic;
 using EFT.Visual;
 using EFT.UI.WeaponModding;
@@ -821,6 +822,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             new Patch_ItemIconCreator_GetItemIcon().Enable();
             new Patch_IconsHash_GetItemHash().Enable();
             new Patch_IconsHash_HashForItem().Enable();
+            new Patch_LootItem_SetShift().Enable();
 
             TryEnableFikaSupport(assemblyDir);
             TryEnablePackNStrapSupport();
@@ -3855,6 +3857,47 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
         public bool CanItemHaveChildItemsWithDecals(Item item)
         {
             return item is Weapon;
+        }
+
+		// Shift is needed only on some items and looks broken on others, but why?
+        public bool DoesLootItemRequiresDecalShift(Item item)
+        {
+            return item is Magazine;
+        }
+
+        public void OnLootItemSetShift(LootItem lootItem, Vector3 shift)
+        {
+			// most items have zero shift, this is why only now
+			// I have noticed that loot items even have shift
+
+            if (shift == Vector3.zero)
+            {
+                return;
+            }
+            if (!DoesLootItemRequiresDecalShift(lootItem.Item))
+            {
+                return;
+            }
+
+            var itemId = GetOriginalItemId(lootItem.ItemId);
+            if (!ItemsWithDecals.TryGetValue(itemId, out var itemsWithDecals))
+            {
+                return;
+            }
+
+            var instanceID = lootItem.gameObject.GetInstanceID();
+            if (!itemsWithDecals.Items.TryGetValue(instanceID, out var itemWithDecals))
+            {
+                return;
+            }
+
+            // this gets decal transform out of sync with local position in decal info,
+            // but its only for loot items, so there wont be issues I hope
+
+            foreach (var decal in itemWithDecals.Decals)
+            {
+                decal.DecalTransform.localPosition += shift;
+            }
         }
     }
 }

@@ -6,6 +6,7 @@ using Diz.Skinning;
 using Diz.Jobs;
 using EFT;
 using EFT.AssetsManager;
+using EFT.Interactive;
 using EFT.InventoryLogic;
 using EFT.CameraControl;
 using EFT.Visual;
@@ -804,6 +805,20 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 			{
 				__result ^= Patch_IconsHash_GetItemHash.GetSaveTimeInt(decalsInfo[0].SaveTime) / 2;
 			}
+		}
+	}
+
+	public class Patch_LootItem_SetShift : ModulePatch
+	{
+        protected override MethodBase GetTargetMethod()
+        {
+            return AccessTools.Method(typeof(LootItem), nameof(LootItem.SetShift));
+        }
+
+        [PatchPostfix]
+        public static void Postfix(LootItem __instance, Vector3 shift)
+		{
+			Plugin.Instance.OnLootItemSetShift(__instance, shift);
 		}
 	}
 }
