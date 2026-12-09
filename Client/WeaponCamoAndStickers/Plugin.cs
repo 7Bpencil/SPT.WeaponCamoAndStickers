@@ -372,6 +372,11 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             }
         }
 
+        // TODO
+        // filter out 1+ lods
+        // upside: avoids drawing them simultaneously with lod 0 (but renderer.isVisible check prevents that anyway)
+        // downside: this prevents decals from drawing on distance
+        // upside: prevents multiple lods from cluttering item selection screen (is there a way to do it better?)
         public static void CollectLowerLODs(GameObject root, HashSet<Renderer> result, List<LODGroup> itemsLods)
         {
             root.GetComponentsInChildren<LODGroup>(true, itemsLods);
@@ -387,6 +392,16 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                             if (renderer)
                             {
                                 result.Add(renderer);
+                            }
+                        }
+                    }
+                    {
+                        // some items have lod 0 meshes in lod 1+ groups, filter them out
+                        foreach (var renderer in lods[0].renderers)
+                        {
+                            if (renderer)
+                            {
+                                result.Remove(renderer);
                             }
                         }
                     }
