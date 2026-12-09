@@ -87,7 +87,8 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
         (
             Renderer Renderer,
             Matrix4x4 RendererToRoot,
-            Bounds MeshBounds
+            Bounds MeshBounds,
+            int SubMeshesCount
         );
 
         public readonly List<RendererData> Renderers;
@@ -140,7 +141,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                 if (mesh)
                 {
                     var rendererToRoot = WeaponDecalsHost.GetChildToParentMatrix(renderer.transform, decalsRoot);
-                    result.Add(new(renderer, rendererToRoot, mesh.bounds));
+                    result.Add(new(renderer, rendererToRoot, mesh.bounds, mesh.subMeshCount));
                 }
             }
         }
@@ -152,6 +153,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
         (
             Matrix4x4 RendererToRoot,
             Bounds MeshBounds,
+            int SubMeshesCount,
             string Path
         );
 
@@ -356,14 +358,14 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                 if (slotTransforms.TryGetValue(parentTransform, out var slotPath))
                 {
                     var rendererToRoot = GetChildToParentMatrix(renderer.transform, decalsRoot);
-                    result.Add(renderer, new(rendererToRoot, mesh.bounds, slotPath));
+                    result.Add(renderer, new(rendererToRoot, mesh.bounds, mesh.subMeshCount, slotPath));
                     return;
                 }
                 if (parentTransform == weaponPrefabTransform)
                 {
                     var rendererToRoot = GetChildToParentMatrix(renderer.transform, decalsRoot);
                     var path = renderer.name;
-                    result.Add(renderer, new(rendererToRoot, mesh.bounds, path));
+                    result.Add(renderer, new(rendererToRoot, mesh.bounds, mesh.subMeshCount, path));
                     return;
                 }
                 parentTransform = parentTransform.parent;
@@ -2780,14 +2782,14 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                 {
                     var rendererToSlot = WeaponDecalsHost.GetChildToParentMatrix(renderer.transform, slotBone);
                     var rendererToRoot = slotData.SlotToRoot * rendererToSlot;
-                    result.Add(renderer, new(rendererToRoot, mesh.bounds, slotPath));
+                    result.Add(renderer, new(rendererToRoot, mesh.bounds, mesh.subMeshCount, slotPath));
                     return;
                 }
                 if (parentTransform == modObjectTransform)
                 {
                     var rendererToSlot = WeaponDecalsHost.GetChildToParentMatrix(renderer.transform, slotBone);
                     var rendererToRoot = slotData.SlotToRoot * rendererToSlot;
-                    result.Add(renderer, new(rendererToRoot, mesh.bounds, slotData.Path));
+                    result.Add(renderer, new(rendererToRoot, mesh.bounds, mesh.subMeshCount, slotData.Path));
                     return;
                 }
                 parentTransform = parentTransform.parent;

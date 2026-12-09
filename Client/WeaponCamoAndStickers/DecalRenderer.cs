@@ -281,7 +281,10 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 					if (DecalOverlapsMesh(fromObject, rendererData.MeshBounds))
 					{
 						buffer.SetGlobalMatrix(_FromObject, fromObject);
-						buffer.DrawRenderer(renderer, decalMaterial, 0, DecalMeshPass);
+						for (var i = 0; i < rendererData.SubMeshesCount; i++)
+						{
+							buffer.DrawRenderer(renderer, decalMaterial, i, DecalMeshPass);
+						}
 					}
 				}
 			}
@@ -380,7 +383,10 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 					if (DecalOverlapsMesh(fromObject, rendererData.MeshBounds))
 					{
 						buffer.SetGlobalMatrix(_FromObject, fromObject);
-						buffer.DrawRenderer(renderer, decalMaterial, 0, DecalMeshPass);
+						for (var i = 0; i < rendererData.SubMeshesCount; i++)
+						{
+							buffer.DrawRenderer(renderer, decalMaterial, i, DecalMeshPass);
+						}
 					}
 				}
 			}
