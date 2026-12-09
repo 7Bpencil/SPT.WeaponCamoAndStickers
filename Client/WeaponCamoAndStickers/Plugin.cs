@@ -442,10 +442,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
         public static Matrix4x4 GetChildToParentMatrix(Transform child, Transform parent)
         {
-            var localPosition = child == parent ? child.localPosition : parent.InverseTransformPoint(child.position);
-            var localRotation = child == parent ? child.localRotation : Quaternion.Inverse(parent.rotation) * child.rotation;
-			var rendererToRoot = Matrix4x4.TRS(localPosition, localRotation, Vector3.one);
-            return rendererToRoot;
+            return parent.worldToLocalMatrix * child.localToWorldMatrix;
         }
     }
 
