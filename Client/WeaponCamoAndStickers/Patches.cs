@@ -23,17 +23,15 @@ using SPT.Reflection.Patching;
 using HarmonyLib;
 using UnityEngine;
 
-using WMS = EFT.UI.ItemObserveScreen<EFT.UI.WeaponModding.WeaponModdingScreen.WeaponModdingScreenController, EFT.UI.WeaponModding.WeaponModdingScreen>;
-
 namespace SevenBoldPencil.WeaponCamoAndStickers
 {
 	// this method tries to initialize gui for all slots in weapon,
 	// pretend that there are no slots when applying paint to not obscure view
-	public class Patch_WeaponModdingScreen_CreateModSlotViews : ModulePatch
+	public class Patch_ItemObserveScreen_CreateModSlotViews<T> : ModulePatch
 	{
         protected override MethodBase GetTargetMethod()
         {
-            return AccessTools.DeclaredMethod(typeof(WMS), nameof(WMS.CreateModSlotViews));
+            return AccessTools.DeclaredMethod(typeof(T), "CreateModSlotViews");
         }
 
         [PatchPrefix]
@@ -226,11 +224,11 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 		}
 	}
 
-	public class Patch_WeaponModdingScreen_Close : ModulePatch
+	public class Patch_ItemObserveScreen_Close<T> : ModulePatch
 	{
         protected override MethodBase GetTargetMethod()
         {
-            return AccessTools.DeclaredMethod(typeof(WMS), nameof(WMS.Close));
+            return AccessTools.DeclaredMethod(typeof(T), "Close");
         }
 
         [PatchPrefix]

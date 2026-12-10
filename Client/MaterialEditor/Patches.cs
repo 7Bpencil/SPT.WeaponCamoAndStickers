@@ -23,7 +23,6 @@ using HarmonyLib;
 using UnityEngine;
 
 using WeaponPreview_Proxy = SevenBoldPencil.WeaponCamoAndStickers.WeaponPreview_Proxy;
-using WMS = EFT.UI.ItemObserveScreen<EFT.UI.WeaponModding.WeaponModdingScreen.WeaponModdingScreenController, EFT.UI.WeaponModding.WeaponModdingScreen>;
 
 namespace SevenBoldPencil.MaterialEditor
 {
@@ -122,11 +121,11 @@ namespace SevenBoldPencil.MaterialEditor
 
 	// this method tries to initialize gui for all slots in weapon,
 	// if item is not compound item there are no slots, so safeguard it
-	public class Patch_WeaponModdingScreen_CreateModSlotViews : ModulePatch
+	public class Patch_ItemObserveScreen_CreateModSlotViews<T> : ModulePatch
 	{
         protected override MethodBase GetTargetMethod()
         {
-            return AccessTools.DeclaredMethod(typeof(WMS), nameof(WMS.CreateModSlotViews));
+            return AccessTools.DeclaredMethod(typeof(T), "CreateModSlotViews");
         }
 
         [PatchPrefix]
@@ -231,11 +230,11 @@ namespace SevenBoldPencil.MaterialEditor
 		}
 	}
 
-	public class Patch_WeaponModdingScreen_Close : ModulePatch
+	public class Patch_ItemObserveScreen_Close<T> : ModulePatch
 	{
         protected override MethodBase GetTargetMethod()
         {
-            return AccessTools.DeclaredMethod(typeof(WMS), nameof(WMS.Close));
+            return AccessTools.DeclaredMethod(typeof(T), "Close");
         }
 
         [PatchPrefix]

@@ -22,7 +22,17 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Networking;
 using UnityEngine.Video;
+
 using SystemObject = System.Object;
+
+// WMS is parent of WeaponModdingScreen, EMS is a parent of EditBuildScreen,
+// we have to patch both because if method is defined on Generic<T>,
+// and some mod patches it on Generic<A>, and another mod patches it on Generic<B>,
+// the patch that got registered later wins and other never gets called,
+// but if we push our patches to both generics, we can be sure
+// that at least one of our patches will be called
+using WMS = EFT.UI.ItemObserveScreen<EFT.UI.WeaponModding.WeaponModdingScreen.WeaponModdingScreenController, EFT.UI.WeaponModding.WeaponModdingScreen>;
+using EBS = EFT.UI.ItemObserveScreen<EFT.UI.EditBuildScreen.EditBuildScreenController, EFT.UI.EditBuildScreen>;
 
 namespace SevenBoldPencil.WeaponCamoAndStickers
 {
@@ -813,13 +823,15 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
             WeaponsWaitingForRemoteCamo = new();
 
-            new Patch_WeaponModdingScreen_CreateModSlotViews().Enable();
+            new Patch_ItemObserveScreen_CreateModSlotViews<WMS>().Enable();
+            new Patch_ItemObserveScreen_CreateModSlotViews<EBS>().Enable();
             new Patch_WeaponPreview_CG_SetupItemPreview_method_1().Enable();
             new Patch_WeaponPreview_Rotate().Enable();
             new Patch_ScrollTrigger_OnScroll().Enable();
             new Patch_ItemUiContext_GetItemContextInteractions().Enable();
             new Patch_InteractionButtonsContainer_CreateDynamicContextButton().Enable();
-            new Patch_WeaponModdingScreen_Close().Enable();
+            new Patch_ItemObserveScreen_Close<WMS>().Enable();
+            new Patch_ItemObserveScreen_Close<EBS>().Enable();
             new Patch_ObjectsFactory_CreateItemAsync().Enable();
             new Patch_WeaponPrefab_InitHotObjects().Enable();
             new Patch_Firearms_SetupMod().Enable();

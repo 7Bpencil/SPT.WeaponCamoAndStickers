@@ -25,6 +25,8 @@ using DecalTextureType = SevenBoldPencil.WeaponCamoAndStickers.DecalTextureType;
 using DecalTextureFormat = SevenBoldPencil.WeaponCamoAndStickers.DecalTextureFormat;
 using UVTools = SevenBoldPencil.WeaponCamoAndStickers.UVTools;
 using SystemObject = System.Object;
+using WMS = EFT.UI.ItemObserveScreen<EFT.UI.WeaponModding.WeaponModdingScreen.WeaponModdingScreenController, EFT.UI.WeaponModding.WeaponModdingScreen>;
+using EBS = EFT.UI.ItemObserveScreen<EFT.UI.EditBuildScreen.EditBuildScreenController, EFT.UI.EditBuildScreen>;
 
 namespace SevenBoldPencil.MaterialEditor
 {
@@ -193,12 +195,14 @@ namespace SevenBoldPencil.MaterialEditor
             new Patch_AssetPoolObject_ReturnToPool().Enable();
             new Patch_AssetPoolObject_OnDestroy().Enable();
             new Patch_ItemUiContext_GetItemContextInteractions().Enable();
-            new Patch_WeaponModdingScreen_CreateModSlotViews().Enable();
+            new Patch_ItemObserveScreen_CreateModSlotViews<WMS>().Enable();
+            new Patch_ItemObserveScreen_CreateModSlotViews<EBS>().Enable();
             new Patch_ClientApplicationInitOperation_CursorVisibilityChangedHandler().Enable();
             new Patch_WeaponPreview_CG_SetupItemPreview_method_1().Enable();
             new Patch_WeaponPreview_Rotate().Enable();
             new Patch_ScrollTrigger_OnScroll().Enable();
-            new Patch_WeaponModdingScreen_Close().Enable();
+            new Patch_ItemObserveScreen_Close<WMS>().Enable();
+            new Patch_ItemObserveScreen_Close<EBS>().Enable();
             new Patch_ItemExtensions_CloneItemInternal().Enable();
             new Patch_IconsHash_GetItemHash().Enable();
             new Patch_IconsHash_HashForItem().Enable();
