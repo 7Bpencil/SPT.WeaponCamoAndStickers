@@ -3768,11 +3768,9 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             }
 
             var (weaponCenter, weaponSize) = GetWeaponBounds(weaponPrefab);
-            var positionY = weaponCenter.x;
-            var positionZ = weaponCenter.y / 2f; // I have no idea why center.y gets multiplied by 2
-            var size = new Vector3(weaponSize.x, weaponSize.z, weaponSize.y);
+            var size = new Vector3(weaponSize.y, weaponSize.x, weaponSize.z); // same as weaponSize, just rotated 90 degrees
             var opacity = UnityEngine.Random.Range(0.6f, 1f);
-            var camoDecal = GenerateRandomDecal(new(0, positionY, positionZ), new(0, 0, 90), size, camo, mask, opacity);
+            var camoDecal = GenerateRandomDecal(weaponCenter, new(0, 0, 90), size, camo, mask, opacity);
             camoDecal.OriginMode = DecalOriginMode.Center;
 			camoDecal.ProjectionMode = DecalProjectionMode.Six;
             FixTextureUV(camoDecal);
@@ -3784,21 +3782,21 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
         public (Vector3 center, Vector3 scale) GetWeaponBounds(WeaponPrefab weaponPrefab)
         {
-            var weaponTransform = weaponPrefab.transform;
-            var originalPosition = weaponTransform.position;
-            var originalRotation = weaponTransform.rotation;
-
-            weaponTransform.position = Vector3.zero;
-            weaponTransform.eulerAngles = new(0, 270, 0);
-
             var weaponRoot = GetWeaponRoot(weaponPrefab);
+
+            var originalPosition = weaponRoot.position;
+            var originalRotation = weaponRoot.rotation;
+
+            weaponRoot.position = Vector3.zero;
+            weaponRoot.rotation = Quaternion.identity;
+
             var weaponBounds = WeaponPreview.GetBounds(weaponRoot.gameObject);
-            var weaponScale = weaponTransform.lossyScale.x; // scale is uniform, right?
+            var weaponScale = weaponRoot.lossyScale.x; // scale is uniform, right?
             var center = weaponBounds.center / weaponScale;
             var size = weaponBounds.size / weaponScale;
 
-            weaponTransform.position = originalPosition;
-            weaponTransform.rotation = originalRotation;
+            weaponRoot.position = originalPosition;
+            weaponRoot.rotation = originalRotation;
 
             return (center, size);
         }
