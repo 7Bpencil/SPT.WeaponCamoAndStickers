@@ -37,7 +37,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
         }
 
         [PatchPrefix]
-        public static bool Prefix(WeaponModdingScreen __instance, CompoundItem weapon)
+        public static bool Prefix()
 		{
 			return !Plugin.Instance.IsWaitingForWeaponPreview();
 		}
@@ -234,7 +234,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
         }
 
         [PatchPrefix]
-        public static void Prefix(WeaponModdingScreen __instance)
+        public static void Prefix()
 		{
 			Plugin.Instance.CloseCamoEditor();
 		}

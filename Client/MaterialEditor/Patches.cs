@@ -130,14 +130,9 @@ namespace SevenBoldPencil.MaterialEditor
         }
 
         [PatchPrefix]
-        public static bool Prefix(WeaponModdingScreen __instance, CompoundItem weapon)
+        public static bool Prefix()
 		{
-			if (Plugin.Instance.IsWaitingForWeaponPreview())
-			{
-				return false;
-			}
-
-			return weapon is CompoundItem;
+			return !Plugin.Instance.IsWaitingForWeaponPreview();
 		}
 	}
 
@@ -244,7 +239,7 @@ namespace SevenBoldPencil.MaterialEditor
         }
 
         [PatchPrefix]
-        public static void Prefix(WeaponModdingScreen __instance)
+        public static void Prefix()
 		{
 			Plugin.Instance.CloseCamoEditor();
 		}
