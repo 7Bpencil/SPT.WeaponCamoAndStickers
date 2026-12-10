@@ -7,53 +7,43 @@ using UnityEngine;
 
 namespace SevenBoldPencil.WeaponCamoAndStickers
 {
-	public class ScaleAxisHandle_Transform(DecalInfo decalInfo, Decal decal, Vector3 scaleMask) : IScaleAxisHandle
+	public record ScaleAxisHandle_Transform(DecalInfo decalInfo, Decal decal, Vector3 scaleMask) : IScaleAxisHandle
 	{
-		private readonly DecalInfo _decalInfo = decalInfo;
-		private readonly Decal _decal = decal;
-		private readonly Vector3 _scaleMask = scaleMask;
         private Vector3 _startLocalScale;
 
 		public void OnStartInteraction()
 		{
-            _startLocalScale = _decal.DecalTransform.localScale;
+            _startLocalScale = decal.DecalTransform.localScale;
 		}
 
 		public void SetScale(float scale)
 		{
-			var newLocalScale = ScaleHandle.CalculateScale(_startLocalScale, _scaleMask, scale);
-			_decalInfo.LocalScale = newLocalScale;
-			_decal.ChangeLocalScale(newLocalScale);
+			var newLocalScale = ScaleHandle.CalculateScale(_startLocalScale, scaleMask, scale);
+			decalInfo.LocalScale = newLocalScale;
+			decal.ChangeLocalScale(newLocalScale);
 		}
 	}
 
-    public class ScaleHandle(Plugin plugin, string itemId, int decalIndex, DecalInfo decalInfo, Decal decal, Shader handleShader) : ITransformHandle
+    public record ScaleHandle(Plugin plugin, string itemId, int decalIndex, DecalInfo decalInfo, Decal decal, Shader handleShader) : ITransformHandle
     {
-		private readonly Plugin _plugin = plugin;
-		private readonly string _itemId = itemId;
-		private readonly int _decalIndex = decalIndex;
-		private readonly DecalInfo _decalInfo = decalInfo;
-		private readonly Decal _decal = decal;
-		private readonly Shader _handleShader = handleShader;
-
         public void Init(Transform transformHandle, Camera transformHandleCamera, Transform root)
         {
-			var scaleHandleX = new ScaleAxisHandle_Transform(_decalInfo, _decal, Vector3.right);
-			var scaleHandleY = new ScaleAxisHandle_Transform(_decalInfo, _decal, Vector3.up);
-			var scaleHandleZ = new ScaleAxisHandle_Transform(_decalInfo, _decal, Vector3.forward);
-			var scaleHandleXZ = new ScaleAxisHandle_Transform(_decalInfo, _decal, Vector3.right + Vector3.forward);
+			var scaleHandleX = new ScaleAxisHandle_Transform(decalInfo, decal, Vector3.right);
+			var scaleHandleY = new ScaleAxisHandle_Transform(decalInfo, decal, Vector3.up);
+			var scaleHandleZ = new ScaleAxisHandle_Transform(decalInfo, decal, Vector3.forward);
+			var scaleHandleXZ = new ScaleAxisHandle_Transform(decalInfo, decal, Vector3.right + Vector3.forward);
 
-            var axisX = new GameObject("ScaleAxis.X").AddComponent<ScaleAxis>().Initialize(transformHandle, root, scaleHandleX, Vector3.right, Color.red, _handleShader);
-            var axisY = new GameObject("ScaleAxis.Y").AddComponent<ScaleAxis>().Initialize(transformHandle, root, scaleHandleY, Vector3.up, Color.green, _handleShader);
-            var axisZ = new GameObject("ScaleAxis.Z").AddComponent<ScaleAxis>().Initialize(transformHandle, root, scaleHandleZ, Vector3.forward, Color.blue, _handleShader);
-            var planeXZ = new GameObject("ScalePlane.XZ").AddComponent<ScalePlane>().Initialize(transformHandle, root, scaleHandleXZ, axisX, axisZ, Vector3.up, Color.green, _handleShader);
+            var axisX = new GameObject("ScaleAxis.X").AddComponent<ScaleAxis>().Initialize(transformHandle, root, scaleHandleX, Vector3.right, Color.red, handleShader);
+            var axisY = new GameObject("ScaleAxis.Y").AddComponent<ScaleAxis>().Initialize(transformHandle, root, scaleHandleY, Vector3.up, Color.green, handleShader);
+            var axisZ = new GameObject("ScaleAxis.Z").AddComponent<ScaleAxis>().Initialize(transformHandle, root, scaleHandleZ, Vector3.forward, Color.blue, handleShader);
+            var planeXZ = new GameObject("ScalePlane.XZ").AddComponent<ScalePlane>().Initialize(transformHandle, root, scaleHandleXZ, axisX, axisZ, Vector3.up, Color.green, handleShader);
         }
 
         public void Reset(Transform transformHandle)
         {
-			transformHandle.parent = _decal.DecalRoot;
-            transformHandle.localPosition = _decal.DecalTransform.localPosition;
-            transformHandle.localRotation = _decal.DecalTransform.localRotation;
+			transformHandle.parent = decal.DecalRoot;
+            transformHandle.localPosition = decal.DecalTransform.localPosition;
+            transformHandle.localRotation = decal.DecalTransform.localRotation;
         }
 
 		public static Vector3 CalculateScale(Vector3 startScale, Vector3 mask, float scale)
@@ -63,8 +53,8 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
 		public void OnInteractionEnd()
 		{
-            _decalInfo.LocalScale = _decal.DecalTransform.localScale;
-            _plugin.ApplyLocalScale(_itemId, _decalIndex);
+            decalInfo.LocalScale = decal.DecalTransform.localScale;
+            plugin.ApplyLocalScale(itemId, decalIndex);
 		}
     }
 }

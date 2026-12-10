@@ -28,14 +28,12 @@ using static SevenBoldPencil.WeaponCamoAndStickers.CamoEditorConstants;
 
 namespace SevenBoldPencil.EquipmentStickers
 {
-	public class RawImageCameraProvider(Camera camera, RawImage rawImage) : ICameraProvider
+	public record RawImageCameraProvider(Camera camera, RawImage rawImage) : ICameraProvider
 	{
-		private readonly Camera _camera = camera;
 		private readonly Transform _cameraTransform = camera.transform;
-		private readonly RawImage _rawImage = rawImage;
 		private readonly RectTransform _rawImageRectTransform = rawImage.rectTransform;
 
-		public Camera GetCamera() => _camera;
+		public Camera GetCamera() => camera;
 		public Transform GetCameraTransform() => _cameraTransform;
 
 		public Ray GetCameraRay()
@@ -49,7 +47,7 @@ namespace SevenBoldPencil.EquipmentStickers
 		    var rect = _rawImageRectTransform.rect;
 		    var u = Mathf.InverseLerp(rect.xMin, rect.xMax, localPoint.x);
 		    var v = Mathf.InverseLerp(rect.yMin, rect.yMax, localPoint.y);
-		    return _camera.ViewportPointToRay(new Vector2(u, v));
+		    return camera.ViewportPointToRay(new Vector2(u, v));
 		}
 	}
 
