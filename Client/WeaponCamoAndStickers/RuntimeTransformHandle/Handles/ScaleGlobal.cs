@@ -19,7 +19,8 @@ namespace RuntimeHandle
 			Transform scaleHandle,
 			IScaleAxisHandle handle,
 			Color color,
-			Shader handleShader)
+			Shader handleShader,
+			Mesh arcMesh)
 		{
 			_transformHandle = transformHandle;
 			_transformHandleCameraTransform = transformHandleCamera.transform;
@@ -33,8 +34,8 @@ namespace RuntimeHandle
 	            var o = new GameObject("Arc");
 	            o.transform.SetParent(transform, false);
 	            o.AddComponent<MeshRenderer>().material = _material;
-	            o.AddComponent<MeshFilter>().mesh = MeshUtils.CreateTorus(2.4f, .04f, 32, 6);
-	            o.AddComponent<MeshCollider>().sharedMesh = MeshUtils.CreateTorus(2.4f, .1f, 32, 6);
+	            o.AddComponent<MeshFilter>().sharedMesh = arcMesh;
+	            o.AddComponent<MeshCollider>();
 				_arc = o.transform;
 			}
 

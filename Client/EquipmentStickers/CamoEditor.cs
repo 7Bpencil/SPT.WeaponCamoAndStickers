@@ -961,15 +961,15 @@ namespace SevenBoldPencil.EquipmentStickers
         {
      		if (handleType == HandleType.Position)
 			{
-                return new PositionHandle(BigPlugin, itemId, decalIndex, decalInfo, decal, CamoEditorResources.PositionHandleShader);
+                return new PositionHandle(BigPlugin, itemId, decalIndex, decalInfo, decal, CamoEditorResources);
 			}
 			if (handleType == HandleType.Rotation)
 			{
-                return new RotationHandle(BigPlugin, itemId, decalIndex, decalInfo, decal, CamoEditorResources.RotationHandleShader);
+                return new RotationHandle(BigPlugin, itemId, decalIndex, decalInfo, decal, CamoEditorResources);
 			}
 			if (handleType == HandleType.Scale)
 			{
-                return new ScaleHandle(BigPlugin, itemId, decalIndex, decalInfo, decal, CamoEditorResources.ScaleHandleShader);
+                return new ScaleHandle(BigPlugin, itemId, decalIndex, decalInfo, decal, CamoEditorResources);
 			}
 
             throw new ArgumentException($"unknown handleType: {handleType}");

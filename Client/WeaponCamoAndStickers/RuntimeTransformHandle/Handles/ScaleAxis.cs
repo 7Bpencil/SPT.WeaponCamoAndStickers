@@ -31,7 +31,9 @@ namespace RuntimeHandle
 			IScaleAxisHandle handle,
 			Vector3 axis,
 			Color color,
-			Shader handleShader)
+			Shader handleShader,
+			Mesh tipMesh,
+			Mesh armMesh)
         {
 			_transformHandle = transformHandle;
 			_handle = handle;
@@ -46,8 +48,8 @@ namespace RuntimeHandle
                 o.transform.SetParent(transform, false);
                 o.transform.localRotation = Quaternion.FromToRotation(Vector3.up, axis);
                 o.AddComponent<MeshRenderer>().material = _material;
-                o.AddComponent<MeshFilter>().mesh = MeshUtils.CreateCone(axis.magnitude * SIZE, .02f, .02f, 8, 1);
-                o.AddComponent<MeshCollider>().sharedMesh = MeshUtils.CreateCone(axis.magnitude * SIZE, .1f, .02f, 8, 1);
+                o.AddComponent<MeshFilter>().sharedMesh = armMesh;
+                o.AddComponent<MeshCollider>();
 				_arm = o.transform;
             }
 
@@ -57,7 +59,7 @@ namespace RuntimeHandle
                 o.transform.localRotation = Quaternion.FromToRotation(Vector3.up, axis);
                 o.transform.localPosition = axis * SIZE;
                 o.AddComponent<MeshRenderer>().material = _material;
-                o.AddComponent<MeshFilter>().mesh = MeshUtils.CreateBox(.25f, .25f, .25f);
+                o.AddComponent<MeshFilter>().sharedMesh = tipMesh;
                 o.AddComponent<MeshCollider>();
 				_tip = o.transform;
             }

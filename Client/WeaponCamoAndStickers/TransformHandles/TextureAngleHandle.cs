@@ -28,12 +28,12 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 		}
 	}
 
-    public record TextureAngleHandle(Plugin plugin, string itemId, int decalIndex, DecalInfo decalInfo, Decal decal, Shader handleShader) : ITransformHandle
+    public record TextureAngleHandle(Plugin plugin, string itemId, int decalIndex, DecalInfo decalInfo, Decal decal, CamoEditorResources resources) : ITransformHandle
     {
         public void Init(Transform transformHandle, Camera transformHandleCamera, Transform root)
         {
             var rotationHandleY = new RotationAxisHandle_TextureAngle(decalInfo, decal, Vector3.up);
-            var axisY = new GameObject("TextureAngleAxis.Y (XZ)").AddComponent<RotationAxis>().Initialize(transformHandle, transformHandleCamera, root, rotationHandleY, Vector3.up, Color.green, handleShader);
+            var axisY = new GameObject("TextureAngleAxis.Y (XZ)").AddComponent<RotationAxis>().Initialize(transformHandle, transformHandleCamera, root, rotationHandleY, Vector3.up, Color.green, resources.AdvancedHandleShader, resources.RotationAxis);
         }
 
         public void Reset(Transform transformHandle)

@@ -21,7 +21,8 @@ namespace RuntimeHandle
 			Vector3 axis2,
 			Vector3 perp,
 			Color color,
-			Shader handleShader)
+			Shader handleShader,
+			Mesh planeMesh)
         {
 			_transformHandle = transformHandle;
 			_handle = handle;
@@ -37,7 +38,7 @@ namespace RuntimeHandle
 	            o.transform.localRotation = Quaternion.FromToRotation(Vector3.up, _perp);
 	            o.transform.localPosition = axis1 + axis2;
 	            o.AddComponent<MeshRenderer>().material = _material;
-	            o.AddComponent<MeshFilter>().mesh = MeshUtils.CreateBox(0.02f, 0.25f, 0.25f);
+	            o.AddComponent<MeshFilter>().sharedMesh = planeMesh;
 	            o.AddComponent<MeshCollider>();
 			}
 

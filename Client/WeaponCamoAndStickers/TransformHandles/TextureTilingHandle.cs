@@ -22,7 +22,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 		}
 	}
 
-    public class TextureTilingHandle(Plugin plugin, string itemId, int decalIndex, DecalInfo decalInfo, Decal decal, Shader handleShader) : ITransformHandle
+    public class TextureTilingHandle(Plugin plugin, string itemId, int decalIndex, DecalInfo decalInfo, Decal decal, CamoEditorResources resources) : ITransformHandle
     {
         public void Init(Transform transformHandle, Camera transformHandleCamera, Transform root)
         {
@@ -30,9 +30,9 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             var scaleHandleZ = new ScaleAxisHandle_TextureTiling(decalInfo, decal, Vector2.up);
 			var scaleHandleXZ = new ScaleAxisHandle_TextureTiling(decalInfo, decal, Vector2.right + Vector2.up);
 
-            var axisX = new GameObject("TextureTilingAxis.X").AddComponent<ScaleAxis>().Initialize(transformHandle, root, scaleHandleX, Vector3.right, Color.red, handleShader);
-            var axisZ = new GameObject("TextureTilingAxis.Z").AddComponent<ScaleAxis>().Initialize(transformHandle, root, scaleHandleZ, Vector3.forward, Color.blue, handleShader);
-            var planeXZ = new GameObject("TextureTilingPlane.XZ").AddComponent<ScalePlane>().Initialize(transformHandle, root, scaleHandleXZ, axisX, axisZ, Vector3.up, Color.green, handleShader);
+            var axisX = new GameObject("TextureTilingAxis.X").AddComponent<ScaleAxis>().Initialize(transformHandle, root, scaleHandleX, Vector3.right, Color.red, resources.HandleShader, resources.ScaleAxisTip, resources.Arm);
+            var axisZ = new GameObject("TextureTilingAxis.Z").AddComponent<ScaleAxis>().Initialize(transformHandle, root, scaleHandleZ, Vector3.forward, Color.blue, resources.HandleShader, resources.ScaleAxisTip, resources.Arm);
+            var planeXZ = new GameObject("TextureTilingPlane.XZ").AddComponent<ScalePlane>().Initialize(transformHandle, root, scaleHandleXZ, axisX, axisZ, Vector3.up, Color.green, resources.HandleShader, resources.Plane);
         }
 
         public void Reset(Transform transformHandle)

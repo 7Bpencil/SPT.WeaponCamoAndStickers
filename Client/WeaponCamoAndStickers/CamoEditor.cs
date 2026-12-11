@@ -14,9 +14,15 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 {
     public class CamoEditorResources(AssetBundle bundle)
     {
-        public Shader PositionHandleShader = bundle.LoadAsset<Shader>("Assets/WeaponCamoAndStickers/Shaders/HandleShader.shader");
-        public Shader RotationHandleShader = bundle.LoadAsset<Shader>("Assets/WeaponCamoAndStickers/Shaders/AdvancedHandleShader.shader");
-        public Shader ScaleHandleShader = bundle.LoadAsset<Shader>("Assets/WeaponCamoAndStickers/Shaders/HandleShader.shader");
+        public Shader HandleShader = bundle.LoadAsset<Shader>("Assets/WeaponCamoAndStickers/Shaders/HandleShader.shader");
+        public Shader AdvancedHandleShader = bundle.LoadAsset<Shader>("Assets/WeaponCamoAndStickers/Shaders/AdvancedHandleShader.shader");
+
+        public Mesh Plane = bundle.LoadAsset<Mesh>("Assets/WeaponCamoAndStickers/Meshes/plane.mesh");
+        public Mesh Arm = bundle.LoadAsset<Mesh>("Assets/WeaponCamoAndStickers/Meshes/arm.mesh");
+        public Mesh ScaleAxisTip = bundle.LoadAsset<Mesh>("Assets/WeaponCamoAndStickers/Meshes/scaleAxisTip.mesh");
+        public Mesh PositionAxisTip = bundle.LoadAsset<Mesh>("Assets/WeaponCamoAndStickers/Meshes/positionAxisTip.mesh");
+        public Mesh RotationAxis = bundle.LoadAsset<Mesh>("Assets/WeaponCamoAndStickers/Meshes/rotationAxis.mesh");
+        public Mesh ScaleGlobal = bundle.LoadAsset<Mesh>("Assets/WeaponCamoAndStickers/Meshes/scaleGlobal.mesh");
 
         public Texture2D MainIcon = bundle.LoadAsset<Texture2D>("Assets/WeaponCamoAndStickers/Icons/color-palette.png");
         public Texture2D MainIconMaterial = bundle.LoadAsset<Texture2D>("Assets/WeaponCamoAndStickers/Icons/hsv-circle-icon.png");
@@ -1756,39 +1762,39 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
         {
      		if (handleType == HandleType.Position)
 			{
-                return new PositionHandle(Plugin, ItemId, decalIndex, decalInfo, decal, CamoEditorResources.PositionHandleShader);
+                return new PositionHandle(Plugin, ItemId, decalIndex, decalInfo, decal, CamoEditorResources);
 			}
 			if (handleType == HandleType.Rotation)
 			{
-                return new RotationHandle(Plugin, ItemId, decalIndex, decalInfo, decal, CamoEditorResources.RotationHandleShader);
+                return new RotationHandle(Plugin, ItemId, decalIndex, decalInfo, decal, CamoEditorResources);
 			}
 			if (handleType == HandleType.Scale)
 			{
-                return new ScaleHandle(Plugin, ItemId, decalIndex, decalInfo, decal, CamoEditorResources.ScaleHandleShader);
+                return new ScaleHandle(Plugin, ItemId, decalIndex, decalInfo, decal, CamoEditorResources);
 			}
             if (handleType == HandleType.TextureOffset)
             {
-                return new TextureOffsetHandle(Plugin, ItemId, decalIndex, decalInfo, decal, CamoEditorResources.PositionHandleShader);
+                return new TextureOffsetHandle(Plugin, ItemId, decalIndex, decalInfo, decal, CamoEditorResources);
             }
             if (handleType == HandleType.TextureAngle)
             {
-                return new TextureAngleHandle(Plugin, ItemId, decalIndex, decalInfo, decal, CamoEditorResources.RotationHandleShader);
+                return new TextureAngleHandle(Plugin, ItemId, decalIndex, decalInfo, decal, CamoEditorResources);
             }
             if (handleType == HandleType.TextureTiling)
             {
-                return new TextureTilingHandle(Plugin, ItemId, decalIndex, decalInfo, decal, CamoEditorResources.ScaleHandleShader);
+                return new TextureTilingHandle(Plugin, ItemId, decalIndex, decalInfo, decal, CamoEditorResources);
             }
             if (handleType == HandleType.MaskOffset)
             {
-                return new MaskOffsetHandle(Plugin, ItemId, decalIndex, decalInfo, decal, CamoEditorResources.PositionHandleShader);
+                return new MaskOffsetHandle(Plugin, ItemId, decalIndex, decalInfo, decal, CamoEditorResources);
             }
             if (handleType == HandleType.MaskAngle)
             {
-                return new MaskAngleHandle(Plugin, ItemId, decalIndex, decalInfo, decal, CamoEditorResources.RotationHandleShader);
+                return new MaskAngleHandle(Plugin, ItemId, decalIndex, decalInfo, decal, CamoEditorResources);
             }
             if (handleType == HandleType.MaskTiling)
             {
-                return new MaskTilingHandle(Plugin, ItemId, decalIndex, decalInfo, decal, CamoEditorResources.ScaleHandleShader);
+                return new MaskTilingHandle(Plugin, ItemId, decalIndex, decalInfo, decal, CamoEditorResources);
             }
 
             throw new ArgumentException($"unknown handleType: {handleType}");

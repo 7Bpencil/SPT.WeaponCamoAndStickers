@@ -24,7 +24,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 		}
 	}
 
-    public record ScaleHandle(Plugin plugin, string itemId, int decalIndex, DecalInfo decalInfo, Decal decal, Shader handleShader) : ITransformHandle
+    public record ScaleHandle(Plugin plugin, string itemId, int decalIndex, DecalInfo decalInfo, Decal decal, CamoEditorResources resources) : ITransformHandle
     {
         public void Init(Transform transformHandle, Camera transformHandleCamera, Transform root)
         {
@@ -33,10 +33,10 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 			var scaleHandleZ = new ScaleAxisHandle_Transform(decalInfo, decal, Vector3.forward);
 			var scaleHandleXZ = new ScaleAxisHandle_Transform(decalInfo, decal, Vector3.right + Vector3.forward);
 
-            var axisX = new GameObject("ScaleAxis.X").AddComponent<ScaleAxis>().Initialize(transformHandle, root, scaleHandleX, Vector3.right, Color.red, handleShader);
-            var axisY = new GameObject("ScaleAxis.Y").AddComponent<ScaleAxis>().Initialize(transformHandle, root, scaleHandleY, Vector3.up, Color.green, handleShader);
-            var axisZ = new GameObject("ScaleAxis.Z").AddComponent<ScaleAxis>().Initialize(transformHandle, root, scaleHandleZ, Vector3.forward, Color.blue, handleShader);
-            var planeXZ = new GameObject("ScalePlane.XZ").AddComponent<ScalePlane>().Initialize(transformHandle, root, scaleHandleXZ, axisX, axisZ, Vector3.up, Color.green, handleShader);
+            var axisX = new GameObject("ScaleAxis.X").AddComponent<ScaleAxis>().Initialize(transformHandle, root, scaleHandleX, Vector3.right, Color.red, resources.HandleShader, resources.ScaleAxisTip, resources.Arm);
+            var axisY = new GameObject("ScaleAxis.Y").AddComponent<ScaleAxis>().Initialize(transformHandle, root, scaleHandleY, Vector3.up, Color.green, resources.HandleShader, resources.ScaleAxisTip, resources.Arm);
+            var axisZ = new GameObject("ScaleAxis.Z").AddComponent<ScaleAxis>().Initialize(transformHandle, root, scaleHandleZ, Vector3.forward, Color.blue, resources.HandleShader, resources.ScaleAxisTip, resources.Arm);
+            var planeXZ = new GameObject("ScalePlane.XZ").AddComponent<ScalePlane>().Initialize(transformHandle, root, scaleHandleXZ, axisX, axisZ, Vector3.up, Color.green, resources.HandleShader, resources.Plane);
         }
 
         public void Reset(Transform transformHandle)

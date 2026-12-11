@@ -32,7 +32,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 		}
 	}
 
-    public record RotationHandle(Plugin plugin, string itemId, int decalIndex, DecalInfo decalInfo, Decal decal, Shader handleShader) : ITransformHandle
+    public record RotationHandle(Plugin plugin, string itemId, int decalIndex, DecalInfo decalInfo, Decal decal, CamoEditorResources resources) : ITransformHandle
     {
         public void Init(Transform transformHandle, Camera transformHandleCamera, Transform root)
         {
@@ -40,9 +40,9 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 			var rotationHandleY = new RotationAxisHandle_Transform(decal.DecalTransform, Vector3.up);
 			var rotationHandleZ = new RotationAxisHandle_Transform(decal.DecalTransform, Vector3.forward);
 
-            var axisX = new GameObject("RotationAxis.X (YZ)").AddComponent<RotationAxis>().Initialize(transformHandle, transformHandleCamera, root, rotationHandleX, Vector3.right, Color.red, handleShader);
-            var axisY = new GameObject("RotationAxis.Y (XZ)").AddComponent<RotationAxis>().Initialize(transformHandle, transformHandleCamera, root, rotationHandleY, Vector3.up, Color.green, handleShader);
-            var axisZ = new GameObject("RotationAxis.Z (XY)").AddComponent<RotationAxis>().Initialize(transformHandle, transformHandleCamera, root, rotationHandleZ, Vector3.forward, Color.blue, handleShader);
+            var axisX = new GameObject("RotationAxis.X (YZ)").AddComponent<RotationAxis>().Initialize(transformHandle, transformHandleCamera, root, rotationHandleX, Vector3.right, Color.red, resources.AdvancedHandleShader, resources.RotationAxis);
+            var axisY = new GameObject("RotationAxis.Y (XZ)").AddComponent<RotationAxis>().Initialize(transformHandle, transformHandleCamera, root, rotationHandleY, Vector3.up, Color.green, resources.AdvancedHandleShader, resources.RotationAxis);
+            var axisZ = new GameObject("RotationAxis.Z (XY)").AddComponent<RotationAxis>().Initialize(transformHandle, transformHandleCamera, root, rotationHandleZ, Vector3.forward, Color.blue, resources.AdvancedHandleShader, resources.RotationAxis);
         }
 
         public void Reset(Transform transformHandle)

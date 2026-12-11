@@ -32,7 +32,8 @@ namespace RuntimeHandle
 			IRotationAxisHandle handle,
 			Vector3 perp,
 			Color color,
-			Shader handleShader)
+			Shader handleShader,
+			Mesh arcMesh)
         {
 			_transformHandle = transformHandle;
 			_transformHandleCamera = transformHandleCamera.transform;
@@ -49,8 +50,8 @@ namespace RuntimeHandle
 	            o.transform.SetParent(transform, false);
 	            o.transform.localRotation = Quaternion.FromToRotation(Vector3.up, _perp);
 	            o.AddComponent<MeshRenderer>().material = _material;
-	            o.AddComponent<MeshFilter>().mesh = MeshUtils.CreateTorus(2f, .04f, 32, 6);
-	            o.AddComponent<MeshCollider>().sharedMesh = MeshUtils.CreateTorus(2f, .1f, 32, 6);
+	            o.AddComponent<MeshFilter>().sharedMesh = arcMesh;
+	            o.AddComponent<MeshCollider>();
 			}
 
             return this;
