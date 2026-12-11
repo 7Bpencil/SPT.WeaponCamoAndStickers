@@ -80,7 +80,11 @@ namespace SevenBoldPencil.MaterialEditor
         Dictionary<string, MaterialInfo> OriginalMaterials
     );
 
-    public readonly record struct EditedOverride(int ItemIndex, string MaterialName);
+    public readonly record struct EditedOverride
+    (
+        int ItemIndex,
+        string MaterialName
+    );
 
     public enum SettingsScreen
     {

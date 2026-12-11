@@ -26,7 +26,14 @@ using ItemType = SevenBoldPencil.WeaponCamoAndStickers.ItemType;
 
 namespace SevenBoldPencil.EquipmentStickers
 {
-    public readonly record struct StartDecalTransform(string Name, string Bone, Vector3 LocalPosition, Vector3 LocalEulerAngles, Vector3 LocalScale);
+    public readonly record struct StartDecalTransform
+	(
+		string Name,
+		string Bone,
+		Vector3 LocalPosition,
+		Vector3 LocalEulerAngles,
+		Vector3 LocalScale
+	);
 
     [BepInPlugin("7Bpencil.EquipmentStickers", "7Bpencil.EquipmentStickers", BigPlugin.PluginVersion)]
     [BepInDependency("7Bpencil.WeaponCamoAndStickers", BepInDependency.DependencyFlags.HardDependency)]

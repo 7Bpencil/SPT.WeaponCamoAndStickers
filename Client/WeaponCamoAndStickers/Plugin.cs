@@ -2133,7 +2133,12 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
         private const float defaultDecalDepth = 0.04f;
         private const float defaultDecalSize = 0.2f;
 
-        public readonly record struct StartDecalTransform(Vector3 LocalPosition, Vector3 LocalEulerAngles, Vector3 LocalScale);
+        public readonly record struct StartDecalTransform
+        (
+            Vector3 LocalPosition,
+            Vector3 LocalEulerAngles,
+            Vector3 LocalScale
+        );
 
         public static StartDecalTransform GetStartDecalTransform(ItemType itemType, Transform weaponPreviewRotator, Vector3 previewPivot)
         {

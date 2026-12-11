@@ -55,7 +55,12 @@ namespace SevenBoldPencil.MaterialEditor
         public Option<CustomTexture> CustomTexture;
     }
 
-    public readonly record struct CustomTexture(Texture Color, Option<RenderTexture> Combined, bool IsVideo);
+    public readonly record struct CustomTexture
+    (
+        Texture Color,
+        Option<RenderTexture> Combined,
+        bool IsVideo
+    );
 
     public class VideoData
     {
