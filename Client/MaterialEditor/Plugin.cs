@@ -51,7 +51,11 @@ namespace SevenBoldPencil.MaterialEditor
         // TODO putting it here feels wrong, but I don't have better ideas
         // TODO fuck it, just do it the simple way, in most cases theres only one instance of item anyway
         // TODO there can be all sorts of sync issues, like user toggles SpecularCompensation while texture is still loading...
-        public Texture OriginalTexture;
+        public Option<TextureSet> TextureSet;
+    }
+
+    public record TextureSet(Texture OriginalTexture)
+    {
         public Option<CustomTexture> CustomTexture;
     }
 
@@ -442,12 +446,12 @@ namespace SevenBoldPencil.MaterialEditor
                     }
                     else
                     {
+                        var originalTexture = material.GetTexture(_MainTex); // we assume that original texture comes from first encountered material, in most cases its lod 0, so we are fine...
                         targetMaterials.Add(materialName, new TargetMaterial()
                         {
                             PropertyBlock = new MaterialPropertyBlock(),
                             Renderers = new() { pair },
-                            OriginalTexture = material.GetTexture(_MainTex), // we assume that original texture comes from first encountered material, in most cases its lod 0, so we are fine...
-                            CustomTexture = default,
+                            TextureSet = originalTexture ? new(new TextureSet(originalTexture)) : default,
                         });
                     }
                 }
@@ -992,10 +996,11 @@ namespace SevenBoldPencil.MaterialEditor
 
             foreach (var (targetMaterial, videoData) in Videos)
             {
-                if (targetMaterial.CustomTexture.Some(out var customTexture) &&
+                if (targetMaterial.TextureSet.Some(out var textureSet) &&
+                    textureSet.CustomTexture.Some(out var customTexture) &&
                     customTexture.Combined.Some(out var combined))
                 {
-                    RenderCombinedTexture(combined, customTexture.Color, videoData.MaterialInfo.TextureUV, videoData.MaterialInfo.TextureAngle, targetMaterial.OriginalTexture);
+                    RenderCombinedTexture(combined, customTexture.Color, videoData.MaterialInfo.TextureUV, videoData.MaterialInfo.TextureAngle, textureSet.OriginalTexture);
                 }
             }
         }
@@ -1135,9 +1140,9 @@ namespace SevenBoldPencil.MaterialEditor
 
         public void TryDestroyCombinedTexture(TargetMaterial targetMaterial)
         {
-            if (targetMaterial.CustomTexture.Some(out var customTexture))
+            if (targetMaterial.TextureSet.Some(out var textureSet) && textureSet.CustomTexture.Some(out var customTexture))
             {
-                targetMaterial.CustomTexture = default;
+                textureSet.CustomTexture = default;
                 if (customTexture.IsVideo)
                 {
                     Videos.Remove(targetMaterial);
@@ -1161,19 +1166,16 @@ namespace SevenBoldPencil.MaterialEditor
             propertyBlock.SetVector(_SpecVals, materialInfo.SpecVals);
             propertyBlock.SetVector(_DefVals, materialInfo.DefVals);
 
+            ApplyPropertyBlock(targetMaterial);
+
             if (!string.IsNullOrWhiteSpace(materialInfo.Texture))
             {
-                // MaterialChangeTexture will call ApplyPropertyBlock for us
+                // MaterialChangeTexture will call ApplyPropertyBlock again, but its fine
                 BigPlugin.Instance.AcquireDecalTextureAsset(
                     targetMaterial, materialInfo.Texture,
                     (key, texture) => MaterialChangeTexture(key, texture, materialInfo),
                     (key, texture) => MaterialChangeTexture(key, texture, materialInfo)
                 );
-            }
-            else
-            {
-                // otherwise, call it ourselves
-                ApplyPropertyBlock(targetMaterial);
             }
         }
 
@@ -1229,7 +1231,12 @@ namespace SevenBoldPencil.MaterialEditor
 
         private void ChangeSpecularCompensation(TargetMaterial targetMaterial, MaterialInfo materialInfo)
         {
-            if (!targetMaterial.CustomTexture.Some(out var customTexture))
+            if (!targetMaterial.TextureSet.Some(out var textureSet))
+            {
+                // no support for materials that dont have textures in the first place
+                return;
+            }
+            if (!textureSet.CustomTexture.Some(out var customTexture))
             {
                 // SpecularCompensation does nothing when original texture is set
                 return;
@@ -1241,7 +1248,7 @@ namespace SevenBoldPencil.MaterialEditor
                     // our goal is to go from combined texture back to Color texture, so
                     // set Color texture to propertyBlock and destroy render texture
 
-                    targetMaterial.CustomTexture = new(customTexture with { Combined = default });
+                    textureSet.CustomTexture = new(customTexture with { Combined = default });
                     targetMaterial.PropertyBlock.SetTexture(_MainTex, customTexture.Color);
                     Destroy(combined);
                 }
@@ -1253,14 +1260,13 @@ namespace SevenBoldPencil.MaterialEditor
                     // our goal is to compensate specular via combining original specular map
                     // with custom color texture, do nothing if there is already combined texture
 
-                    var alpha = targetMaterial.OriginalTexture;
-                    var renderTexture = CreateCombinedTexture(alpha);
+                    var renderTexture = CreateCombinedTexture(textureSet.OriginalTexture);
                     if (!customTexture.IsVideo)
                     {
                         // video will get rerendered in LateUpdate anyway
-                        RenderCombinedTexture(renderTexture, customTexture.Color, materialInfo.TextureUV, materialInfo.TextureAngle, alpha);
+                        RenderCombinedTexture(renderTexture, customTexture.Color, materialInfo.TextureUV, materialInfo.TextureAngle, textureSet.OriginalTexture);
                     }
-                    targetMaterial.CustomTexture = new(customTexture with { Combined = new(renderTexture) });
+                    textureSet.CustomTexture = new(customTexture with { Combined = new(renderTexture) });
                     targetMaterial.PropertyBlock.SetTexture(_MainTex, renderTexture);
                 }
             }
@@ -1319,12 +1325,13 @@ namespace SevenBoldPencil.MaterialEditor
                     // (custom texture + specular compensation = combined texture),
                     // people wont like ugly tiling/offset anyway
 
-                    if (targetMaterial.CustomTexture.Some(out var customTexture) &&
+                    if (targetMaterial.TextureSet.Some(out var textureSet) &&
+                        textureSet.CustomTexture.Some(out var customTexture) &&
                         customTexture.Combined.Some(out var combined) &&
                         !customTexture.IsVideo)
                     {
                         // no need to rerender video, it will get rerendered in LateUpdate anyway,
-                        RenderCombinedTexture(combined, customTexture.Color, materialInfo.TextureUV, materialInfo.TextureAngle, targetMaterial.OriginalTexture);
+                        RenderCombinedTexture(combined, customTexture.Color, materialInfo.TextureUV, materialInfo.TextureAngle, textureSet.OriginalTexture);
                     }
                 }
             );
@@ -1340,11 +1347,12 @@ namespace SevenBoldPencil.MaterialEditor
                 (materialInfo) => materialInfo.TextureAngle = textureAngle,
                 (targetMaterial, materialInfo) =>
                 {
-                    if (targetMaterial.CustomTexture.Some(out var customTexture) &&
+                    if (targetMaterial.TextureSet.Some(out var textureSet) &&
+                        textureSet.CustomTexture.Some(out var customTexture) &&
                         customTexture.Combined.Some(out var combined) &&
                         !customTexture.IsVideo)
                     {
-                        RenderCombinedTexture(combined, customTexture.Color, materialInfo.TextureUV, materialInfo.TextureAngle, targetMaterial.OriginalTexture);
+                        RenderCombinedTexture(combined, customTexture.Color, materialInfo.TextureUV, materialInfo.TextureAngle, textureSet.OriginalTexture);
                     }
                 }
             );
@@ -1403,8 +1411,17 @@ namespace SevenBoldPencil.MaterialEditor
                 return;
             }
 
-            var customTexture = GetCustomTexture(targetMaterial, texture, materialInfo);
-            targetMaterial.CustomTexture = new(customTexture);
+            if (!targetMaterial.TextureSet.Some(out var textureSet))
+            {
+                // some materials dont have textures, which means theres
+                // no specular, which means with custom texture it will be
+                // bright as fuck, also it probably has scuffed uvs, so
+                // just don't support changing textures on such materials
+                return;
+            }
+
+            var customTexture = GetCustomTexture(textureSet, texture, materialInfo);
+            textureSet.CustomTexture = new(customTexture);
 
             if (customTexture.Combined.Some(out var combined))
             {
@@ -1425,7 +1442,7 @@ namespace SevenBoldPencil.MaterialEditor
             ApplyPropertyBlock(targetMaterial);
         }
 
-        public CustomTexture GetCustomTexture(TargetMaterial targetMaterial, Texture texture, MaterialInfo materialInfo)
+        public CustomTexture GetCustomTexture(TextureSet textureSet, Texture texture, MaterialInfo materialInfo)
         {
             var textureData = BigPlugin.Instance.GetTextureData(materialInfo.Texture);
             var isVideo = textureData.Format == DecalTextureFormat.Video;
@@ -1436,9 +1453,7 @@ namespace SevenBoldPencil.MaterialEditor
                 // dont have valid specular map in alpha channel
                 RenderTexture renderTexture;
 
-                var alpha = targetMaterial.OriginalTexture;
-
-                if (targetMaterial.CustomTexture.Some(out var customTexture) &&
+                if (textureSet.CustomTexture.Some(out var customTexture) &&
                     customTexture.Combined.Some(out var combined))
                 {
                     // this happens because low res preview is combined first,
@@ -1448,13 +1463,13 @@ namespace SevenBoldPencil.MaterialEditor
                 }
                 else
                 {
-                    renderTexture = CreateCombinedTexture(alpha);
+                    renderTexture = CreateCombinedTexture(textureSet.OriginalTexture);
                 }
 
                 if (!isVideo)
                 {
                     // video will get rerendered in LateUpdate anyway
-                    RenderCombinedTexture(renderTexture, texture, materialInfo.TextureUV, materialInfo.TextureAngle, alpha);
+                    RenderCombinedTexture(renderTexture, texture, materialInfo.TextureUV, materialInfo.TextureAngle, textureSet.OriginalTexture);
                 }
 
                 return new CustomTexture(texture, new(renderTexture), isVideo);
