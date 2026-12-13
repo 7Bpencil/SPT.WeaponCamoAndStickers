@@ -201,7 +201,13 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                 CollectSlots(allWeaponContainers, weapon, decalsRoot, "", slots, slotTransforms);
                 CollectLowerLODs(weaponPrefab.gameObject, lodRenderers, lodGroups);
 
-                weaponPrefab.GetComponentsInChildren<MeshRenderer>(true, meshRenderers);
+                // decals root is container/prefab/Weapon_root/Weapon_root_anim/weapon
+                // all mesh renderers on a weapon should be under it, I think some poorly made
+                // modded weapons ignore that rule, but fuck them. Benefit of checking only
+                // under decals root is that it skips entire first person hands bone hierarchy
+                // (Base HumanLCollarbone and Base HumanRCollarbone) and muzzle flash meshes
+
+                decalsRoot.GetComponentsInChildren<MeshRenderer>(true, meshRenderers);
                 foreach (var renderer in meshRenderers)
                 {
                     TryAddRenderer(
@@ -209,8 +215,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                         lodRenderers,
                         result,
                         slotTransforms,
-                        decalsRoot,
-                        weaponPrefabTransform
+                        decalsRoot
                     );
                 }
             }
@@ -332,8 +337,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             HashSet<Renderer> lodRenderers,
             Dictionary<Renderer, RendererData> result,
             Dictionary<Transform, string> slotTransforms,
-            Transform decalsRoot,
-            Transform weaponPrefabTransform)
+            Transform decalsRoot)
         {
             if (!renderer)
             {
@@ -371,7 +375,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                     result.Add(renderer, new(rendererToRoot, mesh.bounds, mesh.subMeshCount, slotPath));
                     return;
                 }
-                if (parentTransform == weaponPrefabTransform)
+                if (parentTransform == decalsRoot)
                 {
                     var rendererToRoot = GetChildToParentMatrix(renderer.transform, decalsRoot);
                     var path = renderer.name;
@@ -2911,6 +2915,9 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             return new(weaponDecalsHost);
         }
 
+        // we have to split OnRemoveMod into prefix and postfix because
+        // only in prefix we still have modObject, in postfix its already destroyed,
+        // only in postfix we can clean dead slots, because in prefix they are still present on weapon
         public void OnRemoveMod_Postfix(Firearms firearms, Slot slot, WeaponDecalsHost weaponDecalsHost)
         {
             var weaponPrefab = firearms.WeaponPrefab;
