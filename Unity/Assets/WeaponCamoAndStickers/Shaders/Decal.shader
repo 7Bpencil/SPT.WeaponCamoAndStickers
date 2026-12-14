@@ -142,19 +142,20 @@ Shader "WeaponCamoAndStickers/Decal" {
 #if _DECAL_SIDES_BOTH
             facing = abs(facing);
 #endif
+#if _DECAL_ERASE
+            clip(facing - -0.1);
+#else
+            clip(facing - _Decal_MaxAngle);
+#endif
             float2 uvY = decalPos.xz;
             float aspect = _Decal_BoxSize.x / _Decal_BoxSize.z;
 #if _DECAL_ERASE
-            clip(facing - -0.1);
-
             float maskAlpha = SampleMaskAlpha(uvY, float2(1, 1), aspect);
 
             clip(maskAlpha - _Decal_MaxAngle);
 
             return ToEraseOutput();
 #else
-            clip(facing - _Decal_MaxAngle);
-
             return ToOutput(SampleDecal(uvY, float2(1, 1), aspect));
 #endif
         }
