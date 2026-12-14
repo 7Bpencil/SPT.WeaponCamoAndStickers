@@ -24,6 +24,7 @@ https://www.youtube.com/watch?v=54NjlThfFv0
 ## PAINT ITEMS
 
 ![](https://raw.githubusercontent.com/7Bpencil/SPT.WeaponCamoAndStickers/refs/heads/master/previews/paint-items/helmet.png)
+![](https://raw.githubusercontent.com/7Bpencil/SPT.WeaponCamoAndStickers/refs/heads/master/previews/paint-items/mags.png)
 ![](https://raw.githubusercontent.com/7Bpencil/SPT.WeaponCamoAndStickers/refs/heads/master/previews/paint-items/secure-container.png)
 ![](https://raw.githubusercontent.com/7Bpencil/SPT.WeaponCamoAndStickers/refs/heads/master/previews/paint-items/sword.png)
 
@@ -46,7 +47,7 @@ https://www.youtube.com/watch?v=hJcIlx6UV9A
 
 ![](https://raw.githubusercontent.com/7Bpencil/SPT.WeaponCamoAndStickers/refs/heads/master/previews/community/shoNky/death-mask.png)
 
-### [Clacker](https://sp-mod.com/addon/72/cag-scribbles)
+### Clacker [[Texture Pack]](https://sp-mod.com/addon/72/cag-scribbles)
 
 ![](https://raw.githubusercontent.com/7Bpencil/SPT.WeaponCamoAndStickers/refs/heads/master/previews/community/Clacker/Screenshot_2026-06-02_191516.png)
 
@@ -58,14 +59,14 @@ https://www.youtube.com/watch?v=hJcIlx6UV9A
 
 ![](https://raw.githubusercontent.com/7Bpencil/SPT.WeaponCamoAndStickers/refs/heads/master/previews/community/Kuromi/FN_SCAR-H_7.62x51_assault_rifle_SCAR-H_Short_2026-08-1715-59-12.png)
 
-### [Bandoot](https://sp-mod.com/addon/64/anime-larp-camo-presets)
+### Bandoot [[Texture Pack]](https://sp-mod.com/addon/64/anime-larp-camo-presets)
 
 ![](https://raw.githubusercontent.com/7Bpencil/SPT.WeaponCamoAndStickers/refs/heads/master/previews/community/Bandoot/Colt_M4A1_5.56x45_assault_rifle_2026-04-0822-27-27.png)
 ![](https://raw.githubusercontent.com/7Bpencil/SPT.WeaponCamoAndStickers/refs/heads/master/previews/community/Bandoot/dawn.gif)
 ![](https://raw.githubusercontent.com/7Bpencil/SPT.WeaponCamoAndStickers/refs/heads/master/previews/community/Bandoot/summary.gif)
 ![](https://raw.githubusercontent.com/7Bpencil/SPT.WeaponCamoAndStickers/refs/heads/master/previews/community/Bandoot/cyberpunk.png)
 
-### [DocTahFrek](https://sp-mod.com/addon/90/docs-weapon-skin-collection)
+### DocTahFrek [[Texture Pack]](https://sp-mod.com/addon/90/docs-weapon-skin-collection)
 
 ![](https://raw.githubusercontent.com/7Bpencil/SPT.WeaponCamoAndStickers/refs/heads/master/previews/community/DocTahFrek/Colt_M4A1_5.56x45_assault_rifle_SOPMOD_II_2026-04-1002-11-21.png)
 ![](https://raw.githubusercontent.com/7Bpencil/SPT.WeaponCamoAndStickers/refs/heads/master/previews/community/DocTahFrek/IMG-20260408-WA0015.png)
@@ -74,6 +75,7 @@ https://www.youtube.com/watch?v=hJcIlx6UV9A
 ![](https://raw.githubusercontent.com/7Bpencil/SPT.WeaponCamoAndStickers/refs/heads/master/previews/community/DocTahFrek/HK_UMP_.40_SW_submachine_gun_2026-07-1700-55-12.png)
 ![](https://raw.githubusercontent.com/7Bpencil/SPT.WeaponCamoAndStickers/refs/heads/master/previews/community/DocTahFrek/HK_UMP_.45_ACP_submachine_gun_Leva_2026-07-1500-27-46.png)
 ![](https://raw.githubusercontent.com/7Bpencil/SPT.WeaponCamoAndStickers/refs/heads/master/previews/community/DocTahFrek/HK_MP7A1_4.6x30_submachine_gun_Cheeta_2026-07-2102-21-51.png)
+![](https://raw.githubusercontent.com/7Bpencil/SPT.WeaponCamoAndStickers/refs/heads/master/previews/community/DocTahFrek/CheyTac_M200_Intervention_.408_CT_bolt-action_sniper_rifle_FDE_Cheyenne_V2_2026-10-1903-53-50.png)
 ![](https://raw.githubusercontent.com/7Bpencil/SPT.WeaponCamoAndStickers/refs/heads/master/previews/community/DocTahFrek/Barrett_M107A1_.50_BMG_anti-material_rifle_Misia_GFL_2026-08-3023-19-56.png)
 
 ### Dandy
@@ -92,16 +94,23 @@ https://www.youtube.com/watch?v=hJcIlx6UV9A
 
 ### Sgt_Samples
 
-![](https://raw.githubusercontent.com/7Bpencil/SPT.WeaponCamoAndStickers/refs/heads/master/previews/community/Sgt_Samples/SAG_AK-545_Short_5.45x39_carbine_Exterminator_2026-08-2201-18-28.png)
+![](https://raw.githubusercontent.com/7Bpencil/SPT.WeaponCamoAndStickers/refs/heads/master/previews/community/Sgt_Samples/Kalashnikov_AKMS_7.62x39_assault_rifle_2026-09-1219-19-50.png)
 ![](https://raw.githubusercontent.com/7Bpencil/SPT.WeaponCamoAndStickers/refs/heads/master/previews/community/Sgt_Samples/SIG_MCX-SPEAR_6.8x51_assault_rifle_2026-08-2600-10-49.png)
+![](https://raw.githubusercontent.com/7Bpencil/SPT.WeaponCamoAndStickers/refs/heads/master/previews/community/Sgt_Samples/Daniel_Defense_MK18_RIII_SBR_2026-11-2702-42-07.png)
+![](https://raw.githubusercontent.com/7Bpencil/SPT.WeaponCamoAndStickers/refs/heads/master/previews/community/Sgt_Samples/Kalashnikov_AKS-74UB_5.45x39_assault_rifle_2026-09-1300-03-36.png)
 ![](https://raw.githubusercontent.com/7Bpencil/SPT.WeaponCamoAndStickers/refs/heads/master/previews/community/Sgt_Samples/IWI_Tavor_X95_5.56x45_assault_rifle_OD_2026-08-2402-31-03.png)
-![](https://raw.githubusercontent.com/7Bpencil/SPT.WeaponCamoAndStickers/refs/heads/master/previews/community/Sgt_Samples/Desert_Tech_MDR_7.62x51_assault_rifle_2026-08-2216-35-33.png)
-![](https://raw.githubusercontent.com/7Bpencil/SPT.WeaponCamoAndStickers/refs/heads/master/previews/community/Sgt_Samples/GP-7_gas_mask_2026-09-0108-33-29.png)
+![](https://raw.githubusercontent.com/7Bpencil/SPT.WeaponCamoAndStickers/refs/heads/master/previews/community/Sgt_Samples/Colt_RO991_9x19_submachine_gun_2026-11-2902-01-43.png)
 ![](https://raw.githubusercontent.com/7Bpencil/SPT.WeaponCamoAndStickers/refs/heads/master/previews/community/Sgt_Samples/MP-155_12ga_semi-automatic_shotgun_Ultima_2026-08-2308-22-35.png)
+![](https://raw.githubusercontent.com/7Bpencil/SPT.WeaponCamoAndStickers/refs/heads/master/previews/community/Sgt_Samples/GP-7_gas_mask_2026-09-0108-33-29.png)
 
 ### letmedowneasy
 
 ![](https://raw.githubusercontent.com/7Bpencil/SPT.WeaponCamoAndStickers/refs/heads/master/previews/community/letmedowneasy/armors.png)
+
+### Spirit [[Texture Pack]](https://sp-mod.com/addon/47/spirits-embroidery)
+
+![](https://raw.githubusercontent.com/7Bpencil/SPT.WeaponCamoAndStickers/refs/heads/master/previews/community/Spirit/RShG-2_72.5mm_rocket_launcher_2026-04-1408-39-57.png)
+![](https://raw.githubusercontent.com/7Bpencil/SPT.WeaponCamoAndStickers/refs/heads/master/previews/community/Spirit/Colt_M4A1_5.56x45_assault_rifle_Goldship_Machine_2026-06-0920-28-59.png)
 
 ### Unknown
 
@@ -110,11 +119,6 @@ https://www.youtube.com/watch?v=hJcIlx6UV9A
 ### zovchernobyl
 
 ![](https://raw.githubusercontent.com/7Bpencil/SPT.WeaponCamoAndStickers/refs/heads/master/previews/community/zovchernobyl/Kalashnikov_PPK-20_9x19mm_2026-04-1210-57-57.png)
-
-### [Spirit](https://sp-mod.com/addon/47/spirits-embroidery)
-
-![](https://raw.githubusercontent.com/7Bpencil/SPT.WeaponCamoAndStickers/refs/heads/master/previews/community/Spirit/RShG-2_72.5mm_rocket_launcher_2026-04-1408-39-57.png)
-![](https://raw.githubusercontent.com/7Bpencil/SPT.WeaponCamoAndStickers/refs/heads/master/previews/community/Spirit/Colt_M4A1_5.56x45_assault_rifle_Goldship_Machine_2026-06-0920-28-59.png)
 
 ## FAQ
 
@@ -132,36 +136,23 @@ https://www.youtube.com/watch?v=hJcIlx6UV9A
     - Check Play Audio setting in F12/7Bpencil.WeaponCamoAndStickers menu, but it won't work as you expect because of technical challenges
 7) I don't see camo editor
     - Click APPLY PAINT or CHANGE MATERIAL button in item interaction menu (they are located after DISCARD button and require Workbench Level 1)
-8) I managed to paint left and right side, but how do I paint top?
-    - ![](https://raw.githubusercontent.com/7Bpencil/SPT.WeaponCamoAndStickers/refs/heads/master/previews/faq/how-to-paint-top.png)
-    - There are multiple tools to do it:
-        1) Try MaxAngle slider, get a feeling how it works, setting MaxAngle to 0 will cover everything at the expense of stretching (but it may look fine in your case)
-        2) Select Move tool, look at green arrow, decal is projected in direction opposite to it. This means you can rotate decal to face any surface you want to paint. Left/Right is just handy shortcuts to set decal position/rotation/scale certain way
-        3) Use Mask, it will break up pattern and make cutoff line less noticable
-        4) Try Material Editor, in some cases it can give much better results
-9) Stickers on armor/backpack/rig/helmet?
-    - Nope, equipment is entirely different, much more complicated beast, and I don't want to torture myself any further.
-10) Keep some weapon parts completely clean from paint?
-    - Maybe in the future
-11) Keep paint attached to moving weapon parts (magazine, pistol slide, folding stock, etc)? Apply paint on part-by-part basis?
-    - Not happening. I have a working prototype, but it tanks fps and can break other mods, and sadly those issues can not be solved. If you really want it, you can compile part-by-part branch from source.
-12) Any keybinds to speed up edit process?
+8) Any keybinds to speed up edit process?
     - Check F12/7Bpencil.WeaponCamoAndStickers
-13) Undo system?
+9) Undo system?
     - 😭
-14) I changed something and camo is now looking weird and its sliding across weapon surface
+10) I changed something and camo is now looking weird and its sliding across weapon surface
     - You made decal box too big. Try to scale it down (especially in green axis)
-15) Editor UI is too small / too big
+11) Editor UI is too small / too big
     - Check UI Scale setting in F12/7Bpencil.WeaponCamoAndStickers menu
-16) Do items returned by insurance retain their paint/material changes?
+12) Do items returned by insurance retain their paint/material changes?
     - Nope, they are technically copies with different ids. Haven't worked on synchronizing it
-17) Material changes on clothes are not visible in first person?
+13) Material changes on clothes are not visible in first person?
     - First person hands are technically completely different model with separate set of materials and meshes
-18) I noticed some items cannot be edited with material editor, why?
+14) I noticed some items cannot be edited with material editor, why?
     - Material Editor works only on standard BSG opaque materials, so transparent materials and some others are not supported, the same with modded items that use custom shaders (like some Epics guns). Reason: supporting even one material type is complicated enough
-18) Fika Headless compatibility?
+15) Fika Headless compatibility?
     - Headless client requires bundles folder and all dlls, but addons are not necessary. Keep in mind, camos on AI guns are randomly generated by host from available textures, which means if headless client has no textures, there won't be camos on AI guns.
-19) What mods have you used in the video?
+16) What mods have you used in the video?
     - Brighter Interiors
     - CloudSix - Volumetric Clouds
     - Smajlec's Lights
