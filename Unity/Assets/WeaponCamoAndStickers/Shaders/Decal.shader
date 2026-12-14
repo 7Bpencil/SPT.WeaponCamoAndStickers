@@ -139,7 +139,7 @@ Shader "WeaponCamoAndStickers/Decal" {
 
         fout ShadeDecal(float3 decalPos, float facing)
         {
-#if defined(_DECAL_SIDES_BOTH)
+#if _DECAL_SIDES_BOTH
             facing = abs(facing);
 #endif
             float2 uvY = decalPos.xz;
@@ -229,7 +229,7 @@ Shader "WeaponCamoAndStickers/Decal" {
                 float3 normal = tex2D(_Decal_NormalsCopy, screenUV).xyz * 2 - 1;
 
                 float3 axisY = normalize(unity_WorldToObject[1].xyz);
-#if defined(_DECAL_SIDES_TRIPLANAR)
+#if _DECAL_SIDES_TRIPLANAR
                 float3 axisX = normalize(unity_WorldToObject[0].xyz);
                 float3 axisZ = normalize(unity_WorldToObject[2].xyz);
 
@@ -299,7 +299,7 @@ Shader "WeaponCamoAndStickers/Decal" {
                 float3 normal = normalize(i.normalWS);
 
                 float3 axisY = UnityObjectToWorldNormal(_Decal_FromObject[1].xyz);
-#if defined(_DECAL_SIDES_TRIPLANAR)
+#if _DECAL_SIDES_TRIPLANAR
                 float3 axisX = UnityObjectToWorldNormal(_Decal_FromObject[0].xyz);
                 float3 axisZ = UnityObjectToWorldNormal(_Decal_FromObject[2].xyz);
 
