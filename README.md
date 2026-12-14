@@ -95,12 +95,14 @@ Video: <https://www.youtube.com/watch?v=hJcIlx6UV9A>
 
 ### Sgt_Samples
 
-![](previews/community/Sgt_Samples/SAG_AK-545_Short_5.45x39_carbine_Exterminator_2026-08-2201-18-28.png)
+![](previews/community/Sgt_Samples/Kalashnikov_AKMS_7.62x39_assault_rifle_2026-09-1219-19-50.png)
 ![](previews/community/Sgt_Samples/SIG_MCX-SPEAR_6.8x51_assault_rifle_2026-08-2600-10-49.png)
+![](previews/community/Sgt_Samples/Daniel_Defense_MK18_RIII_SBR_2026-11-2702-42-07.png)
+![](previews/community/Sgt_Samples/Kalashnikov_AKS-74UB_5.45x39_assault_rifle_2026-09-1300-03-36.png)
 ![](previews/community/Sgt_Samples/IWI_Tavor_X95_5.56x45_assault_rifle_OD_2026-08-2402-31-03.png)
-![](previews/community/Sgt_Samples/Desert_Tech_MDR_7.62x51_assault_rifle_2026-08-2216-35-33.png)
-![](previews/community/Sgt_Samples/GP-7_gas_mask_2026-09-0108-33-29.png)
+![](previews/community/Sgt_Samples/Colt_RO991_9x19_submachine_gun_2026-11-2902-01-43.png)
 ![](previews/community/Sgt_Samples/MP-155_12ga_semi-automatic_shotgun_Ultima_2026-08-2308-22-35.png)
+![](previews/community/Sgt_Samples/GP-7_gas_mask_2026-09-0108-33-29.png)
 
 ### letmedowneasy
 
