@@ -371,12 +371,18 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                 if (parentTransform == decalsRoot)
                 {
                     var rendererToRoot = GetChildToParentMatrix(renderer.transform, decalsRoot);
-                    var path = renderer.name;
+                    var path = GetRendererName(renderer.name);
                     result.Add(renderer, new(rendererToRoot, mesh.bounds, mesh.subMeshCount, path));
                     return;
                 }
                 parentTransform = parentTransform.parent;
             }
+        }
+
+        public static string GetRendererName(string rendererName)
+        {
+            // collapse LOD0 and LOD1 to single name, so one name in ui controls both lods
+            return rendererName.Replace("_LOD0", "").Replace("_LOD1", "");
         }
 
         public static void CollectSlots(
