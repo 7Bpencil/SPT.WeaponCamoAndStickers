@@ -647,7 +647,10 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
         Dictionary<Transform, string> SlotTransformsCache,
         List<Slot> RemovedSlotsCache) : IDisposable
     {
-        public CollectionsCache() : this(new(), new(), new()) {}
+        // decked out RPD has 339 renderers when loaded,
+        // decked out M4 has 30 slots,
+        // removing scope rings with optics and red dot takes 5 slots
+        public CollectionsCache() : this(new(350), new(40), new(10)) {}
 
         public void Dispose()
         {
