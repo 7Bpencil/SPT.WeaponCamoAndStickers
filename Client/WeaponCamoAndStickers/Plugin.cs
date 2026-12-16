@@ -24,6 +24,7 @@ using UnityEngine.Networking;
 using UnityEngine.Video;
 
 using SystemObject = System.Object;
+using Random = UnityEngine.Random;
 
 // WMS is parent of WeaponModdingScreen, EMS is a parent of EditBuildScreen,
 // we have to patch both because if method is defined on Generic<T>,
@@ -2313,7 +2314,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                 SchemaVersion = DecalInfo.CurrentSchemaVersion,
                 SaveTime = time,
                 Name = "",
-                Texture = DefaultCamoName,
+                Texture = DefaultStickerName,
                 TextureUV = new Vector4(0, 0, 1, 1),
                 TextureAngle = 0,
                 ColorHSVA = new Vector4(0, 0, 1, 1),
@@ -3709,7 +3710,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
             void queueWeaponForCamoGeneraion(string itemId)
             {
-    			if (UnityEngine.Random.value <= spawnChance / 100f)
+    			if (Random.value <= spawnChance / 100f)
     			{
                     WeaponsWaitingForRandomCamo.Add(itemId);
                     Logger.Log(LogLevel.Info, "RandomCamo", "Queue item", itemId);
@@ -3769,27 +3770,29 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
         public Option<List<DecalInfo>> GenerateRandomCamoForWeapon(WeaponPrefab weaponPrefab, bool allowVideos)
         {
-            if (!GetRandomTextureForBots(Camos, allowVideos).Some(out var camo))
+            if (!GetRandomCamo(allowVideos).Some(out var camo))
             {
                 return default;
             }
-            if (!GetRandomTextureForBots(Masks, allowVideos).Some(out var mask))
+            if (!GetRandomMask(allowVideos).Some(out var mask))
             {
                 return default;
             }
 
-            var opacity = UnityEngine.Random.Range(0.6f, 1f);
             var weaponRoot = GetWeaponRoot(weaponPrefab);
-            var camoDecal = GetNewCamoDecalInfo(weaponRoot, 2);
+            var decalInfo = GetNewCamoDecalInfo(weaponRoot, 2);
 
-            camoDecal.Texture = camo;
-            camoDecal.Mask = mask;
-            camoDecal.ColorHSVA = camoDecal.ColorHSVA.WithAlpha(opacity);
-            FixTextureUV(camoDecal);
+            decalInfo.ColorHSVA.w = Random.Range(0.6f, 1f);
+            decalInfo.TextureUV.x = Random.Range(-0.5f, 0.5f);
+            decalInfo.TextureUV.y = Random.Range(-0.5f, 0.5f);
+            decalInfo.TextureAngle = Random.Range(-30, 30);
+            decalInfo.Texture = camo;
+            decalInfo.Mask = mask;
+            FixTextureUV(decalInfo);
 
             // TODO generate a couple of stickers
 
-            return new([camoDecal]);
+            return new([decalInfo]);
         }
 
         public (Vector3 center, Vector3 scale) GetItemBounds(Transform itemRoot)
@@ -3811,8 +3814,10 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             return (center, size);
         }
 
-        private static readonly System.Random random = new();
-        public Option<string> GetRandomTextureForBots(string[] array, bool allowVideos)
+        public Option<string> GetRandomCamo(bool allowVideos) => GetRandomTexture(Camos, allowVideos);
+        public Option<string> GetRandomSticker(bool allowVideos) => GetRandomTexture(Stickers, allowVideos);
+        public Option<string> GetRandomMask(bool allowVideos) => GetRandomTexture(Masks, allowVideos);
+        public Option<string> GetRandomTexture(string[] array, bool allowVideos)
         {
             // never give builtin pure white texture
             if (array.Length == 1)
@@ -3823,7 +3828,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             const int retries = 3;
             for (var i = 0; i < retries; i++)
             {
-                var randomIndex = random.Next(array.Length - 1);
+                var randomIndex = Random.Range(0, array.Length - 1);
                 var randomTextureName = array[randomIndex];
                 var textureData = GetTextureData(randomTextureName);
                 if (textureData.Format == DecalTextureFormat.Video && !allowVideos)

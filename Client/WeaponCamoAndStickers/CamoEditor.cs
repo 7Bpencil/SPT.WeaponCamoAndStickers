@@ -8,6 +8,7 @@ using System;
 using System.Collections.Generic;
 using RuntimeHandle;
 using UnityEngine;
+using Random = UnityEngine.Random;
 using static SevenBoldPencil.WeaponCamoAndStickers.CamoEditorConstants;
 
 namespace SevenBoldPencil.WeaponCamoAndStickers
@@ -69,6 +70,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
         public Texture2D ProjectionOneIcon = bundle.LoadAsset<Texture2D>("Assets/WeaponCamoAndStickers/Icons/cube-one.png");
         public Texture2D ProjectionTwoIcon = bundle.LoadAsset<Texture2D>("Assets/WeaponCamoAndStickers/Icons/cube-two.png");
         public Texture2D ProjectionSixIcon = bundle.LoadAsset<Texture2D>("Assets/WeaponCamoAndStickers/Icons/cube-six.png");
+        public Texture2D RandomIcon = bundle.LoadAsset<Texture2D>("Assets/WeaponCamoAndStickers/Icons/dice.png");
     }
 
     public class CamoEditorStyle(GUISkin currentSkin, CamoEditorResources resources)
@@ -165,6 +167,8 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
         public GUIContent ProjectionModeOne = new(resources.ProjectionOneIcon, "Projection Mode: One side");
         public GUIContent ProjectionModeTwo = new(resources.ProjectionTwoIcon, "Projection Mode: Both sides");
         public GUIContent ProjectionModeSix = new(resources.ProjectionSixIcon, "Projection Mode: All sides");
+
+        public GUIContent RandomizeTexture = new(resources.RandomIcon, "Randomize Texture");
 
         public GUIContent GetVisibilityIcon(bool isVisible)
         {
@@ -1143,8 +1147,9 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
         {
             {
                 var lineX = x;
-                var buttonsCount = 6;
+                var buttonsCount = 7;
                 var backButtonWidth = boxWidth - (buttonHeight + smallMargin) * buttonsCount;
+
                 if (GUI.Button(new Rect(lineX, y, backButtonWidth, buttonHeight), "Back"))
                 {
                     CurrentlyEditedDecalIndex = default;
@@ -1189,6 +1194,12 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                     lineX += buttonHeight + smallMargin;
                 }
 
+                if (GUI.Button(new Rect(lineX, y, buttonHeight, buttonHeight), CamoEditorStyle.RandomizeTexture))
+                {
+                    RandomizeTexture(decalIndex, decalInfo);
+                }
+                lineX += buttonHeight + smallMargin;
+
                 if (GUI.Button(new Rect(lineX, y, buttonHeight, buttonHeight), CamoEditorStyle.GetStencilTypeIcon(decalInfo.StencilType)))
                 {
                     Plugin.SwitchStencilType(ItemId, decalIndex, decalInfo);
@@ -1221,6 +1232,45 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                 GUI.Label(new Rect(x + CamoEditorStyle.TextFieldStyle.contentOffset.x + 3, y, boxWidth, buttonHeight), "enter decal name (optional)", CamoEditorStyle.LabelStyleName);
             }
             y += buttonHeight + mediumMargin;
+        }
+
+        private void RandomizeTexture(int decalIndex, DecalInfo decalInfo)
+        {
+            if (decalInfo.PaintMode == DecalPaintMode.Paint)
+            {
+                var textureData = Plugin.GetTextureData(decalInfo.Texture);
+                if (textureData.Type == DecalTextureType.Camo)
+                {
+                    if (Plugin.GetRandomCamo(true).Some(out var camoTexture) &&
+                        Plugin.GetRandomMask(true).Some(out var maskTexture))
+                    {
+                        // same randomization as bot camos
+                        decalInfo.ColorHSVA.w = Random.Range(0.6f, 1f);
+                        decalInfo.TextureUV.x = Random.Range(-0.5f, 0.5f);
+                        decalInfo.TextureUV.y = Random.Range(-0.5f, 0.5f);
+                        decalInfo.TextureAngle = Random.Range(-30, 30);
+                        Plugin.ApplyColor(ItemId, decalIndex);
+                        Plugin.ApplyTextureUV(ItemId, decalIndex);
+                        Plugin.ApplyTextureAngle(ItemId, decalIndex);
+                        SelectCamoTexture(camoTexture);
+                        SelectMaskTexture(maskTexture);
+                    }
+                }
+                if (textureData.Type == DecalTextureType.Sticker)
+                {
+                    if (Plugin.GetRandomSticker(true).Some(out var stickerTexture))
+                    {
+                        SelectStickerTexture(stickerTexture);
+                    }
+                }
+            }
+            if (decalInfo.PaintMode == DecalPaintMode.Erase)
+            {
+                if (Plugin.GetRandomMask(true).Some(out var maskTexture))
+                {
+                    SelectMaskTexture(maskTexture);
+                }
+            }
         }
 
         private void DrawDecalEditUI_Transform(int x, ref int y, int decalIndex, DecalInfo decalInfo, Decal decal)
