@@ -357,9 +357,16 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             var parentTransform = renderer.transform;
             while (parentTransform)
             {
-                if (parentTransform.name.StartsWith("patron_"))
+                var parentTransformName = parentTransform.name;
+
+                if (parentTransformName.StartsWith("patron_"))
                 {
-                    // this is bullet renderer, dont paint fucking bullets
+                    // dont paint bullets
+                    return;
+                }
+                if (parentTransformName.StartsWith("belt_link_"))
+                {
+                    // dont paint belt links
                     return;
                 }
                 if (slotTransforms.TryGetValue(parentTransform, out var slotPath))
@@ -2755,9 +2762,16 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             var parentTransform = renderer.transform;
             while (parentTransform)
             {
-                if (parentTransform.name.StartsWith("patron_"))
+                var parentTransformName = parentTransform.name;
+
+                if (parentTransformName.StartsWith("patron_"))
                 {
-                    // this is bullet renderer, dont paint fucking bullets
+                    // dont paint bullets
+                    return;
+                }
+                if (parentTransformName.StartsWith("belt_link_"))
+                {
+                    // dont paint belt links
                     return;
                 }
                 if (slotTransforms.TryGetValue(parentTransform, out var slotPath))
