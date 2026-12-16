@@ -391,7 +391,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
         // brace for imGUI shitshow
 
         public const int maxDecalsVisible = 10;
-        public const int maxPresetsVisible = 22;
+        public const int maxPresetsVisible = 23;
         public const int maxItemsVisible = 18;
         public const int maxTextureIconsVisibleHeight = 9 * (buttonHeight + smallMargin) - smallMargin;
         public const int maxMaskIconsVisibleHeight = 13 * (buttonHeight + smallMargin) - smallMargin;
@@ -696,8 +696,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             var header =
                 bigMargin + buttonHeight + bigMargin + // hide presets button
                 smallMargin + bigMargin + // separator
-                buttonHeight + mediumMargin + // preset name
-                buttonHeight + mediumMargin; // generate random camo button
+                buttonHeight + mediumMargin; // preset name
 
             var totalPresets = Plugin.GetPresetsCount();
             if (totalPresets > 0)
@@ -756,13 +755,6 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             y += smallMargin + bigMargin;
 
             PresetsWindow.DrawPresetNameTextField(ref x, ref y);
-
-            if (GUI.Button(new Rect(x, y, boxWidth, buttonHeight), "Generate Random Camo"))
-            {
-                Plugin.SwitchToRandomPreset(ItemId, InstanceID, AssetPoolObject, DecalsHost, Camera);
-            }
-            y += buttonHeight + mediumMargin;
-
             PresetsWindow.DrawPresets(ref x, ref y, Plugin.GetPresetNames());
 
 			GUI.DragWindow();

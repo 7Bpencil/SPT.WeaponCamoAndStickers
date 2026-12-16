@@ -3352,14 +3352,6 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             return !CamoEditor.HasValue && !CamoEditorError.HasValue;
         }
 
-        public void SwitchToRandomPreset(string itemId, int instanceID, AssetPoolObject assetPoolObject, IDecalsHost decalsHost, Camera weaponPreviewCamera)
-        {
-            if (assetPoolObject is WeaponPrefab weaponPrefab && GenerateRandomCamoForWeapon(weaponPrefab, true).Some(out var presetDecalsInfo))
-            {
-                SwitchToPreset(itemId, instanceID, decalsHost, weaponPreviewCamera, presetDecalsInfo);
-            }
-        }
-
         public void SwitchToPreset(string itemId, int instanceID, IDecalsHost decalsHost, Camera weaponPreviewCamera, string presetName)
         {
             if (DecalPresets.TryGetValue(presetName, out var presetDecalsInfo))
@@ -3831,7 +3823,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                 var randomIndex = Random.Range(0, array.Length - 1);
                 var randomTextureName = array[randomIndex];
                 var textureData = GetTextureData(randomTextureName);
-                if (textureData.Format == DecalTextureFormat.Video && !allowVideos)
+                if (!allowVideos && textureData.Format == DecalTextureFormat.Video)
                 {
                     continue;
                 }
