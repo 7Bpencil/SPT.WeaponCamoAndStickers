@@ -196,10 +196,9 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
             using (cache)
             {
-                var (meshRenderers, lodRenderers, lodGroups, slotTransforms, _) = cache;
+                var (meshRenderers, slotTransforms, _) = cache;
 
                 CollectSlots(allWeaponContainers, weapon, decalsRoot, "", slots, slotTransforms);
-                CollectLowerLODs(weaponPrefab.gameObject, lodRenderers, lodGroups);
 
                 // decals root is container/prefab/Weapon_root/Weapon_root_anim/weapon
                 // all mesh renderers on a weapon should be under it, I think some poorly made
@@ -212,7 +211,6 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                 {
                     TryAddRenderer(
                         renderer,
-                        lodRenderers,
                         result,
                         slotTransforms,
                         decalsRoot
@@ -334,16 +332,11 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
         public static void TryAddRenderer(
             MeshRenderer renderer,
-            HashSet<Renderer> lodRenderers,
             Dictionary<Renderer, RendererData> result,
             Dictionary<Transform, string> slotTransforms,
             Transform decalsRoot)
         {
             if (!renderer)
-            {
-                return;
-            }
-            if (lodRenderers.Contains(renderer))
             {
                 return;
             }
@@ -384,44 +377,6 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                 }
                 parentTransform = parentTransform.parent;
             }
-        }
-
-        // TODO
-        // filter out 1+ lods
-        // upside: avoids drawing them simultaneously with lod 0 (but renderer.isVisible check prevents that anyway)
-        // downside: this prevents decals from drawing on distance
-        // upside: prevents multiple lods from cluttering item selection screen (is there a way to do it better?)
-        public static void CollectLowerLODs(GameObject root, HashSet<Renderer> result, List<LODGroup> itemsLods)
-        {
-            root.GetComponentsInChildren<LODGroup>(true, itemsLods);
-            foreach (var itemLods in itemsLods)
-            {
-                var lods = itemLods.GetLODs();
-                if (lods.Length > 1)
-                {
-                    for (var i = 1; i < lods.Length; i++)
-                    {
-                        foreach (var renderer in lods[i].renderers)
-                        {
-                            if (renderer)
-                            {
-                                result.Add(renderer);
-                            }
-                        }
-                    }
-                    {
-                        // some items have lod 0 meshes in lod 1+ groups, filter them out
-                        foreach (var renderer in lods[0].renderers)
-                        {
-                            if (renderer)
-                            {
-                                result.Remove(renderer);
-                            }
-                        }
-                    }
-                }
-            }
-            itemsLods.Clear();
         }
 
         public static void CollectSlots(
@@ -676,18 +631,14 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
     public record CollectionsCache
     (
         List<MeshRenderer> MeshRenderersCache,
-        HashSet<Renderer> LodRenderersCache,
-        List<LODGroup> LodGroupsCache,
         Dictionary<Transform, string> SlotTransformsCache,
         List<Slot> RemovedSlotsCache) : IDisposable
     {
-        public CollectionsCache() : this(new(), new(), new(), new(), new()) {}
+        public CollectionsCache() : this(new(), new(), new()) {}
 
         public void Dispose()
         {
             MeshRenderersCache.Clear();
-            LodRenderersCache.Clear();
-            LodGroupsCache.Clear();
             SlotTransformsCache.Clear();
             RemovedSlotsCache.Clear();
         }
@@ -2747,21 +2698,18 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
             using (var cache = CollectionsCache)
             {
-                var (meshRenderers, lodRenderers, lodGroups, slotTransforms, _) = cache;
+                var (meshRenderers, slotTransforms, _) = cache;
 
                 if (slot.ContainedItem is CompoundItem compoundItem)
                 {
                     CollectSlots(allWeaponContainers, compoundItem, slotData, slotView.Bone, slotData.Path, slots, slotTransforms);
                 }
 
-                WeaponDecalsHost.CollectLowerLODs(modObject, lodRenderers, lodGroups);
-
                 modObject.GetComponentsInChildren<MeshRenderer>(true, meshRenderers);
                 foreach (var renderer in meshRenderers)
                 {
                     TryAddRenderer(
                         renderer,
-                        lodRenderers,
                         weaponDecalsHost.Renderers,
                         slotTransforms,
                         slotData,
@@ -2774,7 +2722,6 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
         public static void TryAddRenderer(
             MeshRenderer renderer,
-            HashSet<Renderer> lodRenderers,
             Dictionary<Renderer, WeaponDecalsHost.RendererData> result,
             Dictionary<Transform, string> slotTransforms,
             in WeaponDecalsHost.SlotData slotData,
@@ -2782,10 +2729,6 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             Transform modObjectTransform)
         {
             if (!renderer)
-            {
-                return;
-            }
-            if (lodRenderers.Contains(renderer))
             {
                 return;
             }
