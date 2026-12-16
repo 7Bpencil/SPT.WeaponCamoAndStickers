@@ -2304,7 +2304,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             return 0;
         }
 
-        public DecalInfo GetNewPaintDecalInfo(ItemType itemType, Transform weaponPreviewRotator, Vector3 previewPivot, byte stencilType)
+        public DecalInfo GetNewStickerDecalInfo(ItemType itemType, Transform weaponPreviewRotator, Vector3 previewPivot, byte stencilType)
         {
             var time = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
             var startTransform = GetStartDecalTransform(itemType, weaponPreviewRotator, previewPivot);
@@ -2332,6 +2332,39 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 				IncludedPathsOption = default,
                 OriginMode = DecalOriginMode.Face,
 				ProjectionMode = DecalProjectionMode.One,
+            };
+
+            return decalInfo;
+        }
+
+        public DecalInfo GetNewCamoDecalInfo(Transform decalRoot, byte stencilType)
+        {
+            var time = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            var (itemCenter, itemSize) = GetItemBounds(decalRoot);
+            var decalInfo = new DecalInfo()
+            {
+                SchemaVersion = DecalInfo.CurrentSchemaVersion,
+                SaveTime = time,
+                Name = "",
+                Texture = DefaultCamoName,
+                TextureUV = new Vector4(0, 0, 1, 1),
+                TextureAngle = 0,
+                ColorHSVA = new Vector4(0, 0, 1, 1),
+                Mask = DefaultMaskName,
+                MaskUV = new Vector4(0, 0, 1, 1),
+                MaskAngle = 0,
+                Bone = "",
+                LocalPosition = itemCenter,
+                LocalEulerAngles = new(0, 0, 90),
+                LocalScale = new Vector3(itemSize.y, itemSize.x, itemSize.z), // same as itemSize, just rotated 90 degrees
+                MaxAngle = -0.1f,
+                IsVisible = true,
+                MirrorMode = DecalMirrorMode.Disabled,
+                PaintMode = DecalPaintMode.Paint,
+                StencilType = stencilType,
+				IncludedPathsOption = default,
+                OriginMode = DecalOriginMode.Center,
+				ProjectionMode = DecalProjectionMode.Six,
             };
 
             return decalInfo;
@@ -3736,21 +3769,22 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
         public Option<List<DecalInfo>> GenerateRandomCamoForWeapon(WeaponPrefab weaponPrefab, bool allowVideos)
         {
-            if (!GetRandomTexture(Camos, allowVideos).Some(out var camo))
+            if (!GetRandomTextureForBots(Camos, allowVideos).Some(out var camo))
             {
                 return default;
             }
-            if (!GetRandomTexture(Masks, allowVideos).Some(out var mask))
+            if (!GetRandomTextureForBots(Masks, allowVideos).Some(out var mask))
             {
                 return default;
             }
 
-            var (weaponCenter, weaponSize) = GetWeaponBounds(weaponPrefab);
-            var size = new Vector3(weaponSize.y, weaponSize.x, weaponSize.z); // same as weaponSize, just rotated 90 degrees
             var opacity = UnityEngine.Random.Range(0.6f, 1f);
-            var camoDecal = GenerateRandomDecal(weaponCenter, new(0, 0, 90), size, camo, mask, opacity);
-            camoDecal.OriginMode = DecalOriginMode.Center;
-			camoDecal.ProjectionMode = DecalProjectionMode.Six;
+            var weaponRoot = GetWeaponRoot(weaponPrefab);
+            var camoDecal = GetNewCamoDecalInfo(weaponRoot, 2);
+
+            camoDecal.Texture = camo;
+            camoDecal.Mask = mask;
+            camoDecal.ColorHSVA = camoDecal.ColorHSVA.WithAlpha(opacity);
             FixTextureUV(camoDecal);
 
             // TODO generate a couple of stickers
@@ -3758,29 +3792,27 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             return new([camoDecal]);
         }
 
-        public (Vector3 center, Vector3 scale) GetWeaponBounds(WeaponPrefab weaponPrefab)
+        public (Vector3 center, Vector3 scale) GetItemBounds(Transform itemRoot)
         {
-            var weaponRoot = GetWeaponRoot(weaponPrefab);
+            var originalPosition = itemRoot.position;
+            var originalRotation = itemRoot.rotation;
 
-            var originalPosition = weaponRoot.position;
-            var originalRotation = weaponRoot.rotation;
+            itemRoot.position = Vector3.zero;
+            itemRoot.rotation = Quaternion.identity;
 
-            weaponRoot.position = Vector3.zero;
-            weaponRoot.rotation = Quaternion.identity;
+            var itemBounds = WeaponPreview.GetBounds(itemRoot.gameObject);
+            var itemScale = itemRoot.lossyScale.x; // scale is uniform, right?
+            var center = itemBounds.center / itemScale;
+            var size = itemBounds.size / itemScale;
 
-            var weaponBounds = WeaponPreview.GetBounds(weaponRoot.gameObject);
-            var weaponScale = weaponRoot.lossyScale.x; // scale is uniform, right?
-            var center = weaponBounds.center / weaponScale;
-            var size = weaponBounds.size / weaponScale;
-
-            weaponRoot.position = originalPosition;
-            weaponRoot.rotation = originalRotation;
+            itemRoot.position = originalPosition;
+            itemRoot.rotation = originalRotation;
 
             return (center, size);
         }
 
         private static readonly System.Random random = new();
-        public Option<string> GetRandomTexture(string[] array, bool allowVideos)
+        public Option<string> GetRandomTextureForBots(string[] array, bool allowVideos)
         {
             // never give builtin pure white texture
             if (array.Length == 1)
@@ -3803,42 +3835,6 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             }
 
             return default;
-        }
-
-        public DecalInfo GenerateRandomDecal(
-            Vector3 startLocalPosition,
-            Vector3 startLocalEulerAngles,
-            Vector3 startLocalScale,
-            string textureName,
-            string maskName,
-            float opacity)
-        {
-            var time = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-            return new DecalInfo()
-            {
-                SchemaVersion = DecalInfo.CurrentSchemaVersion,
-                SaveTime = time,
-                Name = "",
-                Texture = textureName,
-                TextureUV = new Vector4(0, 0, 1, 1),
-                TextureAngle = 0,
-                ColorHSVA = new Vector4(0, 0, 1, opacity),
-                Mask = maskName,
-                MaskUV = new Vector4(0, 0, 1, 1),
-                MaskAngle = 0,
-                Bone = "",
-                LocalPosition = startLocalPosition,
-                LocalEulerAngles = startLocalEulerAngles,
-                LocalScale = startLocalScale,
-                MaxAngle = -0.1f,
-                IsVisible = true,
-                MirrorMode = DecalMirrorMode.Disabled,
-                PaintMode = DecalPaintMode.Paint,
-                StencilType = 2,
-				IncludedPathsOption = default,
-                OriginMode = DecalOriginMode.Face,
-				ProjectionMode = DecalProjectionMode.One,
-            };
         }
 
         public bool CanItemHaveDecals(Item item)

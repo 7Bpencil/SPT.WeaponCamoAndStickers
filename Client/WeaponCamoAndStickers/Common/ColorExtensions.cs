@@ -19,6 +19,11 @@ namespace SevenBoldPencil.Common
 			return new(color.x, color.y, color.z, alpha);
 		}
 
+		public static Vector4 WithAlpha(this Vector4 color, float alpha)
+		{
+			return new(color.x, color.y, color.z, alpha);
+		}
+
 		public static Color HSVtoRGBA(this Vector3 hsv)
 		{
             return Color.HSVToRGB(hsv.x, hsv.y, hsv.z);

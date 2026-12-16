@@ -819,17 +819,26 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
             {
                 var lineX = x;
-                if (GUI.Button(new Rect(x, y, halfBoxWidthButton, buttonHeight), "Add Eraser"))
+
+                if (GUI.Button(new Rect(x, y, thirdBoxWidthButton, buttonHeight), "Add Eraser"))
                 {
                     var newDecalInfo = Plugin.GetNewEraserDecalInfo(ItemType, WeaponPreviewRotator, PreviewPivot, StencilType);
                     var newDecalIndex = Plugin.AddNewEraserDecal(ItemId, InstanceID, newDecalInfo, DecalsHost, Camera);
                     SetCurrentlyEditedDecal(ItemId, InstanceID, newDecalIndex);
                 }
-                lineX += halfBoxWidthButton + smallMargin;
+                lineX += thirdBoxWidthButton + smallMargin;
 
-                if (GUI.Button(new Rect(lineX, y, halfBoxWidthButton, buttonHeight), "Add Paint"))
+                if (GUI.Button(new Rect(lineX, y, thirdBoxWidthButton, buttonHeight), "Add Camo"))
                 {
-                    var newDecalInfo = Plugin.GetNewPaintDecalInfo(ItemType, WeaponPreviewRotator, PreviewPivot, StencilType);
+                    var newDecalInfo = Plugin.GetNewCamoDecalInfo(DecalsHost.DecalsRoot, StencilType);
+                    var newDecalIndex = Plugin.AddNewPaintDecal(ItemId, InstanceID, newDecalInfo, DecalsHost, Camera);
+                    SetCurrentlyEditedDecal(ItemId, InstanceID, newDecalIndex);
+                }
+                lineX += thirdBoxWidthButton + smallMargin;
+
+                if (GUI.Button(new Rect(lineX, y, thirdBoxWidthButton, buttonHeight), "Add Sticker"))
+                {
+                    var newDecalInfo = Plugin.GetNewStickerDecalInfo(ItemType, WeaponPreviewRotator, PreviewPivot, StencilType);
                     var newDecalIndex = Plugin.AddNewPaintDecal(ItemId, InstanceID, newDecalInfo, DecalsHost, Camera);
                     SetCurrentlyEditedDecal(ItemId, InstanceID, newDecalIndex);
                 }
