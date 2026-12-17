@@ -44,4 +44,11 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
 		public RawImage _rawImage { get { return __rawImage.Get(instance); } set { __rawImage.Set(instance, value); } }
 	}
+
+	public struct MagazineInHandsVisualController_Proxy(MagazineInHandsVisualController instance)
+	{
+		private static TypedFieldInfo<MagazineInHandsVisualController, MagazineInHandsVisual> __magazineInHandsVisual = new("_magazineInHandsVisual");
+
+		public MagazineInHandsVisual _magazineInHandsVisual { get { return __magazineInHandsVisual.Get(instance); } set { __magazineInHandsVisual.Set(instance, value); } }
+	}
 }

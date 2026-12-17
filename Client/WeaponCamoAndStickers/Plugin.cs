@@ -112,42 +112,94 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
         public static List<RendererData> GetRenderers(Transform decalsRoot, AssetPoolObject assetPoolObject)
         {
-            // There are modded items without LODGroup (they effectively have only lod 0),
-            // and sometimes modders forget to push renderers to AssetPoolObject.Renderers list,
-            // so such items wont get painted at all. I could run GetComponentsInChildren<MeshRenderer>
-            // similarly to WeaponDecalsHost, but it gets pretty complicated and expensive.
-            // Another drawback is we dont paint child items, but its fine for our use case (stickers on magazines)
-
-            if (assetPoolObject.TryGetComponent<LODGroup>(out var lODGroup))
+            if (assetPoolObject is MagazineInHandsVisualController magazine)
             {
-                var lods = lODGroup.GetLODs();
-                if (lods.Length > 0)
+                var _magazine = new MagazineInHandsVisualController_Proxy(magazine);
+                if (_magazine._magazineInHandsVisual is BeltMagazineInHandsVisual)
                 {
-                    var renderers = lods[0].renderers;
-                    var result = new List<RendererData>(renderers.Length);
-                    foreach (var renderer in renderers)
-                    {
-                        TryAddRenderer(renderer, result, decalsRoot);
-                    }
-                    return result;
+                    return GetRenderersBeltBox(decalsRoot, assetPoolObject);
                 }
             }
-            else
+
+            return GetRenderersNaive(decalsRoot, assetPoolObject);
+        }
+
+        public static List<RendererData> GetRenderersNaive(Transform decalsRoot, AssetPoolObject assetPoolObject)
+        {
+            var renderers = assetPoolObject.Renderers;
+            var result = new List<RendererData>(renderers.Count);
+            foreach (var renderer in renderers)
             {
-                var renderers = assetPoolObject.Renderers;
-                var result = new List<RendererData>(renderers.Count);
-                foreach (var renderer in renderers)
+                if (renderer && renderer is MeshRenderer)
                 {
                     TryAddRenderer(renderer, result, decalsRoot);
                 }
-                return result;
             }
-            return [];
+            return result;
+        }
+
+        public static List<RendererData> GetRenderersBeltBox(Transform decalsRoot, AssetPoolObject assetPoolObject)
+        {
+            // mg belt boxes have a lot of renderers because of belt links (up to 150 renderers total),
+            // no reason to spend perf on drawing decals on top of them
+
+            var renderers = assetPoolObject.Renderers;
+            var result = new List<RendererData>(10); // the most I have seen is 7
+            foreach (var renderer in renderers)
+            {
+                if (renderer && renderer is MeshRenderer && !IsBeltLink(renderer, decalsRoot))
+                {
+                    TryAddRenderer(renderer, result, decalsRoot);
+                }
+            }
+            return result;
+        }
+
+        public static bool IsBeltLink(Renderer renderer, Transform decalsRoot)
+        {
+            // name check is a fast filter for belt links on mgs that I know of.
+            // I measured, name check is literally 10 times faster than walking hierarchy.
+            // Worst case is RPD Buben, it has 155 renderers, for contrast,
+            // PKM - 59, M60 - 28, M249 - 18, EVOLYS - 18/17
+
+            var rendererName = renderer.name;
+            if (rendererName.StartsWith("belt_clip"))
+            {
+                return true;
+            }
+            if (rendererName.StartsWith("ammo_belt_link"))
+            {
+                return true;
+            }
+            if (rendererName.StartsWith("belt_link"))
+            {
+                return true;
+            }
+
+            // if name is unknown then we have to check if any parent
+            // of that renderer is a belt link, this is just to catch
+            // mgs that will be made after I stop maintaining this mod
+
+            var parentTransform = renderer.transform;
+            while (parentTransform)
+            {
+                if (parentTransform == decalsRoot)
+                {
+                    return false;
+                }
+                if (parentTransform.name.StartsWith("belt_link"))
+                {
+                    return true;
+                }
+                parentTransform = parentTransform.parent;
+            }
+
+            return false;
         }
 
         public static void TryAddRenderer(Renderer renderer, List<RendererData> result, Transform decalsRoot)
         {
-            if (renderer is MeshRenderer && renderer.TryGetComponent<MeshFilter>(out var meshFilter))
+            if (renderer.TryGetComponent<MeshFilter>(out var meshFilter))
             {
                 var mesh = meshFilter.sharedMesh;
                 if (mesh)
