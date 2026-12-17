@@ -1237,7 +1237,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                         Plugin.GetRandomMask(true).Some(out var maskTexture))
                     {
                         // same randomization as bot camos
-                        decalInfo.ColorHSVA.w = Random.Range(0.6f, 1f);
+                        decalInfo.ColorHSVA.w = Random.Range(0.7f, 1f);
                         decalInfo.TextureUV.x = Random.Range(-0.5f, 0.5f);
                         decalInfo.TextureUV.y = Random.Range(-0.5f, 0.5f);
                         decalInfo.TextureAngle = Random.Range(-30, 30);

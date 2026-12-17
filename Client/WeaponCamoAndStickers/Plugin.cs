@@ -32,6 +32,7 @@ using Random = UnityEngine.Random;
 // the patch that got registered later wins and other never gets called,
 // but if we push our patches to both generics, we can be sure
 // that at least one of our patches will be called
+
 using WMS = EFT.UI.ItemObserveScreen<EFT.UI.WeaponModding.WeaponModdingScreen.WeaponModdingScreenController, EFT.UI.WeaponModding.WeaponModdingScreen>;
 using EBS = EFT.UI.ItemObserveScreen<EFT.UI.EditBuildScreen.EditBuildScreenController, EFT.UI.EditBuildScreen>;
 
@@ -3774,7 +3775,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             var weaponRoot = GetWeaponRoot(weaponPrefab);
             var decalInfo = GetNewCamoDecalInfo(weaponRoot, 2);
 
-            decalInfo.ColorHSVA.w = Random.Range(0.6f, 1f);
+            decalInfo.ColorHSVA.w = Random.Range(0.7f, 1f);
             decalInfo.TextureUV.x = Random.Range(-0.5f, 0.5f);
             decalInfo.TextureUV.y = Random.Range(-0.5f, 0.5f);
             decalInfo.TextureAngle = Random.Range(-30, 30);
