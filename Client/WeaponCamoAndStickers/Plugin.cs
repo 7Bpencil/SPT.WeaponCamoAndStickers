@@ -413,12 +413,12 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             {
                 var parentTransformName = parentTransform.name;
 
-                if (parentTransformName.StartsWith("patron_"))
+                if (parentTransformName.StartsWith("patron"))
                 {
                     // dont paint bullets
                     return;
                 }
-                if (parentTransformName.StartsWith("belt_link_"))
+                if (parentTransformName.StartsWith("belt_link"))
                 {
                     // dont paint belt links
                     return;
@@ -2854,12 +2854,12 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             {
                 var parentTransformName = parentTransform.name;
 
-                if (parentTransformName.StartsWith("patron_"))
+                if (parentTransformName.StartsWith("patron"))
                 {
                     // dont paint bullets
                     return;
                 }
-                if (parentTransformName.StartsWith("belt_link_"))
+                if (parentTransformName.StartsWith("belt_link"))
                 {
                     // dont paint belt links
                     return;
