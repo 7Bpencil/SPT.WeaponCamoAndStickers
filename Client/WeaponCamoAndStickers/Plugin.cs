@@ -157,21 +157,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
         public static bool IsBeltLink(Renderer renderer, Transform decalsRoot)
         {
-            // name check is a fast filter for belt links on mgs that I know of.
-            // I measured, name check is literally 10 times faster than walking hierarchy.
-            // Worst case is RPD Buben, it has 155 renderers, for contrast,
-            // PKM - 59, M60 - 28, M249 - 18, EVOLYS - 18/17
-
-            var rendererName = renderer.name;
-            if (rendererName.StartsWith("belt_clip"))
-            {
-                return true;
-            }
-            if (rendererName.StartsWith("ammo_belt_link"))
-            {
-                return true;
-            }
-            if (rendererName.StartsWith("belt_link"))
+            if (HasBeltLinkName(renderer))
             {
                 return true;
             }
@@ -194,6 +180,28 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                 parentTransform = parentTransform.parent;
             }
 
+            return false;
+        }
+
+        // name check is a fast filter for belt links on mgs that I know of.
+        // I measured, name check is literally 10 times faster than walking hierarchy.
+        // Worst case is RPD Buben, it has 155 renderers, for contrast:
+        // PKM - 59, M60 - 28, M249 - 18, EVOLYS - 18/17
+        public static bool HasBeltLinkName(Renderer renderer)
+        {
+            var rendererName = renderer.name;
+            if (rendererName.StartsWith("belt_clip"))
+            {
+                return true;
+            }
+            if (rendererName.StartsWith("ammo_belt_link"))
+            {
+                return true;
+            }
+            if (rendererName.StartsWith("belt_link"))
+            {
+                return true;
+            }
             return false;
         }
 
@@ -252,7 +260,8 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             {
                 var (meshRenderers, slotTransforms, _) = cache;
 
-                CollectSlots(allWeaponContainers, weapon, decalsRoot, "", slots, slotTransforms);
+                var hasBeltLinks = false;
+                CollectSlots(allWeaponContainers, weapon, decalsRoot, "", slots, slotTransforms, ref hasBeltLinks);
 
                 // decals root is container/prefab/Weapon_root/Weapon_root_anim/weapon
                 // all mesh renderers on a weapon should be under it, I think some poorly made
@@ -267,7 +276,8 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                         renderer,
                         result,
                         slotTransforms,
-                        decalsRoot
+                        decalsRoot,
+                        hasBeltLinks
                     );
                 }
             }
@@ -388,13 +398,20 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             MeshRenderer renderer,
             Dictionary<Renderer, RendererData> result,
             Dictionary<Transform, string> slotTransforms,
-            Transform decalsRoot)
+            Transform decalsRoot,
+            bool hasBeltLinks)
         {
             if (!renderer)
             {
                 return;
             }
             if (result.ContainsKey(renderer))
+            {
+                return;
+            }
+
+            // saves a lot of time on MGs with a lot of belt link renderers
+            if (hasBeltLinks && ItemDecalsHost.HasBeltLinkName(renderer))
             {
                 return;
             }
@@ -452,7 +469,8 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             Transform decalsRoot,
             string path,
             Dictionary<Slot, SlotData> slots,
-            Dictionary<Transform, string> slotTransforms)
+            Dictionary<Transform, string> slotTransforms,
+            ref bool hasBeltLinks)
         {
             foreach (var slot in compoundItem.Slots)
             {
@@ -478,11 +496,32 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                     continue;
                 }
 
+                if (SlotHasBeltLinks(slotView))
+                {
+                    hasBeltLinks = true;
+                }
+
                 if (slotView.Item is CompoundItem childCompoundItem)
                 {
-                    CollectSlots(allWeaponContainers, childCompoundItem, decalsRoot, pathNew, slots, slotTransforms);
+                    CollectSlots(allWeaponContainers, childCompoundItem, decalsRoot, pathNew, slots, slotTransforms, ref hasBeltLinks);
                 }
             }
+        }
+
+        public static bool SlotHasBeltLinks(ContainerCollectionView.SlotView slotView)
+        {
+            if (slotView.Item is Magazine &&
+                slotView.ItemView.TryGetComponent<AssetPoolObject>(out var assetPoolObject) &&
+                assetPoolObject is MagazineInHandsVisualController magazine)
+            {
+                var _magazine = new MagazineInHandsVisualController_Proxy(magazine);
+                if (_magazine._magazineInHandsVisual is BeltMagazineInHandsVisual)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         // TODO horrible!
@@ -2803,9 +2842,10 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             {
                 var (meshRenderers, slotTransforms, _) = cache;
 
+                var hasBeltLinks = WeaponDecalsHost.SlotHasBeltLinks(slotView);
                 if (slot.ContainedItem is CompoundItem compoundItem)
                 {
-                    CollectSlots(allWeaponContainers, compoundItem, slotData, slotView.Bone, slotData.Path, slots, slotTransforms);
+                    CollectSlots(allWeaponContainers, compoundItem, slotData, slotView.Bone, slotData.Path, slots, slotTransforms, ref hasBeltLinks);
                 }
 
                 modObject.GetComponentsInChildren<MeshRenderer>(true, meshRenderers);
@@ -2817,7 +2857,8 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                         slotTransforms,
                         slotData,
                         slotView.Bone,
-                        modObjectTransform
+                        modObjectTransform,
+                        hasBeltLinks
                     );
                 }
             }
@@ -2829,13 +2870,20 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             Dictionary<Transform, string> slotTransforms,
             in WeaponDecalsHost.SlotData slotData,
             Transform slotBone,
-            Transform modObjectTransform)
+            Transform modObjectTransform,
+            bool hasBeltLinks)
         {
             if (!renderer)
             {
                 return;
             }
             if (result.ContainsKey(renderer))
+            {
+                return;
+            }
+
+            // saves a lot of time on MGs with a lot of belt link renderers
+            if (hasBeltLinks && ItemDecalsHost.HasBeltLinkName(renderer))
             {
                 return;
             }
@@ -2889,7 +2937,8 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             Transform rootSlotTransform,
             string path,
             Dictionary<Slot, WeaponDecalsHost.SlotData> slots,
-            Dictionary<Transform, string> slotTransforms)
+            Dictionary<Transform, string> slotTransforms,
+            ref bool hasBeltLinks)
         {
             foreach (var slot in compoundItem.Slots)
             {
@@ -2913,9 +2962,14 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                     continue;
                 }
 
+                if (WeaponDecalsHost.SlotHasBeltLinks(slotView))
+                {
+                    hasBeltLinks = true;
+                }
+
                 if (slotView.Item is CompoundItem childCompoundItem)
                 {
-                    CollectSlots(allWeaponContainers, childCompoundItem, rootSlotData, rootSlotTransform, pathNew, slots, slotTransforms);
+                    CollectSlots(allWeaponContainers, childCompoundItem, rootSlotData, rootSlotTransform, pathNew, slots, slotTransforms, ref hasBeltLinks);
                 }
             }
         }
