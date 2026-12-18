@@ -72,7 +72,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers.Fika
 		{
 			var decals = new DecalSnapshotPacket()
 			{
-		        ProfileId = null,
+		        ProfileId = "",
 		        Items = itemsWithDecals,
 			};
 			BotsDecals.Add(decals);
@@ -111,8 +111,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers.Fika
 
 		private void OnDecalSnapshotReceivedServer(DecalSnapshotPacket packet, NetPeer peer)
 		{
-            if (packet.ProfileId == null ||
-				packet.ProfileId == FikaBackendUtils.Profile.ProfileId)
+            if (string.IsNullOrWhiteSpace(packet.ProfileId) || packet.ProfileId == FikaBackendUtils.Profile.ProfileId)
             {
                 return;
             }

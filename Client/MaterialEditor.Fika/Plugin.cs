@@ -90,8 +90,7 @@ namespace SevenBoldPencil.MaterialEditor.Fika
 
 		private void OnDecalSnapshotReceivedServer(MaterialSnapshotPacket packet, NetPeer peer)
 		{
-            if (packet.ProfileId == null ||
-				packet.ProfileId == FikaBackendUtils.Profile.ProfileId)
+            if (string.IsNullOrWhiteSpace(packet.ProfileId) || packet.ProfileId == FikaBackendUtils.Profile.ProfileId)
             {
                 return;
             }
