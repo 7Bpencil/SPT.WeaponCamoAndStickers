@@ -5,6 +5,7 @@ using BepInEx;
 using BepInEx.Bootstrap;
 using BepInEx.Configuration;
 using BepInEx.Logging;
+using Comfort.Common;
 using Diz.Skinning;
 using EFT;
 using EFT.AssetsManager;
@@ -808,6 +809,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
         private Dictionary<int, string> InstanceIdToItemId;
         private Dictionary<int, string> DressesWaitingToBeSkinned;
         private HashSet<string> WeaponsWaitingForRandomCamo;
+        private HashSet<string> BotWeapons;
 
         private DecalRenderer DecalRenderer;
         private Option<CamoEditor> CamoEditor;
@@ -881,6 +883,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             InstanceIdToItemId = new();
             DressesWaitingToBeSkinned = new();
             WeaponsWaitingForRandomCamo = new();
+            BotWeapons = new();
 
             DecalRenderer = new(ItemsWithDecals, InstanceIdToItemId);
 
@@ -907,11 +910,12 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             new Patch_ItemExtensions_CloneItemInternal().Enable();
             new Patch_ClientApplicationInitOperation_CursorVisibilityChangedHandler().Enable();
             new Patch_PlayerBody_SetSkin().Enable();
-            // new Patch_BotCreatorClient_CreateBot().Enable(); // TODO disabled while I am figuring out optimization
+            new Patch_BotCreatorClient_CreateBot().Enable();
             new Patch_ItemIconCreator_GetItemIcon().Enable();
             new Patch_IconsHash_GetItemHash().Enable();
             new Patch_IconsHash_HashForItem().Enable();
             new Patch_LootItem_SetShift().Enable();
+            new Patch_BaseLocalGame_GameEnd().Enable();
 
             TryEnableFikaSupport(assemblyDir);
             TryEnablePackNStrapSupport();
@@ -2797,8 +2801,47 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                 return;
             }
 
-            var decalsHost = new WeaponDecalsHost(itemType, weaponPrefab, CollectionsCache);
-            OnDecalsHostCreated(itemId, instanceID, decalsHost, itemsWithDecals);
+            if (BotWeapons.Contains(itemId) && !DoesMainPlayerHoldInHands(itemId, instanceID))
+            {
+                var decalsHost = new SimpleDecalsHost(itemType, weaponPrefab);
+                OnDecalsHostCreated(itemId, instanceID, decalsHost, itemsWithDecals);
+            }
+            else
+            {
+                var decalsHost = new WeaponDecalsHost(itemType, weaponPrefab, CollectionsCache);
+                OnDecalsHostCreated(itemId, instanceID, decalsHost, itemsWithDecals);
+            }
+        }
+
+        public bool DoesMainPlayerHoldInHands(string itemId, int instanceID)
+        {
+            if (!Singleton<GameWorld>.Instantiated) return false;
+
+            var mainPlayer = Singleton<GameWorld>.Instance.MainPlayer;
+
+            // first check active slot, its the first thing to get updated
+
+            if (!mainPlayer) return false;
+            if (mainPlayer.ActiveSlot is null) return false;
+            if (mainPlayer.ActiveSlot.ContainedItem is null) return false;
+            if (mainPlayer.ActiveSlot.ContainedItem.Id != itemId) return false;
+
+            // check if hands controller is null, this would mean player switched to weapon in question
+            // from other weapon/usable item and hands controller hasnt been created yet
+
+            if (!mainPlayer.HandsController) return true;
+            if (!mainPlayer.HandsController.ControllerGameObject) return true;
+
+            // the same weapon can be displayed in hands and also opened
+            // in inventory preview screen or overall screen, make sure that
+            // we go with expensive WeaponDecalsHost only for weapon in hands
+
+            return mainPlayer.HandsController.ControllerGameObject.GetInstanceID() == instanceID;
+        }
+
+        public void ClearBotWeapons()
+        {
+            BotWeapons.Clear();
         }
 
         public void OnSetupMod(Firearms firearms, Slot slot, GameObject modObject)
@@ -3727,15 +3770,15 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             return snapshot;
         }
 
-        public void IngestRemoteDecals(Dictionary<string, List<DecalInfo>> remoteDecals)
+        public void IngestRemoteDecals(string profileId, Dictionary<string, List<DecalInfo>> remoteDecals)
         {
             foreach (var (itemId, decalsInfo) in remoteDecals)
             {
-                IngestRemoteDecals(itemId, decalsInfo);
+                IngestRemoteDecals(profileId, itemId, decalsInfo);
             }
         }
 
-        public void IngestRemoteDecals(string itemId, List<DecalInfo> remoteDecalsInfo)
+        public void IngestRemoteDecals(string profileId, string itemId, List<DecalInfo> remoteDecalsInfo)
         {
             if (remoteDecalsInfo.Count == 0)
             {
@@ -3772,6 +3815,11 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                 ItemsWithDecals.Add(itemId, itemsWithDecals);
                 WriteDecalsToFile(itemId, decalsInfo);
                 Logger.Log(LogLevel.Info, "RemoteDecals", "New", itemId);
+            }
+
+            if (string.IsNullOrWhiteSpace(profileId))
+            {
+                BotWeapons.Add(itemId);
             }
 
             if (WeaponsWaitingForRemoteCamo.Remove(itemId, out var weaponPrefab))
@@ -3868,6 +3916,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                 OnBotWeaponCamoGenerated?.Invoke(new() {{ itemId, decalsInfo }});
                 if (!IsFikaHeadless)
                 {
+                    BotWeapons.Add(itemId);
                     ItemsWithDecals.Add(itemId, itemsWithDecals);
                     WriteDecalsToFile(itemId, decalsInfo);
                 }
@@ -3875,6 +3924,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             else
             {
                 Logger.Log(LogLevel.Info, "RandomCamo", "Generated camo, no fika", itemId);
+                BotWeapons.Add(itemId);
                 ItemsWithDecals.Add(itemId, itemsWithDecals);
                 WriteDecalsToFile(itemId, decalsInfo);
             }

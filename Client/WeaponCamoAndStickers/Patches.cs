@@ -819,4 +819,18 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 			Plugin.Instance.OnLootItemSetShift(__instance, shift);
 		}
 	}
+
+	public class Patch_BaseLocalGame_GameEnd : ModulePatch
+	{
+        protected override MethodBase GetTargetMethod()
+        {
+            return AccessTools.Method(typeof(BaseLocalGame<EftGamePlayerOwner>), nameof(BaseLocalGame<EftGamePlayerOwner>.GameEnd));
+        }
+
+        [PatchPrefix]
+		private static void Prefix()
+		{
+			Plugin.Instance.ClearBotWeapons();
+		}
+	}
 }

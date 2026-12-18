@@ -136,7 +136,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers.Fika
 		{
 			if (!FikaBackendUtils.IsHeadless)
 			{
-                MainPlugin.Instance.IngestRemoteDecals(packet.Items);
+                MainPlugin.Instance.IngestRemoteDecals(packet.ProfileId, packet.Items);
 			}
 		}
 
