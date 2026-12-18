@@ -3347,20 +3347,34 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                     StencilType = stencilType,
                 };
 
-                if (itemType == ItemType.Weapon && assetPoolObject is WeaponPrefab weaponPrefab)
+                // WeaponDecalsHost and ItemDecalsHost are pretty expensive to build,
+                // so reuse decal hosts instead of creating new ones when possible
+
+                if (ItemsWithDecals.TryGetValue(itemId, out var itemsWithDecals) &&
+                    itemsWithDecals.Items.TryGetValue(instanceID, out var itemWithDecals) &&
+                    itemWithDecals.DecalsHost is SimpleDecalsHost simpleDecalsHost)
                 {
-                    var decalsHost = new WeaponDecalsHost(itemType, weaponPrefab, CollectionsCache);
-                    var rendererPaths = WeaponDecalsHost.GetRendererPaths(decalsHost);
-                    camoEditor.DecalsHost = decalsHost;
-                    camoEditor.RendererPaths = new(rendererPaths);
-                }
-                else if (itemType == ItemType.Magazine)
-                {
-                    camoEditor.DecalsHost = new ItemDecalsHost(itemType, assetPoolObject);
+                    camoEditor.DecalsHost = simpleDecalsHost;
                 }
                 else
                 {
-                    camoEditor.DecalsHost = new SimpleDecalsHost(itemType, assetPoolObject);
+                    if (itemType == ItemType.Weapon && assetPoolObject is WeaponPrefab weaponPrefab)
+                    {
+                        camoEditor.DecalsHost = new WeaponDecalsHost(itemType, weaponPrefab, CollectionsCache);
+                    }
+                    else if (itemType == ItemType.Magazine)
+                    {
+                        camoEditor.DecalsHost = new ItemDecalsHost(itemType, assetPoolObject);
+                    }
+                    else
+                    {
+                        camoEditor.DecalsHost = new SimpleDecalsHost(itemType, assetPoolObject);
+                    }
+                }
+
+                if (camoEditor.DecalsHost is WeaponDecalsHost weaponDecalsHost)
+                {
+                    camoEditor.RendererPaths = new(WeaponDecalsHost.GetRendererPaths(weaponDecalsHost));
                 }
 
                 CamoEditor = new(camoEditor);
