@@ -24,7 +24,6 @@ using UnityEngine.Networking;
 using UnityEngine.Video;
 
 using SystemObject = System.Object;
-using Random = UnityEngine.Random;
 
 // WMS is parent of WeaponModdingScreen, EMS is a parent of EditBuildScreen,
 // we have to patch both because if method is defined on Generic<T>,
@@ -3823,7 +3822,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
             void queueWeaponForCamoGeneraion(string itemId)
             {
-    			if (Random.value <= spawnChance / 100f)
+    			if (IsLucky(spawnChance / 100f))
     			{
                     WeaponsWaitingForRandomCamo.Add(itemId);
                     Logger.Log(LogLevel.Info, "RandomCamo", "Queue item", itemId);
@@ -3895,10 +3894,10 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             var weaponRoot = GetWeaponRoot(weaponPrefab);
             var decalInfo = GetNewCamoDecalInfo(weaponRoot, 2);
 
-            decalInfo.ColorHSVA.w = Random.Range(0.7f, 1f);
-            decalInfo.TextureUV.x = Random.Range(-0.5f, 0.5f);
-            decalInfo.TextureUV.y = Random.Range(-0.5f, 0.5f);
-            decalInfo.TextureAngle = Random.Range(-30, 30);
+            decalInfo.ColorHSVA.w = RandomFloat(0.7f, 1f);
+            decalInfo.TextureUV.x = RandomFloat(-0.5f, 0.5f);
+            decalInfo.TextureUV.y = RandomFloat(-0.5f, 0.5f);
+            decalInfo.TextureAngle = RandomFloat(-30, 30);
             decalInfo.Texture = camo;
             decalInfo.Mask = mask;
             FixTextureUV(decalInfo);
@@ -3906,6 +3905,20 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             // TODO generate a couple of stickers
 
             return new([decalInfo]);
+        }
+
+        private static readonly System.Random random = new();
+
+        public float RandomFloat(float min, float max)
+        {
+            var t = (float)random.NextDouble();
+            return Mathf.LerpUnclamped(min, max, t);
+        }
+
+        public bool IsLucky(float chance)
+        {
+            var t = random.NextDouble();
+            return t <= chance;
         }
 
         public (Vector3 center, Vector3 scale) GetItemBounds(Transform itemRoot)
@@ -3941,7 +3954,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             const int retries = 3;
             for (var i = 0; i < retries; i++)
             {
-                var randomIndex = Random.Range(0, array.Length - 1);
+                var randomIndex = random.Next(array.Length - 1);
                 var randomTextureName = array[randomIndex];
                 var textureData = GetTextureData(randomTextureName);
                 if (!allowVideos && textureData.Format == DecalTextureFormat.Video)

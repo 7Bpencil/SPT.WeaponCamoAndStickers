@@ -8,7 +8,6 @@ using System;
 using System.Collections.Generic;
 using RuntimeHandle;
 using UnityEngine;
-using Random = UnityEngine.Random;
 using static SevenBoldPencil.WeaponCamoAndStickers.CamoEditorConstants;
 
 namespace SevenBoldPencil.WeaponCamoAndStickers
@@ -1237,10 +1236,10 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                         Plugin.GetRandomMask(true).Some(out var maskTexture))
                     {
                         // same randomization as bot camos
-                        decalInfo.ColorHSVA.w = Random.Range(0.7f, 1f);
-                        decalInfo.TextureUV.x = Random.Range(-0.5f, 0.5f);
-                        decalInfo.TextureUV.y = Random.Range(-0.5f, 0.5f);
-                        decalInfo.TextureAngle = Random.Range(-30, 30);
+                        decalInfo.ColorHSVA.w = Plugin.RandomFloat(0.7f, 1f);
+                        decalInfo.TextureUV.x = Plugin.RandomFloat(-0.5f, 0.5f);
+                        decalInfo.TextureUV.y = Plugin.RandomFloat(-0.5f, 0.5f);
+                        decalInfo.TextureAngle = Plugin.RandomFloat(-30, 30);
                         Plugin.ApplyColor(ItemId, decalIndex);
                         Plugin.ApplyTextureUV(ItemId, decalIndex);
                         Plugin.ApplyTextureAngle(ItemId, decalIndex);
