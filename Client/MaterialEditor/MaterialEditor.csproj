@@ -17,7 +17,6 @@
     <Reference Include="BepInEx" />
     <Reference Include="Comfort" />
     <Reference Include="Comfort.Unity" />
-    <Reference Include="Newtonsoft.Json" />
     <Reference Include="Sirenix.Serialization" />
     <Reference Include="UnityEngine" />
     <Reference Include="UnityEngine.CoreModule" />

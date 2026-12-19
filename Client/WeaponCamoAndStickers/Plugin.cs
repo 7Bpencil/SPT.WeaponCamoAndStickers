@@ -13,7 +13,6 @@ using EFT.Interactive;
 using EFT.InventoryLogic;
 using EFT.Visual;
 using EFT.UI.WeaponModding;
-using Newtonsoft.Json;
 using SevenBoldPencil.Common;
 using System;
 using System.IO;
@@ -973,9 +972,8 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
         public ClosedTexturesDirectories LoadClosedTexturesDirectories()
         {
-            if (SafeIO.ReadAllText(ClosedDirectoriesPath).Ok(out var json, out var e))
+            if (SafeJson.ReadFile<ClosedTexturesDirectories>(ClosedDirectoriesPath).Ok(out var result, out var e))
             {
-                var result = JsonConvert.DeserializeObject<ClosedTexturesDirectories>(json);
                 return result;
             }
             else
@@ -1001,8 +999,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             SaveClosedTexturesDirectories(StickersDirectory, ClosedDirectories.StickersDirectory);
             SaveClosedTexturesDirectories(MasksDirectory, ClosedDirectories.MasksDirectory);
 
-            var json = JsonConvert.SerializeObject(ClosedDirectories, Formatting.Indented);
-            SafeIO.WriteAllTextAsync(ClosedDirectoriesPath, json);
+            SafeJson.WriteFileAsync(ClosedDirectoriesPath, ClosedDirectories);
         }
 
         public void SaveClosedTexturesDirectories(TexturesDirectory directory, HashSet<string> result)
@@ -1427,9 +1424,8 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
         public HashSet<string> LoadFavouriteTextures()
         {
-            if (SafeIO.ReadAllText(FavouriteTexturesPath).Ok(out var json, out var e))
+            if (SafeJson.ReadFile<HashSet<string>>(FavouriteTexturesPath).Ok(out var result, out var e))
             {
-                var result = JsonConvert.DeserializeObject<HashSet<string>>(json);
                 return result;
             }
             else
@@ -1442,8 +1438,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
         public void SaveFavouriteTexturesToDisk()
         {
-            var json = JsonConvert.SerializeObject(FavouriteTextures, Formatting.Indented);
-            SafeIO.WriteAllTextAsync(FavouriteTexturesPath, json);
+            SafeJson.WriteFileAsync(FavouriteTexturesPath, FavouriteTextures);
         }
 
         public Dictionary<string, List<DecalInfo>> LoadDecalPresets()
@@ -1454,9 +1449,8 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             foreach (var filePath in filePaths)
             {
                 var presetName = Path.GetFileNameWithoutExtension(filePath);
-                if (SafeIO.ReadAllText(filePath).Ok(out var json, out var e))
+                if (SafeJson.ReadFile<List<DecalInfo>>(filePath).Ok(out var decalsInfo, out var e))
                 {
-                    var decalsInfo = JsonConvert.DeserializeObject<List<DecalInfo>>(json);
                     UpgradeOldVersionsOfDecalsInfo(decalsInfo);
                     result.Add(presetName, decalsInfo);
                 }
@@ -1477,9 +1471,8 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             foreach (var filePath in filePaths)
             {
                 var itemId = Path.GetFileNameWithoutExtension(filePath);
-                if (SafeIO.ReadAllText(filePath).Ok(out var json, out var e))
+                if (SafeJson.ReadFile<List<DecalInfo>>(filePath).Ok(out var decalsInfo, out var e))
                 {
-                    var decalsInfo = JsonConvert.DeserializeObject<List<DecalInfo>>(json);
                     UpgradeOldVersionsOfDecalsInfo(decalsInfo);
                     var itemsWithDecals = new ItemsWithDecals()
                     {
@@ -3636,9 +3629,8 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
         public void WritePresetToFile(string presetName, List<DecalInfo> preset)
         {
-            var json = JsonConvert.SerializeObject(preset, Formatting.Indented);
             var filePath = GetPresetFilePath(presetName);
-            SafeIO.WriteAllTextAsync(filePath, json);
+            SafeJson.WriteFileAsync(filePath, preset);
         }
 
         public void DeletePreset(string presetName)
@@ -3718,9 +3710,8 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
         public void WriteDecalsToFile(string itemId, List<DecalInfo> decalsInfo)
         {
-            var json = JsonConvert.SerializeObject(decalsInfo, Formatting.Indented);
             var filePath = GetItemFilePath(itemId);
-            SafeIO.WriteAllTextAsync(filePath, json);
+            SafeJson.WriteFileAsync(filePath, decalsInfo);
         }
 
         public void RemoveDecalsFile(string itemId)

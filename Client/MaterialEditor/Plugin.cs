@@ -9,7 +9,6 @@ using EFT.AssetsManager;
 using EFT.InventoryLogic;
 using EFT.Visual;
 using EFT.UI;
-using Newtonsoft.Json;
 using SevenBoldPencil.Common;
 using System;
 using System.IO;
@@ -256,9 +255,8 @@ namespace SevenBoldPencil.MaterialEditor
             foreach (var filePath in filePaths)
             {
                 var presetName = Path.GetFileNameWithoutExtension(filePath);
-                if (SafeIO.ReadAllText(filePath).Ok(out var json, out var e))
+                if (SafeJson.ReadFile<ItemPreset>(filePath).Ok(out var preset, out var e))
                 {
-                    var preset = JsonConvert.DeserializeObject<ItemPreset>(json);
                     UpgradeOldVersionsOfItemPreset(preset);
                     result.Add(presetName, preset);
                 }
@@ -293,9 +291,8 @@ namespace SevenBoldPencil.MaterialEditor
             foreach (var filePath in filePaths)
             {
                 var presetName = Path.GetFileNameWithoutExtension(filePath);
-                if (SafeIO.ReadAllText(filePath).Ok(out var json, out var e))
+                if (SafeJson.ReadFile<MaterialPreset>(filePath).Ok(out var preset, out var e))
                 {
-                    var preset = JsonConvert.DeserializeObject<MaterialPreset>(json);
                     UpgradeOldVersionsOfMaterialPreset(preset);
                     result.Add(presetName, preset);
                 }
@@ -321,9 +318,8 @@ namespace SevenBoldPencil.MaterialEditor
             foreach (var filePath in filePaths)
             {
                 var itemId = Path.GetFileNameWithoutExtension(filePath);
-                if (SafeIO.ReadAllText(filePath).Ok(out var json, out var e))
+                if (SafeJson.ReadFile<MaterialsInfo>(filePath).Ok(out var materialsInfo, out var e))
                 {
-                    var materialsInfo = JsonConvert.DeserializeObject<MaterialsInfo>(json);
                     UpgradeOldVersionsOfMaterialsInfo(materialsInfo);
                     var itemsWithMaterials = new ItemsWithMaterials()
                     {
@@ -923,9 +919,8 @@ namespace SevenBoldPencil.MaterialEditor
 
         public void WriteMaterialsToFile(string itemId, MaterialsInfo materialsInfo)
         {
-            var json = JsonConvert.SerializeObject(materialsInfo, Formatting.Indented);
             var filePath = GetItemFilePath(itemId);
-            SafeIO.WriteAllTextAsync(filePath, json);
+            SafeJson.WriteFileAsync(filePath, materialsInfo);
         }
 
         public void RemoveMaterialsFile(string itemId)
@@ -943,9 +938,8 @@ namespace SevenBoldPencil.MaterialEditor
 
         public void WriteMaterialPresetToFile(string presetName, MaterialPreset preset)
         {
-            var json = JsonConvert.SerializeObject(preset, Formatting.Indented);
             var filePath = GetMaterialPresetFilePath(presetName);
-            SafeIO.WriteAllTextAsync(filePath, json);
+            SafeJson.WriteFileAsync(filePath, preset);
         }
 
         public void DeleteMaterialPreset(string presetName)
@@ -973,9 +967,8 @@ namespace SevenBoldPencil.MaterialEditor
 
         public void WriteItemPresetToFile(string presetName, ItemPreset preset)
         {
-            var json = JsonConvert.SerializeObject(preset, Formatting.Indented);
             var filePath = GetItemPresetFilePath(presetName);
-            SafeIO.WriteAllTextAsync(filePath, json);
+            SafeJson.WriteFileAsync(filePath, preset);
         }
 
         public void DeleteItemPreset(string presetName)
