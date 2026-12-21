@@ -30,8 +30,7 @@ namespace SevenBoldPencil.MaterialEditor
 	{
         protected override MethodBase GetTargetMethod()
         {
-			Type[] parameters = [typeof(Item), typeof(ECameraType), typeof(IPlayer), typeof(bool), typeof(YieldDelegate), typeof(CancellationToken)];
-            return AccessTools.Method(typeof(ObjectsFactory), nameof(ObjectsFactory.CreateItemAsync), parameters);
+            return AccessTools.Method(typeof(ObjectsFactory), nameof(ObjectsFactory.CreateItemAsync));
         }
 
         [PatchPostfix]
