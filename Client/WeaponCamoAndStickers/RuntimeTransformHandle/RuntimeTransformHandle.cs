@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 using UnityEngine;
+using Il2CppInterop.Runtime.InteropTypes.Arrays;
 
 namespace RuntimeHandle
 {
@@ -37,7 +38,7 @@ namespace RuntimeHandle
 
 		private Transform _transform;
 		private ICameraProvider _cameraProvider;
-		private RaycastHit[] _raycastHits;
+		private Il2CppStructArray<RaycastHit> _raycastHits;
 		private int _raycastLayerMask;
 		private Transform _root;
         private ITransformHandle _handle;

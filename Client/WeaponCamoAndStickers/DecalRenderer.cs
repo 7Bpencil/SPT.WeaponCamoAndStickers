@@ -3,6 +3,7 @@
 
 using EFT.CameraControl;
 using SevenBoldPencil.Common;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -67,8 +68,8 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 			ItemsWithDecals = itemsWithDecals;
 			InstanceIdToItemId = instanceIdToItemId;
 			CommandBuffers = new();
-			Camera.onPreCull += OnPreCullCameraRender;
-			Camera.onPreRender += OnPreCameraRender;
+			Camera.onPreCull += new Action<Camera>(OnPreCullCameraRender);
+			Camera.onPreRender += new Action<Camera>(OnPreCameraRender);
 		}
 
 		public void OnPreCullCameraRender(Camera currentCamera)

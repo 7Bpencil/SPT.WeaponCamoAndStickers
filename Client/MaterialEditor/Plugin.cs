@@ -4,6 +4,7 @@
 using BepInEx;
 using BepInEx.Bootstrap;
 using BepInEx.Logging;
+using BepInEx.Unity.IL2CPP;
 using EFT;
 using EFT.AssetsManager;
 using EFT.InventoryLogic;
@@ -135,10 +136,16 @@ namespace SevenBoldPencil.MaterialEditor
         public MaterialInfo Material;
     }
 
+    public class Runner : MonoBehaviour
+    {
+        public void OnGUI() => Plugin.Instance.OnGUI();
+        public void LateUpdate() => Plugin.Instance.LateUpdate();
+    }
+
     [BepInPlugin("7Bpencil.MaterialEditor", "7Bpencil.MaterialEditor", BigPlugin.PluginVersion)]
     [BepInDependency("7Bpencil.WeaponCamoAndStickers", BepInDependency.DependencyFlags.HardDependency)]
     [BepInDependency("com.fika.core", BepInDependency.DependencyFlags.SoftDependency)]
-    public class Plugin : BaseUnityPlugin
+    public class Plugin : BasePlugin
     {
         public static readonly int _Color = Shader.PropertyToID("_Color");
         public static readonly int _SpecColor = Shader.PropertyToID("_SpecColor");
@@ -156,7 +163,8 @@ namespace SevenBoldPencil.MaterialEditor
 
         public static Plugin Instance;
 
-		public ManualLogSource LoggerInstance;
+		public ManualLogSource Logger;
+        public Runner Runner;
 
         private string ItemPresetsDir;
         private string MaterialPresetsDir;
@@ -178,10 +186,11 @@ namespace SevenBoldPencil.MaterialEditor
         public bool IsFikaSupportEnabled;
         public bool IsFikaHeadless;
 
-        private void Awake()
+        public override void Load()
         {
             Instance = this;
-			LoggerInstance = Logger;
+			Logger = Log;
+            Runner = AddComponent<Runner>();
 
             var assemblyDir = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
             ItemPresetsDir = Path.Combine(assemblyDir, "presets-item-materials");
@@ -212,8 +221,6 @@ namespace SevenBoldPencil.MaterialEditor
             new Patch_ItemObserveScreen_Close<WMS>().Enable();
             new Patch_ItemObserveScreen_Close<EBS>().Enable();
             new Patch_ItemExtensions_CloneItemInternal().Enable();
-            new Patch_IconsHash_GetItemHash().Enable();
-            new Patch_IconsHash_HashForItem().Enable();
             new Patch_HotObject_SetTemperatureToRenderer().Enable();
             new Patch_RainCondensator_OnEnable().Enable();
             new Patch_RainCondensator_UpdateValues().Enable();
@@ -229,7 +236,7 @@ namespace SevenBoldPencil.MaterialEditor
 
         public void TryEnableFikaSupport(string mainAssemblyDir)
         {
-            if (!Chainloader.PluginInfos.ContainsKey("com.fika.core"))
+            if (!IL2CPPChainloader.Instance.Plugins.ContainsKey("com.fika.core"))
             {
                 return;
             }

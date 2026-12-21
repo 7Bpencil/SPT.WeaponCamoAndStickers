@@ -17,12 +17,11 @@ using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Collections.Generic;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
+using SPTushonka.Reflection.Il2Cpp;
 using JetBrains.Annotations;
 using HarmonyLib;
 using UnityEngine;
-
-using WeaponPreview_Proxy = SevenBoldPencil.WeaponCamoAndStickers.WeaponPreview_Proxy;
 
 namespace SevenBoldPencil.MaterialEditor
 {
@@ -34,11 +33,11 @@ namespace SevenBoldPencil.MaterialEditor
         }
 
         [PatchPostfix]
-        public static void Postfix(ref Task<GameObject> __result, Item item)
+        public static void Postfix(ref Il2CppSystem.Threading.Tasks.Task<GameObject> __result, Item item)
 		{
 			if (Plugin.Instance.HasChangedMaterials(item))
 			{
-				__result = WrapTask(__result, item);
+				__result = WrapTask(__result.AsManaged(), item).ToIl2Cpp();
 			}
 		}
 
@@ -116,7 +115,7 @@ namespace SevenBoldPencil.MaterialEditor
 			if (result is BaseItemContextInteractions gclass)
 			{
 				Plugin.Instance.WaitForWeaponPreview();
-				gclass.method_28();
+				gclass.ButtonItemOverlook();
 			}
 		}
 	}
@@ -161,28 +160,27 @@ namespace SevenBoldPencil.MaterialEditor
 	{
         protected override MethodBase GetTargetMethod()
         {
-            return AccessTools.Method(typeof(WeaponPreview.CG_SetupItemPreview), nameof(WeaponPreview.CG_SetupItemPreview.method_1));
+            return AccessTools.Method(typeof(WeaponPreview.__c__DisplayClass23_0), nameof(WeaponPreview.__c__DisplayClass23_0.Method_Internal_Void_Token_IEasyBundle_0));
         }
 
         [PatchPostfix]
-        public static void Postfix(WeaponPreview.CG_SetupItemPreview __instance)
+        public static void Postfix(WeaponPreview.__c__DisplayClass23_0 __instance)
         {
 			// this called when WeaponPreview is opened and fully initialized,
 			// WeaponPreview is used both by weapon modding screen and item overview
-   			var weaponPreview = __instance.weaponPreview_0;
-			var _weaponPreview = new WeaponPreview_Proxy(__instance.weaponPreview_0);
-			var item = _weaponPreview._currentItem;
+   			var weaponPreview = __instance.__4__this;
+			var item = weaponPreview._currentItem;
 			if (item == null)
 			{
 				return;
 			}
-			if (TryGetAssetPoolObject(_weaponPreview, out var assetPoolObject))
+			if (TryGetAssetPoolObject(weaponPreview, out var assetPoolObject))
 			{
 				Plugin.Instance.OnWeaponPreviewOpened(item, assetPoolObject);
 			}
 		}
 
-		public static bool TryGetAssetPoolObject(WeaponPreview_Proxy weaponPreview, out AssetPoolObject assetPoolObject)
+		public static bool TryGetAssetPoolObject(WeaponPreview weaponPreview, out AssetPoolObject assetPoolObject)
 		{
 			// it takes time to load gameObjects so if you ask too early they will be null
 			var itemGO = weaponPreview._originalObject;
@@ -207,8 +205,7 @@ namespace SevenBoldPencil.MaterialEditor
         [PatchPrefix]
         public static bool Prefix(WeaponPreview __instance)
 		{
-			var _weaponPreview = new WeaponPreview_Proxy(__instance);
-			var item = _weaponPreview._currentItem;
+			var item = __instance._currentItem;
 			if (item != null)
 			{
 				return Plugin.Instance.CanWeaponPreviewRotate();
@@ -267,42 +264,6 @@ namespace SevenBoldPencil.MaterialEditor
 		}
 	}
 
-	// sadly postfixing GetItemHash and HashForItem is not enough,
-	// full solution is to rewrite entire GetItemHash method chain
- 	public class Patch_IconsHash_GetItemHash : ModulePatch
-	{
-        protected override MethodBase GetTargetMethod()
-        {
-            return AccessTools.Method(typeof(IconsHash), nameof(IconsHash.GetItemHash));
-        }
-
-        [PatchPostfix]
-        public static void Postfix(Item item, ref int __result)
-		{
-			if (Plugin.Instance.GetMaterialsInfo(item.Id).Some(out var materialsInfo) && materialsInfo.Materials.Count > 0)
-			{
-				__result ^= WeaponCamoAndStickers.Patch_IconsHash_GetItemHash.GetSaveTimeInt(materialsInfo.SaveTime);
-			}
-		}
-	}
-
-	public class Patch_IconsHash_HashForItem : ModulePatch
-	{
-        protected override MethodBase GetTargetMethod()
-        {
-            return AccessTools.Method(typeof(IconsHash), nameof(IconsHash.HashForItem));
-        }
-
-        [PatchPostfix]
-        public static void Postfix(Item item, ref int __result)
-		{
-			if (Plugin.Instance.GetMaterialsInfo(item.Id).Some(out var materialsInfo) && materialsInfo.Materials.Count > 0)
-			{
-				__result ^= WeaponCamoAndStickers.Patch_IconsHash_GetItemHash.GetSaveTimeInt(materialsInfo.SaveTime) / 2;
-			}
-		}
-	}
-
 	public class Patch_HotObject_SetTemperatureToRenderer : ModulePatch
 	{
         protected override MethodBase GetTargetMethod()
@@ -312,12 +273,12 @@ namespace SevenBoldPencil.MaterialEditor
         }
 
         [PatchPrefix]
-        public static bool Prefix(Renderer ____renderer)
+        public static bool Prefix(HotObject __instance)
 		{
 			// HotObjects (barrels, silencers, etc) override renderer materials parameters (_HeatSize, _HeatTemp, etc)
 			// the same way as we via MaterialPropertyBlock, which results in them overriding our changes,
 			// so stop them from doing that! (maybe we could combine their changes, but its already complicated enough)
-			return !Plugin.Instance.IsPatchedRenderer(____renderer);
+			return !Plugin.Instance.IsPatchedRenderer(__instance._renderer);
 		}
 	}
 
@@ -329,12 +290,12 @@ namespace SevenBoldPencil.MaterialEditor
         }
 
         [PatchPrefix]
-        public static bool Prefix(Renderer ____renderer)
+        public static bool Prefix(RainCondensator __instance)
 		{
 			// I dont think this one is necessary, but for some reason
 			// some people still get reset by rain, so lets try
 			// to disable it completely
-			return !Plugin.Instance.IsPatchedRenderer(____renderer);
+			return !Plugin.Instance.IsPatchedRenderer(__instance._renderer);
 		}
 	}
 
@@ -346,10 +307,10 @@ namespace SevenBoldPencil.MaterialEditor
         }
 
         [PatchPrefix]
-        public static bool Prefix(Renderer ____renderer)
+        public static bool Prefix(RainCondensator __instance)
 		{
 			// RainCondensator works the same way as HotObject
-			return !Plugin.Instance.IsPatchedRenderer(____renderer);
+			return !Plugin.Instance.IsPatchedRenderer(__instance._renderer);
 		}
 	}
 
@@ -361,12 +322,12 @@ namespace SevenBoldPencil.MaterialEditor
         }
 
         [PatchPrefix]
-        public static bool Prefix(Renderer ____renderer)
+        public static bool Prefix(RainCondensator __instance)
 		{
 			// I dont think this one is necessary, but for some reason
 			// some people still get reset by rain, so lets try
 			// to disable it completely
-			return !Plugin.Instance.IsPatchedRenderer(____renderer);
+			return !Plugin.Instance.IsPatchedRenderer(__instance._renderer);
 		}
 	}
 
@@ -379,7 +340,7 @@ namespace SevenBoldPencil.MaterialEditor
         }
 
         [PatchPostfix]
-        public static void Postfix(PlayerBody __instance, KeyValuePair<EBodyModelPart, ResourceKey> part, Skeleton skeleton)
+        public static void Postfix(PlayerBody __instance, Il2CppSystem.Collections.Generic.KeyValuePair<EBodyModelPart, ResourceKey> part, Skeleton skeleton)
 		{
 			string profileId = default;
 

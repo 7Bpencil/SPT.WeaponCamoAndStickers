@@ -8,6 +8,8 @@ using System;
 using System.Collections.Generic;
 using RuntimeHandle;
 using UnityEngine;
+using SPTushonka.Reflection.Il2Cpp;
+using Il2CppInterop.Runtime;
 using static SevenBoldPencil.WeaponCamoAndStickers.CamoEditorConstants;
 
 namespace SevenBoldPencil.WeaponCamoAndStickers
@@ -345,6 +347,8 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
         public static readonly DecalSettingType[] DecalSettingsToolbarTyped_Paint = [DecalSettingType.Texture, DecalSettingType.Mask];
         public static readonly DecalSettingType[] DecalSettingsToolbarTyped_Eraser = [DecalSettingType.Mask];
         public static readonly DecalTextureType[] DecalTypesToolbarTyped = [DecalTextureType.Camo, DecalTextureType.Sticker];
+
+        public static UnityEngine.GUI.WindowFunction C(Action<int> a) => DelegateSupport.ConvertDelegate<GUI.WindowFunction>(a);
     }
 
     public class CamoEditor
@@ -381,7 +385,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
         public TexturesWindow MasksWindow;
         public TexturesWindow EraseMasksWindow;
         public bool IsColorPickerOpened;
-        public TextField<Vector3> ColorTextField = new(ColorExtensions.HSVtoHexRGB, ColorExtensions.HexRGBtoHSV, 7);
+        // public TextField<Vector3> ColorTextField = new(ColorExtensions.HSVtoHexRGB, ColorExtensions.HexRGBtoHSV, 7);
         public RuntimeTransformHandle TransformHandle;
         public Option<DecalInfo> CopiedDecalInfo;
 		public TooltipWindow Tooltip;
@@ -483,10 +487,10 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                     var (decalInfo, decal) = Plugin.GetDecal(ItemId, InstanceID, decalIndex);
 
                     WindowRect.height = CalculateDecalEditWindowHeight(decalIndex, decalInfo, decal);
-                    WindowRect = GUI.Window(1, WindowRect, DrawDecalEditUI, GUIContent.none);
+                    WindowRect = GUI.Window(1, WindowRect, C(DrawDecalEditUI), GUIContent.none);
 
                     var closeButtonWindowRect = new Rect(WindowRect.xMax, WindowRect.y, openCloseButtonWidth, openCloseButtonHeight);
-                    GUI.Window(2, closeButtonWindowRect, DrawOpenedWindowCloseButton, GUIContent.none);
+                    GUI.Window(2, closeButtonWindowRect, C(DrawOpenedWindowCloseButton), GUIContent.none);
 
                     if (decalInfo.PaintMode == DecalPaintMode.Paint)
                     {
@@ -495,15 +499,15 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                             if (IsColorPickerOpened)
                             {
                                 var colorPickerWindowRect = new Rect(WindowRect.xMax, WindowRect.y + colorPickerRect.y, colorPickerRect.width, colorPickerRect.height);
-                                GUI.Window(3, colorPickerWindowRect, DrawColorPickerWindow, GUIContent.none);
+                                GUI.Window(3, colorPickerWindowRect, C(DrawColorPickerWindow), GUIContent.none);
 
                                 var closeColorPickerWindowRect = new Rect(colorPickerWindowRect.xMax, colorPickerWindowRect.y, openCloseButtonWidth, openCloseButtonHeight);
-                                GUI.Window(4, closeColorPickerWindowRect, DrawColorPickerWindowCloseButton, GUIContent.none);
+                                GUI.Window(4, closeColorPickerWindowRect, C(DrawColorPickerWindowCloseButton), GUIContent.none);
                             }
                             else
                             {
                                 var openColorPickerWindowRect = new Rect(WindowRect.xMax, WindowRect.y + colorPickerRect.y, openCloseButtonWidth, openCloseButtonHeight);
-                                GUI.Window(3, openColorPickerWindowRect, DrawColorPickerWindowOpenButton, GUIContent.none);
+                                GUI.Window(3, openColorPickerWindowRect, C(DrawColorPickerWindowOpenButton), GUIContent.none);
                             }
                         }
                     }
@@ -513,24 +517,24 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                     if (ArePresetsOpened)
                     {
                         WindowRect.height = CalculatePresetsWindowHeight();
-                        WindowRect = GUI.Window(1, WindowRect, DrawPresetsListUI, GUIContent.none);
+                        WindowRect = GUI.Window(1, WindowRect, C(DrawPresetsListUI), GUIContent.none);
                     }
                     else
                     {
                         WindowRect.height = CalculateDecalsWindowHeight();
-                        WindowRect = GUI.Window(1, WindowRect, DrawDecalsListUI, GUIContent.none);
+                        WindowRect = GUI.Window(1, WindowRect, C(DrawDecalsListUI), GUIContent.none);
                     }
 
                     var closeButtonWindowRect = new Rect(WindowRect.xMax, WindowRect.y, openCloseButtonWidth, openCloseButtonHeight);
-                    GUI.Window(2, closeButtonWindowRect, DrawOpenedWindowCloseButton, GUIContent.none);
+                    GUI.Window(2, closeButtonWindowRect, C(DrawOpenedWindowCloseButton), GUIContent.none);
                 }
             }
             else
             {
-                WindowRect = GUI.Window(1, WindowRect, DrawClosedWindow, GUIContent.none);
+                WindowRect = GUI.Window(1, WindowRect, C(DrawClosedWindow), GUIContent.none);
 
                 var openButtonWindowRect = new Rect(WindowRect.xMax, WindowRect.y, openCloseButtonWidth, openCloseButtonHeight);
-                GUI.Window(2, openButtonWindowRect, DrawClosedWindowOpenButton, GUIContent.none);
+                GUI.Window(2, openButtonWindowRect, C(DrawClosedWindowOpenButton), GUIContent.none);
             }
 
             Tooltip.Draw();
@@ -872,7 +876,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
             var newDecalTypeMenu = decalInfo.PaintMode == DecalPaintMode.Paint ? textureData.Type : DecalTextureType.Mask;
             DecalTypeMenuIndex = Array.IndexOf(DecalTypesToolbarTyped, newDecalTypeMenu);
-            ColorTextField.SetValue(decalInfo.ColorHSVA);
+            // ColorTextField.SetValue(decalInfo.ColorHSVA);
             CurrentlyEditedDecalIndex = new(decalIndex);
         }
 
@@ -1018,7 +1022,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
                 decalInfo.ColorHSVA.x = hue;
                 decalInfo.ColorHSVA.y = saturation;
-                ColorTextField.SetValue(decalInfo.ColorHSVA);
+                // ColorTextField.SetValue(decalInfo.ColorHSVA);
                 Plugin.ApplyColor(ItemId, decalIndex);
             }
 
@@ -1034,7 +1038,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                 if (newHue != decalInfo.ColorHSVA.x)
                 {
                     decalInfo.ColorHSVA.x = newHue;
-                    ColorTextField.SetValue(decalInfo.ColorHSVA);
+                    // ColorTextField.SetValue(decalInfo.ColorHSVA);
                     Plugin.ApplyColor(ItemId, decalIndex);
                 }
                 y += buttonHeight + smallMargin;
@@ -1044,7 +1048,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                 if (newSaturation != decalInfo.ColorHSVA.y)
                 {
                     decalInfo.ColorHSVA.y = newSaturation;
-                    ColorTextField.SetValue(decalInfo.ColorHSVA);
+                    // ColorTextField.SetValue(decalInfo.ColorHSVA);
                     Plugin.ApplyColor(ItemId, decalIndex);
                 }
                 y += buttonHeight + smallMargin;
@@ -1054,7 +1058,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                 if (newValue != decalInfo.ColorHSVA.z)
                 {
                     decalInfo.ColorHSVA.z = newValue;
-                    ColorTextField.SetValue(decalInfo.ColorHSVA);
+                    // ColorTextField.SetValue(decalInfo.ColorHSVA);
                     Plugin.ApplyColor(ItemId, decalIndex);
                 }
             }
@@ -1542,14 +1546,14 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                 valueX += longFieldWidth + smallMargin;
 
                 {
-                    var textFieldX = x + boxWidth - fourthBoxWidthButton;
-                    GUI.Label(new Rect(textFieldX - 39, y, longFieldWidth, buttonHeight), "RGB:", CamoEditorStyle.LabelStyleName);
+                    // var textFieldX = x + boxWidth - fourthBoxWidthButton;
+                    // GUI.Label(new Rect(textFieldX - 39, y, longFieldWidth, buttonHeight), "RGB:", CamoEditorStyle.LabelStyleName);
 
-                    if (DrawTextField(textFieldX, y, ref ColorTextField, CamoEditorStyle.RGBHexTextFieldStyle).Some(out var newColor))
-                    {
-                        decalInfo.ColorHSVA = newColor.WithAlpha(decalInfo.ColorHSVA.w);
-                        Plugin.ApplyColor(ItemId, decalIndex);
-                    }
+                    // if (DrawTextField(textFieldX, y, ref ColorTextField, CamoEditorStyle.RGBHexTextFieldStyle).Some(out var newColor))
+                    // {
+                    //     decalInfo.ColorHSVA = newColor.WithAlpha(decalInfo.ColorHSVA.w);
+                    //     Plugin.ApplyColor(ItemId, decalIndex);
+                    // }
                 }
             }
             y += buttonHeight + bigMargin;
@@ -2299,7 +2303,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             {
                 var mouse = Event.current.mousePosition;
                 var tooltipRect = new Rect(mouse.x + 15, mouse.y + 15, TooltipSize.x, TooltipSize.y);
-                GUI.Window(WindowID, tooltipRect, DrawTooltipWindow, GUIContent.none);
+                GUI.Window(WindowID, tooltipRect, C(DrawTooltipWindow), GUIContent.none);
                 GUI.BringWindowToFront(WindowID);
             }
         }

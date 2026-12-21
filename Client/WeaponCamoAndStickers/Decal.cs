@@ -23,20 +23,20 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
     	public static readonly int _MaskTexRotation = Shader.PropertyToID("_Decal_MaskTexRotation");
 
 		public Material DecalMaterial;
-		public LocalKeyword DecalMaterialKeywordErase;
-		public LocalKeyword DecalMaterialKeywordOne;
-		public LocalKeyword DecalMaterialKeywordTwo;
-		public LocalKeyword DecalMaterialKeywordSix;
+		public string DecalMaterialKeywordErase;
+		public string DecalMaterialKeywordOne;
+		public string DecalMaterialKeywordTwo;
+		public string DecalMaterialKeywordSix;
 		public Transform DecalTransform;
 		public Transform DecalRoot;
 
 		public void Init(DecalInfo info, Transform root, Shader shader)
 		{
 			DecalMaterial = new Material(shader);
-			DecalMaterialKeywordErase = new LocalKeyword(shader, "_DECAL_ERASE");
-			DecalMaterialKeywordOne = new LocalKeyword(shader, "_DECAL_SIDES_ONE");
-			DecalMaterialKeywordTwo = new LocalKeyword(shader, "_DECAL_SIDES_BOTH");
-			DecalMaterialKeywordSix = new LocalKeyword(shader, "_DECAL_SIDES_TRIPLANAR");
+			DecalMaterialKeywordErase = "_DECAL_ERASE";
+			DecalMaterialKeywordOne = "_DECAL_SIDES_ONE";
+			DecalMaterialKeywordTwo = "_DECAL_SIDES_BOTH";
+			DecalMaterialKeywordSix = "_DECAL_SIDES_TRIPLANAR";
 			DecalTransform = transform;
 			DecalRoot = root;
 

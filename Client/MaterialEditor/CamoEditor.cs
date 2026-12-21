@@ -5,6 +5,8 @@ using SevenBoldPencil.Common;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using SPTushonka.Reflection.Il2Cpp;
+using Il2CppInterop.Runtime;
 
 using BigPlugin = SevenBoldPencil.WeaponCamoAndStickers.Plugin;
 using BigCamoEditor = SevenBoldPencil.WeaponCamoAndStickers.CamoEditor;
@@ -120,9 +122,9 @@ namespace SevenBoldPencil.MaterialEditor
         public SettingsScreen SettingsScreen => SettingsScreensTyped[SettingsScreenIndex];
         public int DecalTypeMenuIndex;
         public DecalTextureType DecalTypeMenu => DecalTypesToolbarTyped[DecalTypeMenuIndex];
-        public WeaponCamoAndStickers.TextField<Vector3> TextField_Color = new(ColorExtensions.HSVtoHexRGB, ColorExtensions.HexRGBtoHSV, 7);
-        public WeaponCamoAndStickers.TextField<Vector3> TextField_SpecColor = new(ColorExtensions.HSVtoHexRGB, ColorExtensions.HexRGBtoHSV, 7);
-        public WeaponCamoAndStickers.TextField<Vector3> TextField_ReflectColor = new(ColorExtensions.HSVtoHexRGB, ColorExtensions.HexRGBtoHSV, 7);
+        // public WeaponCamoAndStickers.TextField<Vector3> TextField_Color = new(ColorExtensions.HSVtoHexRGB, ColorExtensions.HexRGBtoHSV, 7);
+        // public WeaponCamoAndStickers.TextField<Vector3> TextField_SpecColor = new(ColorExtensions.HSVtoHexRGB, ColorExtensions.HexRGBtoHSV, 7);
+        // public WeaponCamoAndStickers.TextField<Vector3> TextField_ReflectColor = new(ColorExtensions.HSVtoHexRGB, ColorExtensions.HexRGBtoHSV, 7);
         public WeaponCamoAndStickers.TextField<float> TextField_TextureAngle = new(MaterialStringCache.SimpleFloatFormat, MaterialStringCache.ParseFloatAngle, 8);
         public WeaponCamoAndStickers.TexturesWindow CamosWindow;
         public WeaponCamoAndStickers.TexturesWindow StickersWindow;
@@ -195,10 +197,10 @@ namespace SevenBoldPencil.MaterialEditor
                 if (AreItemPresetsOpened)
                 {
                     WindowRect.height = CalculateMaterialsWindowHeight_Presets();
-                    WindowRect = GUI.Window(1, WindowRect, DrawOpenedWindow_Presets, GUIContent.none);
+                    WindowRect = GUI.Window(1, WindowRect, C(DrawOpenedWindow_Presets), GUIContent.none);
 
                     var closeButtonWindowRect = new Rect(WindowRect.xMax, WindowRect.y, openCloseButtonWidth, openCloseButtonHeight);
-                    GUI.Window(2, closeButtonWindowRect, DrawOpenedWindowCloseButton, GUIContent.none);
+                    GUI.Window(2, closeButtonWindowRect, C(DrawOpenedWindowCloseButton), GUIContent.none);
                 }
                 else
                 {
@@ -207,20 +209,20 @@ namespace SevenBoldPencil.MaterialEditor
                         if (AreMaterialPresetsOpened)
                         {
                             WindowRect.height = CalculateMaterialEditWindowHeight_Presets();
-                            WindowRect = GUI.Window(1, WindowRect, DrawMaterialEditUI_Presets, GUIContent.none);
+                            WindowRect = GUI.Window(1, WindowRect, C(DrawMaterialEditUI_Presets), GUIContent.none);
 
                             var closeButtonWindowRect = new Rect(WindowRect.xMax, WindowRect.y, openCloseButtonWidth, openCloseButtonHeight);
-                            GUI.Window(2, closeButtonWindowRect, DrawOpenedWindowCloseButton, GUIContent.none);
+                            GUI.Window(2, closeButtonWindowRect, C(DrawOpenedWindowCloseButton), GUIContent.none);
                         }
                         else
                         {
                             WindowRect.height = CalculateMaterialEditWindowHeight_Material();
-                            WindowRect = GUI.Window(1, WindowRect, DrawMaterialEditUI_Material, GUIContent.none);
+                            WindowRect = GUI.Window(1, WindowRect, C(DrawMaterialEditUI_Material), GUIContent.none);
 
                             var closeButtonWindowRect = new Rect(WindowRect.xMax, WindowRect.y, openCloseButtonWidth, openCloseButtonHeight);
-                            GUI.Window(2, closeButtonWindowRect, DrawOpenedWindowCloseButton, GUIContent.none);
+                            GUI.Window(2, closeButtonWindowRect, C(DrawOpenedWindowCloseButton), GUIContent.none);
 
-                            void DrawColorPicker(int windowID, bool isOpened, int y, UnityEngine.GUI.WindowFunction colorPickerWindow, UnityEngine.GUI.WindowFunction openColorPickerWindow, UnityEngine.GUI.WindowFunction closeColorPickerWindow)
+                            void DrawColorPicker(int windowID, bool isOpened, int y, Action<int> colorPickerWindow, Action<int> openColorPickerWindow, Action<int> closeColorPickerWindow)
                             {
                                 if (isOpened)
                                 {
@@ -248,19 +250,19 @@ namespace SevenBoldPencil.MaterialEditor
                     else
                     {
                         WindowRect.height = CalculateMaterialsWindowHeight();
-                        WindowRect = GUI.Window(1, WindowRect, DrawOpenedWindow, GUIContent.none);
+                        WindowRect = GUI.Window(1, WindowRect, C(DrawOpenedWindow), GUIContent.none);
 
                         var closeButtonWindowRect = new Rect(WindowRect.xMax, WindowRect.y, openCloseButtonWidth, openCloseButtonHeight);
-                        GUI.Window(2, closeButtonWindowRect, DrawOpenedWindowCloseButton, GUIContent.none);
+                        GUI.Window(2, closeButtonWindowRect, C(DrawOpenedWindowCloseButton), GUIContent.none);
                     }
                 }
             }
             else
             {
-                WindowRect = GUI.Window(1, WindowRect, DrawClosedWindow, GUIContent.none);
+                WindowRect = GUI.Window(1, WindowRect, C(DrawClosedWindow), GUIContent.none);
 
                 var openButtonWindowRect = new Rect(WindowRect.xMax, WindowRect.y, openCloseButtonWidth, openCloseButtonHeight);
-                GUI.Window(2, openButtonWindowRect, DrawClosedWindowOpenButton, GUIContent.none);
+                GUI.Window(2, openButtonWindowRect, C(DrawClosedWindowOpenButton), GUIContent.none);
             }
 
             GUI.matrix = originalMatrix;
@@ -516,11 +518,11 @@ namespace SevenBoldPencil.MaterialEditor
                     {
                         // TODO make it smarter? also notice that we init text fields
                         // after Plugin.OverrideMaterial, because they can be unintialized
-                        var (_, _, materialInfo, _) = GetEditedMaterialInfo();
-                        TextField_Color.SetValue(materialInfo.ColorHSV);
-                        TextField_SpecColor.SetValue(materialInfo.SpecColorHSV);
-                        TextField_ReflectColor.SetValue(materialInfo.ReflectColorHSV);
-                        TextField_TextureAngle.SetValue(materialInfo.TextureAngle);
+                        // var (_, _, materialInfo, _) = GetEditedMaterialInfo();
+                        // TextField_Color.SetValue(materialInfo.ColorHSV);
+                        // TextField_SpecColor.SetValue(materialInfo.SpecColorHSV);
+                        // TextField_ReflectColor.SetValue(materialInfo.ReflectColorHSV);
+                        // TextField_TextureAngle.SetValue(materialInfo.TextureAngle);
                     }
                 }
 
@@ -593,7 +595,7 @@ namespace SevenBoldPencil.MaterialEditor
             ForEveryLinkedItem(Plugin.SwitchToMaterialPreset, presetName);
         }
 
-        private void DrawSlidersColorHSV(ref int x, ref int y, ref Vector3 colorHSV, ref WeaponCamoAndStickers.TextField<Vector3> textField, string name, ColorStringCache strings, Action<string, string, Vector3> action)
+        private void DrawSlidersColorHSV(ref int x, ref int y, ref Vector3 colorHSV, string name, ColorStringCache strings, Action<string, string, Vector3> action)
         {
             var labelWidth = 23;
             var nameDelta = labelWidth - (nameWidth - 42);
@@ -610,11 +612,11 @@ namespace SevenBoldPencil.MaterialEditor
                 var textFieldX = x + boxWidth - fourthBoxWidthButton;
                 GUI.Label(new Rect(textFieldX - 39, y, longFieldWidth, buttonHeight), "RGB:", CamoEditorStyle.LabelStyleName);
 
-                if (BigCamoEditor.DrawTextField(textFieldX, y, ref textField, CamoEditorStyle.RGBHexTextFieldStyle).Some(out var newColor))
-                {
-                    colorHSV = newColor;
-                    ForEveryLinkedItem(action, colorHSV);
-                }
+                // if (BigCamoEditor.DrawTextField(textFieldX, y, ref textField, CamoEditorStyle.RGBHexTextFieldStyle).Some(out var newColor))
+                // {
+                //     colorHSV = newColor;
+                //     ForEveryLinkedItem(action, colorHSV);
+                // }
             }
 
 
@@ -625,7 +627,7 @@ namespace SevenBoldPencil.MaterialEditor
             if (newHue != colorHSV.x)
             {
                 colorHSV.x = newHue;
-                textField.SetValue(colorHSV);
+                // textField.SetValue(colorHSV);
                 ForEveryLinkedItem(action, colorHSV);
             }
             GUI.Label(new Rect(valueX, y, longFieldWidth, buttonHeight), strings.H.Get(colorHSV.x), CamoEditorStyle.LabelStyleValue);
@@ -637,7 +639,7 @@ namespace SevenBoldPencil.MaterialEditor
             if (newSaturation != colorHSV.y)
             {
                 colorHSV.y = newSaturation;
-                textField.SetValue(colorHSV);
+                // textField.SetValue(colorHSV);
                 ForEveryLinkedItem(action, colorHSV);
             }
             GUI.Label(new Rect(valueX, y, longFieldWidth, buttonHeight), strings.S.Get(colorHSV.y), CamoEditorStyle.LabelStyleValue);
@@ -649,7 +651,7 @@ namespace SevenBoldPencil.MaterialEditor
             if (newValue != colorHSV.z)
             {
                 colorHSV.z = newValue;
-                textField.SetValue(colorHSV);
+                // textField.SetValue(colorHSV);
                 ForEveryLinkedItem(action, colorHSV);
             }
             GUI.Label(new Rect(valueX, y, longFieldWidth, buttonHeight), strings.V.Get(colorHSV.z), CamoEditorStyle.LabelStyleValue);
@@ -761,13 +763,13 @@ namespace SevenBoldPencil.MaterialEditor
             var specVals = materialInfo.SpecVals;
             var defVals = materialInfo.DefVals;
 
-            DrawSlidersColorHSV(ref x, ref y, ref colorHSV, ref TextField_Color, "Color:", Strings.Color, Plugin.ChangeColor);
+            DrawSlidersColorHSV(ref x, ref y, ref colorHSV, "Color:", Strings.Color, Plugin.ChangeColor);
             DrawSliderVector2(ref x, ref y, ref defVals, 0, 3, "Def Vals X:", "Def Vals Y:", 73, Strings.DefVals, Plugin.ChangeDefVals);
             DrawSliderFloat(ref x, ref y, ref glossness, 0.01f, 10, "Glossness:", 73, Strings.Glossness, Plugin.ChangeGlossness);
-            DrawSlidersColorHSV(ref x, ref y, ref specColorHSV, ref TextField_SpecColor, "Specular Color:", Strings.SpecColor, Plugin.ChangeSpecColor);
+            DrawSlidersColorHSV(ref x, ref y, ref specColorHSV, "Specular Color:", Strings.SpecColor, Plugin.ChangeSpecColor);
             DrawSliderFloat(ref x, ref y, ref specularness, 0.01f, 10, "Specularness:", 92, Strings.Specularness, Plugin.ChangeSpecularness);
             DrawSliderVector2(ref x, ref y, ref specVals, 0, 3, "Spec Vals X:", "Spec Vals Y:", 92, Strings.SpecVals, Plugin.ChangeSpecVals);
-            DrawSlidersColorHSV(ref x, ref y, ref reflectColorHSV, ref TextField_ReflectColor, "Reflect Color:", Strings.ReflectColor, Plugin.ChangeReflectColor);
+            DrawSlidersColorHSV(ref x, ref y, ref reflectColorHSV, "Reflect Color:", Strings.ReflectColor, Plugin.ChangeReflectColor);
         }
 
         private void SettingsScreen_UV(ref int x, ref int y, string materialName, MaterialInfo materialInfo)
@@ -1064,22 +1066,22 @@ namespace SevenBoldPencil.MaterialEditor
         private void DrawColorPickerWindow_Color(int windowID)
         {
             var (_, _, materialInfo, _) = GetEditedMaterialInfo();
-            DrawColorPickerWindow_Common(ref materialInfo.ColorHSV, ref TextField_Color, Plugin.ChangeColor);
+            DrawColorPickerWindow_Common(ref materialInfo.ColorHSV, Plugin.ChangeColor);
         }
 
         private void DrawColorPickerWindow_SpecColor(int windowID)
         {
             var (_, _, materialInfo, _) = GetEditedMaterialInfo();
-            DrawColorPickerWindow_Common(ref materialInfo.SpecColorHSV, ref TextField_SpecColor, Plugin.ChangeSpecColor);
+            DrawColorPickerWindow_Common(ref materialInfo.SpecColorHSV, Plugin.ChangeSpecColor);
         }
 
         private void DrawColorPickerWindow_ReflectColor(int windowID)
         {
             var (_, _, materialInfo, _) = GetEditedMaterialInfo();
-            DrawColorPickerWindow_Common(ref materialInfo.ReflectColorHSV, ref TextField_ReflectColor, Plugin.ChangeReflectColor);
+            DrawColorPickerWindow_Common(ref materialInfo.ReflectColorHSV, Plugin.ChangeReflectColor);
         }
 
-        private void DrawColorPickerWindow_Common(ref Vector3 colorHSV, ref WeaponCamoAndStickers.TextField<Vector3> textField, Action<string, string, Vector3> changeColorAction)
+        private void DrawColorPickerWindow_Common(ref Vector3 colorHSV, Action<string, string, Vector3> changeColorAction)
         {
             BigCamoEditor.DrawColor(new Rect(0, 0, colorPickerSize, colorPickerSize), backgroundColor);
 
@@ -1104,7 +1106,7 @@ namespace SevenBoldPencil.MaterialEditor
 
                 colorHSV.x = hue;
                 colorHSV.y = saturation;
-                textField.SetValue(colorHSV);
+                // textField.SetValue(colorHSV);
                 ForEveryLinkedItem(changeColorAction, colorHSV);
             }
             y += hsCircleDiameter + bigMargin;

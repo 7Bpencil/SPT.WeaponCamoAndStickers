@@ -7,13 +7,11 @@ using EFT.Counters;
 using EFT.InventoryLogic;
 using EFT.UI;
 using System.Reflection;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 using JetBrains.Annotations;
 using HarmonyLib;
 using UnityEngine;
 using UnityEngine.UI;
-
-using CameraImage_Proxy = SevenBoldPencil.WeaponCamoAndStickers.CameraImage_Proxy;
 
 namespace SevenBoldPencil.EquipmentStickers
 {
@@ -62,9 +60,8 @@ namespace SevenBoldPencil.EquipmentStickers
 		{
 			if (__instance.transform.parent.TryGetComponent<CameraImage>(out var cameraImage))
 			{
-				var _cameraImage = new CameraImage_Proxy(cameraImage);
 				camera = cameraImage.targetCamera;
-				rawImage = _cameraImage._rawImage;
+				rawImage = cameraImage._rawImage;
 				return true;
 			}
 

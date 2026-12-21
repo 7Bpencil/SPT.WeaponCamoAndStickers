@@ -12,15 +12,33 @@
 
   <ItemGroup>
     <Reference Include="0Harmony" />
-    <Reference Include="spt-reflection" />
+    <Reference Include="SPTushonka.Reflection" />
     <Reference Include="Assembly-CSharp" />
-    <Reference Include="BepInEx" />
+    <Reference Include="BepInEx.Core" />
+    <Reference Include="BepInEx.Unity.IL2CPP" />
+    <Reference Include="BepInEx.KeyboardShortcut" />
+    <Reference Include="ConfigurationManager" />
+    <Reference Include="Il2Cppmscorlib" />
+    <Reference Include="Il2CppInterop.Runtime" />
     <Reference Include="Comfort" />
     <Reference Include="Comfort.Unity" />
+    <Reference Include="CommonExtensions" />
+    <Reference Include="Diz.Jobs" />
     <Reference Include="Sirenix.Serialization" />
+    <Reference Include="Unity.TextMeshPro" />
     <Reference Include="UnityEngine" />
+    <Reference Include="UnityEngine.AudioModule" />
+    <Reference Include="UnityEngine.AssetBundleModule" />
     <Reference Include="UnityEngine.CoreModule" />
     <Reference Include="UnityEngine.IMGUIModule" />
+    <Reference Include="UnityEngine.InputLegacyModule" />
+    <Reference Include="UnityEngine.ImageConversionModule" />
+    <Reference Include="UnityEngine.TextRenderingModule" />
+    <Reference Include="UnityEngine.PhysicsModule" />
+    <Reference Include="UnityEngine.UI" />
+    <Reference Include="UnityEngine.UnityWebRequestModule" />
+    <Reference Include="UnityEngine.UnityWebRequestTextureModule" />
+    <Reference Include="UnityEngine.VideoModule" />
   </ItemGroup>
 
 </Project>

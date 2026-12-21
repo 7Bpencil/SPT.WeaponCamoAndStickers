@@ -143,7 +143,7 @@ namespace SevenBoldPencil.EquipmentStickers
         public WeaponCamoAndStickers.TexturesWindow MasksWindow;
 		public bool IsStartTransformsListOpened;
         public bool IsColorPickerOpened;
-        public WeaponCamoAndStickers.TextField<Vector3> ColorTextField = new(ColorExtensions.HSVtoHexRGB, ColorExtensions.HexRGBtoHSV, 7);
+        // public WeaponCamoAndStickers.TextField<Vector3> ColorTextField = new(ColorExtensions.HSVtoHexRGB, ColorExtensions.HexRGBtoHSV, 7);
         public RuntimeTransformHandle TransformHandle;
 		public TooltipWindow Tooltip;
 		public Rect WindowRect = GetDefaultWindowRect();
@@ -199,46 +199,46 @@ namespace SevenBoldPencil.EquipmentStickers
 					if (CurrentlyEditedDecalIndex.Some(out var decalIndex))
 					{
 	                    WindowRect.height = CalculateDecalEditWindowHeight(itemIndex, decalIndex);
-	                    WindowRect = GUI.Window(10, WindowRect, DrawDecalEditUI, GUIContent.none);
+	                    WindowRect = GUI.Window(10, WindowRect, C(DrawDecalEditUI), GUIContent.none);
 
 	                    var closeButtonWindowRect = new Rect(WindowRect.xMax, WindowRect.y, openCloseButtonWidth, openCloseButtonHeight);
-	                    GUI.Window(11, closeButtonWindowRect, DrawOpenedWindowCloseButton, GUIContent.none);
+	                    GUI.Window(11, closeButtonWindowRect, C(DrawOpenedWindowCloseButton), GUIContent.none);
 					}
 					else
 					{
 	                    if (ArePresetsOpened)
 						{
 		                    WindowRect.height = CalculatePresetsWindowHeight(itemIndex);
-		                    WindowRect = GUI.Window(10, WindowRect, DrawOpenedWindowPresets, GUIContent.none);
+		                    WindowRect = GUI.Window(10, WindowRect, C(DrawOpenedWindowPresets), GUIContent.none);
 
 		                    var closeButtonWindowRect = new Rect(WindowRect.xMax, WindowRect.y, openCloseButtonWidth, openCloseButtonHeight);
-		                    GUI.Window(11, closeButtonWindowRect, DrawOpenedWindowCloseButton, GUIContent.none);
+		                    GUI.Window(11, closeButtonWindowRect, C(DrawOpenedWindowCloseButton), GUIContent.none);
 						}
 						else
 						{
 		                    WindowRect.height = CalculateDecalsWindowHeight(itemIndex);
-		                    WindowRect = GUI.Window(10, WindowRect, DrawOpenedWindowDecals, GUIContent.none);
+		                    WindowRect = GUI.Window(10, WindowRect, C(DrawOpenedWindowDecals), GUIContent.none);
 
 		                    var closeButtonWindowRect = new Rect(WindowRect.xMax, WindowRect.y, openCloseButtonWidth, openCloseButtonHeight);
-		                    GUI.Window(11, closeButtonWindowRect, DrawOpenedWindowCloseButton, GUIContent.none);
+		                    GUI.Window(11, closeButtonWindowRect, C(DrawOpenedWindowCloseButton), GUIContent.none);
 						}
 					}
                 }
                 else
                 {
                     WindowRect.height = CalculateItemsWindowHeight();
-                    WindowRect = GUI.Window(10, WindowRect, DrawOpenedWindowItems, GUIContent.none);
+                    WindowRect = GUI.Window(10, WindowRect, C(DrawOpenedWindowItems), GUIContent.none);
 
                     var closeButtonWindowRect = new Rect(WindowRect.xMax, WindowRect.y, openCloseButtonWidth, openCloseButtonHeight);
-                    GUI.Window(11, closeButtonWindowRect, DrawOpenedWindowCloseButton, GUIContent.none);
+                    GUI.Window(11, closeButtonWindowRect, C(DrawOpenedWindowCloseButton), GUIContent.none);
                 }
             }
             else
             {
-                WindowRect = GUI.Window(10, WindowRect, DrawClosedWindow, GUIContent.none);
+                WindowRect = GUI.Window(10, WindowRect, C(DrawClosedWindow), GUIContent.none);
 
                 var openButtonWindowRect = new Rect(WindowRect.xMax, WindowRect.y, openCloseButtonWidth, openCloseButtonHeight);
-                GUI.Window(11, openButtonWindowRect, DrawClosedWindowOpenButton, GUIContent.none);
+                GUI.Window(11, openButtonWindowRect, C(DrawClosedWindowOpenButton), GUIContent.none);
             }
 
 			Tooltip.Draw();
@@ -529,7 +529,7 @@ namespace SevenBoldPencil.EquipmentStickers
             // so we dont forget to correctly init/clean those fields
 
             CurrentlyEditedDecalIndex = new(decalIndex);
-            ColorTextField.SetValue(decalInfo.ColorHSVA);
+            // ColorTextField.SetValue(decalInfo.ColorHSVA);
 			FreezeAnimator();
         }
 
@@ -753,14 +753,14 @@ namespace SevenBoldPencil.EquipmentStickers
                 valueX += longFieldWidth + smallMargin;
 
                 {
-                    var textFieldX = x + boxWidth - fourthBoxWidthButton;
-                    GUI.Label(new Rect(textFieldX - 39, y, longFieldWidth, buttonHeight), "RGB:", CamoEditorStyle.LabelStyleName);
+                    // var textFieldX = x + boxWidth - fourthBoxWidthButton;
+                    // GUI.Label(new Rect(textFieldX - 39, y, longFieldWidth, buttonHeight), "RGB:", CamoEditorStyle.LabelStyleName);
 
-                    if (BigCamoEditor.DrawTextField(textFieldX, y, ref ColorTextField, CamoEditorStyle.RGBHexTextFieldStyle).Some(out var newColor))
-                    {
-                        decalInfo.ColorHSVA = newColor.WithAlpha(decalInfo.ColorHSVA.w);
-                        BigPlugin.ApplyColor(itemId, decalIndex);
-                    }
+                    // if (BigCamoEditor.DrawTextField(textFieldX, y, ref ColorTextField, CamoEditorStyle.RGBHexTextFieldStyle).Some(out var newColor))
+                    // {
+                    //     decalInfo.ColorHSVA = newColor.WithAlpha(decalInfo.ColorHSVA.w);
+                    //     BigPlugin.ApplyColor(itemId, decalIndex);
+                    // }
                 }
             }
             y += buttonHeight + bigMargin;

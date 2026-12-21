@@ -3,6 +3,7 @@
 
 using BepInEx;
 using BepInEx.Logging;
+using BepInEx.Unity.IL2CPP;
 using EFT;
 using EFT.AssetsManager;
 using EFT.InventoryLogic;
@@ -35,10 +36,17 @@ namespace SevenBoldPencil.EquipmentStickers
 		Vector3 LocalScale
 	);
 
+    public class Runner : MonoBehaviour
+    {
+        public void OnGUI() => Plugin.Instance.OnGUI();
+        public void Update() => Plugin.Instance.Update();
+        public void LateUpdate() => Plugin.Instance.LateUpdate();
+    }
+
     [BepInPlugin("7Bpencil.EquipmentStickers", "7Bpencil.EquipmentStickers", BigPlugin.PluginVersion)]
     [BepInDependency("7Bpencil.WeaponCamoAndStickers", BepInDependency.DependencyFlags.HardDependency)]
     [BepInDependency("com.fika.core", BepInDependency.DependencyFlags.SoftDependency)]
-    public class Plugin : BaseUnityPlugin
+    public class Plugin : BasePlugin
     {
 		public const string BoneSpine1 = "Root_Joint/Base HumanPelvis/Base HumanSpine1";
 		public const string BoneSpine2 = "Root_Joint/Base HumanPelvis/Base HumanSpine1/Base HumanSpine2";
@@ -147,7 +155,8 @@ namespace SevenBoldPencil.EquipmentStickers
 
         public static Plugin Instance;
 
-		public ManualLogSource LoggerInstance;
+		public ManualLogSource Logger;
+        public Runner Runner;
 
 		public BigPlugin BigPlugin;
 
@@ -156,10 +165,11 @@ namespace SevenBoldPencil.EquipmentStickers
         private Option<CamoEditor> CamoEditor;
         private bool IsCamoEditorWaitingForWeaponPreview;
 
-        private void Awake()
+        public override void Load()
         {
             Instance = this;
-			LoggerInstance = Logger;
+			Logger = Log;
+            Runner = AddComponent<Runner>();
 
 			BigPlugin = BigPlugin.Instance;
 

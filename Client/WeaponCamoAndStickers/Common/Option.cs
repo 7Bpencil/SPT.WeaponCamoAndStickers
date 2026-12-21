@@ -1,7 +1,8 @@
 ﻿// Copyright (c) 2026 7Bpencil
 // SPDX-License-Identifier: Apache-2.0
 
-using Newtonsoft.Json;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace SevenBoldPencil.Common
 {

@@ -5,6 +5,9 @@ using BepInEx;
 using BepInEx.Bootstrap;
 using BepInEx.Configuration;
 using BepInEx.Logging;
+using BepInEx.Unity.IL2CPP;
+using Il2CppInterop.Runtime.Injection;
+using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using Comfort.Common;
 using Diz.Skinning;
 using EFT;
@@ -14,6 +17,7 @@ using EFT.InventoryLogic;
 using EFT.Visual;
 using EFT.UI.WeaponModding;
 using SevenBoldPencil.Common;
+using SPTushonka.Reflection.Il2Cpp;
 using System;
 using System.IO;
 using System.Reflection;
@@ -113,8 +117,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
         {
             if (assetPoolObject is MagazineInHandsVisualController magazine)
             {
-                var _magazine = new MagazineInHandsVisualController_Proxy(magazine);
-                if (_magazine._magazineInHandsVisual is BeltMagazineInHandsVisual)
+                if (magazine._magazineInHandsVisual is BeltMagazineInHandsVisual)
                 {
                     return GetRenderersBeltBox(decalsRoot, assetPoolObject);
                 }
@@ -239,7 +242,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
         public WeaponDecalsHost(ItemType itemType, WeaponPrefab weaponPrefab, CollectionsCache cache) : base(itemType, weaponPrefab)
         {
-            var weapon = new WeaponPrefab_Proxy(weaponPrefab)._weaponData;
+            var weapon = weaponPrefab._weaponData;
             (Renderers, Slots) = GetRendererTransforms(DecalsRoot, weaponPrefab, weapon, cache);
         }
 
@@ -463,7 +466,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
         }
 
         public static void CollectSlots(
-            Dictionary<IContainer, ContainerCollectionView.SlotView> allWeaponContainers,
+            Il2CppSystem.Collections.Generic.Dictionary<IContainer, ContainerCollectionView.SlotView> allWeaponContainers,
             CompoundItem compoundItem,
             Transform decalsRoot,
             string path,
@@ -513,8 +516,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                 slotView.ItemView.TryGetComponent<AssetPoolObject>(out var assetPoolObject) &&
                 assetPoolObject is MagazineInHandsVisualController magazine)
             {
-                var _magazine = new MagazineInHandsVisualController_Proxy(magazine);
-                if (_magazine._magazineInHandsVisual is BeltMagazineInHandsVisual)
+                if (magazine._magazineInHandsVisual is BeltMagazineInHandsVisual)
                 {
                     return true;
                 }
@@ -735,7 +737,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
     public record CollectionsCache
     (
-        List<MeshRenderer> MeshRenderersCache,
+        Il2CppSystem.Collections.Generic.List<MeshRenderer> MeshRenderersCache,
         Dictionary<Transform, string> SlotTransformsCache,
         List<Slot> RemovedSlotsCache) : IDisposable
     {
@@ -752,10 +754,17 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
         }
     }
 
+    public class Runner : MonoBehaviour
+    {
+        public void OnGUI() => Plugin.Instance.OnGUI();
+        public void Update() => Plugin.Instance.Update();
+        public void LateUpdate() => Plugin.Instance.LateUpdate();
+    }
+
     [BepInPlugin("7Bpencil.WeaponCamoAndStickers", "7Bpencil.WeaponCamoAndStickers", PluginVersion)]
     [BepInDependency("com.fika.core", BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency("com.wtt.packnstrap", BepInDependency.DependencyFlags.SoftDependency)]
-    public class Plugin : BaseUnityPlugin
+    public class Plugin : BasePlugin
     {
         public const string PluginVersion = "1.22.0";
         public const string DefaultCamoName = "builtin/camos/default.png";
@@ -778,7 +787,8 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
         public static ConfigEntry<int> ScavsWeaponCamoSpawnChance;
         public static ConfigEntry<bool> AllowVideosForRandomBotCamos;
 
-		public ManualLogSource LoggerInstance;
+		public ManualLogSource Logger;
+        public Runner Runner;
 
         private string TexturesDir;
         private string PreviewsDir;
@@ -825,10 +835,16 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
         public CollectionsCache CollectionsCache = new();
 
-        private void Awake()
+        public void StartCoroutine(IEnumerator routine)
+        {
+            BepInEx.Unity.IL2CPP.Utils.MonoBehaviourExtensions.StartCoroutine(Runner, routine);
+        }
+
+        public override void Load()
         {
             Instance = this;
-			LoggerInstance = Logger;
+			Logger = Log;
+            Runner = AddComponent<Runner>();
 
             PlayVideoAudio = Config.Bind<bool>("Main", "Video | Play Audio", false, "");
             PlayVideoAudio.SettingChanged += (_, _) => ChangeAudioOnAllVideos(PlayVideoAudio.Value);
@@ -910,14 +926,10 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             new Patch_ClientApplicationInitOperation_CursorVisibilityChangedHandler().Enable();
             new Patch_PlayerBody_SetSkin().Enable();
             new Patch_BotCreatorClient_CreateBot().Enable();
-            new Patch_ItemIconCreator_GetItemIcon().Enable();
-            new Patch_IconsHash_GetItemHash().Enable();
-            new Patch_IconsHash_HashForItem().Enable();
             new Patch_LootItem_SetShift().Enable();
             new Patch_BaseLocalGame_GameEnd().Enable();
 
             TryEnableFikaSupport(assemblyDir);
-            TryEnablePackNStrapSupport();
 
             // TODO
             // maybe apply camo texture on top of diffuse texture?
@@ -947,7 +959,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
         public void TryEnableFikaSupport(string mainAssemblyDir)
         {
-            if (!Chainloader.PluginInfos.ContainsKey("com.fika.core"))
+            if (!IL2CPPChainloader.Instance.Plugins.ContainsKey("com.fika.core"))
             {
                 return;
             }
@@ -963,11 +975,6 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             var fikaPluginAwake = fikaPluginType.GetMethod("Awake");
             var fikaPlugin = Activator.CreateInstance(fikaPluginType);
             fikaPluginAwake.Invoke(fikaPlugin, null);
-        }
-
-        public void TryEnablePackNStrapSupport()
-        {
-            IsPackNStrapSupportEnabled = Chainloader.PluginInfos.ContainsKey("com.wtt.packnstrap");
         }
 
         public ClosedTexturesDirectories LoadClosedTexturesDirectories()
@@ -1338,7 +1345,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                 return hitError || loadTicks >= MaxVideoLoadTicks;
             }
 
-            var videoPlayer = gameObject.AddComponent<VideoPlayer>();
+            var videoPlayer = Runner.gameObject.AddComponent<VideoPlayer>();
             videoPlayer.errorReceived += (_, message) =>
             {
                 Logger.Log(LogLevel.Error, "Texture", "Video error", message);
@@ -1812,7 +1819,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                 return hitError || loadTicks >= MaxVideoLoadTicks;
             }
 
-            var videoPlayer = gameObject.AddComponent<VideoPlayer>();
+            var videoPlayer = Runner.gameObject.AddComponent<VideoPlayer>();
             videoPlayer.errorReceived += (_, message) =>
             {
                 Logger.Log(LogLevel.Error, "Texture", "Video error", message);
@@ -2840,7 +2847,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
         public void OnSetupMod(Firearms firearms, Slot slot, GameObject modObject)
         {
             var weaponPrefab = firearms.WeaponPrefab;
-            var weapon = new WeaponPrefab_Proxy(weaponPrefab)._weaponData;
+            var weapon = weaponPrefab._weaponData;
             var itemId = GetOriginalItemId(weapon.Id);
 
             if (!ItemsWithDecals.TryGetValue(itemId, out var itemsWithDecals))
@@ -2966,7 +2973,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
         }
 
         public static void CollectSlots(
-            Dictionary<IContainer, ContainerCollectionView.SlotView> allWeaponContainers,
+            Il2CppSystem.Collections.Generic.Dictionary<IContainer, ContainerCollectionView.SlotView> allWeaponContainers,
             CompoundItem compoundItem,
             in WeaponDecalsHost.SlotData rootSlotData,
             Transform rootSlotTransform,
@@ -3012,7 +3019,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
         public Option<WeaponDecalsHost> OnRemoveMod_Prefix(Firearms firearms, Slot slot)
         {
             var weaponPrefab = firearms.WeaponPrefab;
-            var weapon = new WeaponPrefab_Proxy(weaponPrefab)._weaponData;
+            var weapon = weaponPrefab._weaponData;
             var itemId = GetOriginalItemId(weapon.Id);
 
             if (!ItemsWithDecals.TryGetValue(itemId, out var itemsWithDecals))
@@ -3148,7 +3155,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
 		public Decal CreateDecal(DecalInfo decalInfo, IDecalsHost decalsHost)
 		{
-            var decal = new GameObject("Decal", typeof(Decal)).GetComponent<Decal>();
+            var decal = new GameObject("Decal").AddComponent<Decal>();
             var decalRoot = decalsHost.GetDecalRoot(decalInfo.Bone);
 			decal.Init(decalInfo, decalRoot, DecalShader);
             AcquireDecalTextureAsset(decal, decalInfo.Texture, DecalChangeTexture, DecalChangeTexture);

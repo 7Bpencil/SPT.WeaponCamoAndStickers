@@ -19,9 +19,10 @@ using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Collections.Generic;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 using HarmonyLib;
 using UnityEngine;
+using SPTushonka.Reflection.Il2Cpp;
 
 namespace SevenBoldPencil.WeaponCamoAndStickers
 {
@@ -45,17 +46,16 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 	{
         protected override MethodBase GetTargetMethod()
         {
-            return AccessTools.Method(typeof(WeaponPreview.CG_SetupItemPreview), nameof(WeaponPreview.CG_SetupItemPreview.method_1));
+            return AccessTools.Method(typeof(WeaponPreview.__c__DisplayClass23_0), nameof(WeaponPreview.__c__DisplayClass23_0.Method_Internal_Void_Token_IEasyBundle_0));
         }
 
         [PatchPostfix]
-        public static void Postfix(WeaponPreview.CG_SetupItemPreview __instance)
+        public static void Postfix(WeaponPreview.__c__DisplayClass23_0 __instance)
         {
 			// this called when WeaponPreview is opened and fully initialized,
 			// WeaponPreview is used both by weapon modding screen and item overview
-   			var weaponPreview = __instance.weaponPreview_0;
-			var _weaponPreview = new WeaponPreview_Proxy(__instance.weaponPreview_0);
-			var item = _weaponPreview._currentItem;
+   			var weaponPreview = __instance.__4__this;
+			var item = weaponPreview._currentItem;
 			if (item == null)
 			{
 				return;
@@ -64,13 +64,13 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 			{
 				return;
 			}
-			if (TryGetAssetPoolObject(_weaponPreview, out var assetPoolObject, out var previewPivot))
+			if (TryGetAssetPoolObject(weaponPreview, out var assetPoolObject, out var previewPivot))
 			{
 				Plugin.Instance.OnWeaponPreviewOpened(item, assetPoolObject, weaponPreview.Rotator, previewPivot, weaponPreview.WeaponPreviewCamera);
 			}
 		}
 
-		public static bool TryGetAssetPoolObject(WeaponPreview_Proxy weaponPreview, out AssetPoolObject assetPoolObject, out PreviewPivot previewPivot)
+		public static bool TryGetAssetPoolObject(WeaponPreview weaponPreview, out AssetPoolObject assetPoolObject, out PreviewPivot previewPivot)
 		{
 			// it takes time to load gameObjects so if you ask too early they will be null
 			var itemGO = weaponPreview._originalObject;
@@ -98,8 +98,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
         [PatchPrefix]
         public static bool Prefix(WeaponPreview __instance)
 		{
-			var _weaponPreview = new WeaponPreview_Proxy(__instance);
-			var item = _weaponPreview._currentItem;
+			var item = __instance._currentItem;
 			if (item != null)
 			{
 				return Plugin.Instance.CanWeaponPreviewRotate();
@@ -177,7 +176,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 			if (result is InventoryItemContextInteractions gclass)
 			{
 				Plugin.Instance.WaitForWeaponPreview();
-				gclass.method_28();
+				gclass.ButtonItemOverlook();
 			}
 		}
 	}
@@ -185,7 +184,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 	public class Custom_DynamicContextInteraction : DynamicContextInteraction
 	{
 		public Option<FailedResult> NonInteractiveTooltip;
-		public Custom_DynamicContextInteraction(string id, string key, Action callback, Sprite icon) : base(id, key, callback, icon) {}
+		public Custom_DynamicContextInteraction(string id, string key, Action callback, Sprite icon) : base(id, key, callback, icon, default(Il2CppSystem.Enum), "") {}
 	}
 
 	// here custom buttons are actually constructed
@@ -246,11 +245,11 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
         }
 
         [PatchPostfix]
-        public static void Postfix(ref Task<GameObject> __result, Item item)
+        public static void Postfix(ref Il2CppSystem.Threading.Tasks.Task<GameObject> __result, Item item)
 		{
 			if (Plugin.Instance.HasDecals(item).Some(out var itemType))
 			{
-				__result = WrapTask(__result, item, itemType);
+				__result = WrapTask(__result.AsManaged(), item, itemType).ToIl2Cpp();
 			}
 		}
 
@@ -279,8 +278,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 			// but for some reason new way doesn't work for bots, so reintroduce it back,
 			// OnItemPrefabCreated safely catches multiple inits anyway
 
-			var __instance__ = new WeaponPrefab_Proxy(__instance);
-			var item = __instance__._weaponData;
+			var item = __instance._weaponData;
 			if (item != null)
 			{
 				Plugin.Instance.OnDecalsHostCreated_Weapon(item.Id, ItemType.Weapon, __instance);
@@ -376,7 +374,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
         }
 
         [PatchPostfix]
-        public static void Postfix(PlayerBody __instance, KeyValuePair<EBodyModelPart, ResourceKey> part, Skeleton skeleton)
+        public static void Postfix(PlayerBody __instance, Il2CppSystem.Collections.Generic.KeyValuePair<EBodyModelPart, ResourceKey> part, Skeleton skeleton)
 		{
 			string profileId = default;
 
@@ -486,7 +484,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
         }
 
         [PatchPostfix]
-        public static void Postfix(PlayerBody __instance, KeyValuePair<EBodyModelPart, ResourceKey> part, Skeleton skeleton)
+        public static void Postfix(PlayerBody __instance, Il2CppSystem.Collections.Generic.KeyValuePair<EBodyModelPart, ResourceKey> part, Skeleton skeleton)
 		{
 			var skin = __instance.BodySkins[part.Key];
 			foreach (var lod in skin._lods)
@@ -548,263 +546,6 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 					Plugin.Instance.QueueWeaponForRandomCamoGeneration(item.Id, spawnChance);
 				}
             }
-		}
-	}
-
-	public class Patch_ItemIconCreator_GetItemIcon : ModulePatch
-	{
-        protected override MethodBase GetTargetMethod()
-        {
-            return AccessTools.Method(typeof(ItemIconCreator), nameof(ItemIconCreator.GetItemIcon));
-        }
-
-        [PatchPrefix]
-		public static bool Prefix(ItemIconCreator __instance, ref ItemIcon __result, Item item, in IntVec2 size, bool forcedGeneration = false)
-		{
-			// we send through custom route:
-			// - items with decals
-			// - items that theoretically can have child items with decals
-			// (we could go through entire item hierarchy and check every child item for decals,
-			// but its simpler to just assume that they do)
-
-			if (Plugin.Instance.CanItemHaveChildItemsWithDecals(item) ||
-				Plugin.Instance.CanItemHaveDecals(item) &&
-				Plugin.Instance.GetDecalsCount(item.Id) > 0)
-			{
-				__result = GetItemIcon(__instance, item, size);
-				return false;
-			}
-
-			return true;
-		}
-
-		// everything below is mostly copy-paste of original methods, read comments to know what changed
-		public static ItemIcon GetItemIcon(ItemIconCreator __instance, Item item, in IntVec2 size, bool forcedGeneration = false)
-		{
-			int itemHash = IconsHash.GetItemHash(item); // we postfix GetItemHash separately to keep it compatible with other mods that patch it too
-			bool flag = __instance.TryGetCachedIcon(itemHash, out var icon);
-			if ((!forcedGeneration & flag) && (InGameStatus.InRaid || !icon.IsGeneratedInRaid))
-			{
-				return icon;
-			}
-			icon = new ItemIcon(itemHash)
-			{
-				IsGeneratedInRaid = InGameStatus.InRaid
-			};
-			if (!forcedGeneration && __instance.TryGetIconPath(itemHash, out var path))
-			{
-				__instance.LoadFromUserCacheAsync(icon, path, size).HandleExceptions();
-				return icon;
-			}
-			FillIconWithNewSpriteAsync(__instance, icon, item, size, saveToFile: true, requireZeroMip: true).HandleExceptions(); // use our FillIconWithNewSpriteAsync
-			return icon;
-		}
-
-		public static async Task FillIconWithNewSpriteAsync(ItemIconCreator __instance, ItemIcon icon, Item item, IntVec2 size, bool saveToFile, bool requireZeroMip)
-		{
-			__instance._queueCount++;
-			__instance._memoryCacheIndex[icon.Hash] = icon;
-			// in theory we could rewrite only this delegate, but sadly item is not passed inside and we need it,
-			// and I dont want to build any more scaffolding to get around it
-			ItemIconCreator.RenderModelResult renderModelResult = await __instance.RenderModel(item, async delegate(GameObject model, PreviewPivot pivot)
-			{
-				await __instance.PrepareCameraAsync(); // this method loads camera first time when it doesnt exist, only after it its safe to use camera_0
-				while (__instance._isIconCreating)
-				{
-					await JobScheduler.Yield();
-				}
-				__instance._isIconCreating = true;
-				await JobScheduler.Yield();
-
-				Sprite result = CaptureSpriteOfModel(__instance, model, in size, pivot); // use our CaptureSpriteOfModel
-
-				await JobScheduler.Yield();
-				__instance._isIconCreating = false;
-				return result;
-			});
-			if (renderModelResult.sprite != null)
-			{
-				ItemIconCreator.CleanIcon(icon);
-				Sprite sprite = renderModelResult.sprite;
-				icon.Sprite = sprite;
-				icon.Sprite.texture.filterMode = FilterMode.Trilinear;
-				icon.Changed.Invoke();
-				if ((!requireZeroMip) ? saveToFile : (saveToFile && renderModelResult.zeroMipWasLoaded))
-				{
-					await __instance.SaveIconAsync(icon);
-				}
-			}
-			else
-			{
-				Debug.LogError("Something went wrong! Sprite for " + icon.Hash + " was not created!");
-			}
-			__instance._queueCount = Mathf.Max(__instance._queueCount - 1, 0);
-			if (__instance._queueCount <= 0)
-			{
-				if (__instance._prevTextureLimit.HasValue)
-				{
-					QualitySettings.streamingMipmapsMaxLevelReduction = __instance._prevTextureLimit.Value;
-					__instance._prevTextureLimit = null;
-				}
-				if (__instance._fileCacheIndex.Count > 0)
-				{
-					__instance.CheckCacheFolder();
-					File.WriteAllText(__instance._indexPath, __instance._fileCacheIndex.ToJson());
-				}
-			}
-		}
-
-		public static Sprite CaptureSpriteOfModel(ItemIconCreator __instance, GameObject model, in IntVec2 size, PreviewPivot previewPivot)
-		{
-			if (model == null)
-			{
-				return null;
-			}
-			ItemIconCreator.IconRenderSettings iconRenderSettings = ItemIconCreator.IconRenderSettings.Store();
-			ItemIconCreator.IconRenderSettings.Reset();
-			// ShaderReplacer.Replace(model); // ShaderReplacer replaces deferred shaders with forward ones, we need original deferred, so disable
-			__instance.SetupScene(model, in size, previewPivot);
-			Light[] array = __instance.light_0;
-			for (int i = 0; i < array.Length; i++)
-			{
-				array[i].enabled = true;
-			}
-			model.SetActive(value: true);
-			Texture2D texture = method_3(__instance, model, in size); // use our method_3
-			model.SetActive(value: false);
-			// ShaderReplacer.Restore();
-			iconRenderSettings.Restore();
-			return ItemIconCreator.CreateSprite(texture);
-		}
-
-		public static Texture2D method_3(ItemIconCreator __instance, GameObject model, in IntVec2 size)
-		{
-			// by default icon camera is forward rendering,
-			// probably because they really wanted to render icons with orthogonal projection,
-			// they even have forward versions of shaders to make it work,
-			// but decals can only work in deferred rendering,
-			// so we have to switch camera renderingPath,
-			// but deferred rendering doesnt work with orthographic projection for Unity reasons,
-			// so we have to also switch to perspective, and change camera position/fov to keep object size the same,
-
-			var camera_0 = __instance.camera_0;
-
-			int x = size.X;
-			int width = x * 2;
-			int y = size.Y;
-			int height = y * 2;
-
-			// change depth to 24, otherwise background turns white
-			RenderTexture temporary = RenderTexture.GetTemporary(width, height, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Default, 8);
-			temporary.name = "IconCreator TextureDouble";
-			camera_0.gameObject.SetActive(value: true);
-
-			// calculate new camera position and fov
-			var cameraTransform = camera_0.transform;
-			var modelTransform = model.transform;
-			modelTransform.SetParent(null, worldPositionStays: true); // they keep model as child of camera
-
-			var originalPosition = cameraTransform.position;
-			var originalFov = camera_0.fieldOfView;
-			var originalNearClip = camera_0.nearClipPlane;
-			var originalFarClip = camera_0.farClipPlane;
-
- 			var targetDistance = 200; // by default distance is around 1, make it 200 to maintain "orthographic" look,
-			var targetRadius = 10; // very conservative
-			var currentDistance = (modelTransform.position - cameraTransform.position).magnitude;
-			var offset = targetDistance - currentDistance;
-			var newPosition = originalPosition - cameraTransform.forward * offset;
-			var newFov = 2 * Mathf.Atan2(camera_0.orthographicSize, targetDistance);
-			var newNearClipPlane = Math.Max(originalNearClip, targetDistance - targetRadius);
-			var newFarClipPlane = targetDistance + targetRadius;
-
-			// set
-			camera_0.orthographic = false;
-			camera_0.renderingPath = RenderingPath.DeferredShading;
-			cameraTransform.position = newPosition;
-			camera_0.fieldOfView = newFov * Mathf.Rad2Deg;
-			camera_0.nearClipPlane = newNearClipPlane;
-			camera_0.farClipPlane = newFarClipPlane;
-
-			camera_0.targetTexture = temporary;
-			camera_0.clearFlags = CameraClearFlags.Color;
-			camera_0.backgroundColor = new Color(0f, 0f, 0f, 0f);
-			camera_0.useOcclusionCulling = false;
-			__instance.iconShadow_0.SetTexDimension(width, height);
-			RenderTexture temporary2 = RenderTexture.GetTemporary(x, y);
-			temporary2.ClearTexture();
-			camera_0.Render();
-			Graphics.Blit(temporary, temporary2);
-			RenderTexture active = RenderTexture.active;
-			RenderTexture.active = temporary2;
-			Texture2D texture = ItemIconCreator.GetTexture(x, y);
-			texture.ReadPixels(new Rect(0f, 0f, camera_0.pixelWidth, camera_0.pixelHeight), 0, 0, recalculateMipMaps: false);
-			texture.Apply();
-			RenderTexture.active = active;
-			camera_0.targetTexture = null;
-			RenderTexture.ReleaseTemporary(temporary);
-			RenderTexture.ReleaseTemporary(temporary2);
-			camera_0.gameObject.SetActive(value: false);
-
-			// revert
-			camera_0.orthographic = true;
-			camera_0.renderingPath = RenderingPath.Forward;
-			cameraTransform.position = originalPosition;
-			camera_0.fieldOfView = originalFov;
-			camera_0.nearClipPlane = originalNearClip;
-			camera_0.farClipPlane = originalFarClip;
-
-			return texture;
-		}
-	}
-
-	// sadly postfixing GetItemHash and HashForItem is not enough,
-	// full solution is to rewrite entire GetItemHash method chain
-	public class Patch_IconsHash_GetItemHash : ModulePatch
-	{
-        protected override MethodBase GetTargetMethod()
-        {
-            return AccessTools.Method(typeof(IconsHash), nameof(IconsHash.GetItemHash));
-        }
-
-        [PatchPostfix]
-        public static void Postfix(Item item, ref int __result)
-		{
-			if (Plugin.Instance.CanItemHaveDecals(item) &&
-				Plugin.Instance.GetDecalsInfo(item.Id).Some(out var decalsInfo) &&
-				decalsInfo.Count > 0)
-			{
-				__result ^= GetSaveTimeInt(decalsInfo[0].SaveTime);
-			}
-		}
-
-		// all this shit to fit SaveTime inside int
-		public static int GetSaveTimeInt(long saveTime)
-		{
-			var newStartPoint = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
-			var newStartPointOffset = new DateTimeOffset(newStartPoint).ToUnixTimeMilliseconds();
-			var saveTimeOffset = saveTime - newStartPointOffset;
-			var saveTimeOffsetSeconds = (int)(saveTimeOffset / 1000);
-			return saveTimeOffsetSeconds;
-		}
-	}
-
-	public class Patch_IconsHash_HashForItem : ModulePatch
-	{
-        protected override MethodBase GetTargetMethod()
-        {
-            return AccessTools.Method(typeof(IconsHash), nameof(IconsHash.HashForItem));
-        }
-
-        [PatchPostfix]
-        public static void Postfix(Item item, ref int __result)
-		{
-			if (Plugin.Instance.CanItemHaveDecals(item) &&
-				Plugin.Instance.GetDecalsInfo(item.Id).Some(out var decalsInfo) &&
-				decalsInfo.Count > 0)
-			{
-				__result ^= Patch_IconsHash_GetItemHash.GetSaveTimeInt(decalsInfo[0].SaveTime) / 2;
-			}
 		}
 	}
 
