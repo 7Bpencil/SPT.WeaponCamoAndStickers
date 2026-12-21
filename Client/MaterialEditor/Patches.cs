@@ -45,7 +45,10 @@ namespace SevenBoldPencil.MaterialEditor
 	    private static async Task<GameObject> WrapTask(Task<GameObject> task, Item item)
 	    {
 	        var itemGameObject = await task;
-			Plugin.Instance.OnCreatedItemGameObject(item, itemGameObject);
+			if (itemGameObject)
+			{
+				Plugin.Instance.OnCreatedItemGameObject(item, itemGameObject);
+			}
 			return itemGameObject;
 	    }
 	}
