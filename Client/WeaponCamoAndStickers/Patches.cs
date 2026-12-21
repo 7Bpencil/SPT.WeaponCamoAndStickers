@@ -528,7 +528,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
         }
 
         [PatchPrefix]
-        public static void Prefix(PlayerModelView __instance, Profile profile, PositionNote bornInfo, Action<BotOwner> callback, bool isLocalGame, CancellationToken cancellationToken)
+        public static void Prefix(Profile profile)
 		{
 			var spawnChance = Plugin.Instance.GetCamoSpawnChanceFromBotRole(profile.Info.Settings.Role);
 			if (spawnChance <= 0)
