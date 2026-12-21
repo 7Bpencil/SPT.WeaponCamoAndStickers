@@ -145,7 +145,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 		{
 			if (DecalMaterial)
 			{
-				Destroy(DecalMaterial);
+				GameObject.Destroy(DecalMaterial);
 			}
 		}
 

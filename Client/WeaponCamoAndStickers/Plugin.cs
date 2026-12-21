@@ -702,7 +702,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
     {
         public override void Release()
         {
-            UnityEngine.Object.Destroy(Texture);
+            GameObject.Destroy(Texture);
         }
     }
 
@@ -713,8 +713,8 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
         public override void Release()
         {
             VideoPlayer.Stop();
-            UnityEngine.Object.Destroy(VideoPlayer);
-            UnityEngine.Object.Destroy(Texture);
+            GameObject.Destroy(VideoPlayer);
+            GameObject.Destroy(Texture);
         }
     }
 
@@ -1253,7 +1253,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             else
             {
                 AddTextureError(param);
-                Destroy(preview);
+                GameObject.Destroy(preview);
             }
         }
 
@@ -1285,7 +1285,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             var texture = DownloadHandlerTexture.GetContent(uwr);
             var (preview, originalSize) = CreatePreviewAndStoreOnDisk_Texture(previewFilePath, texture);
             AddTexture(preview, originalSize, param);
-            Destroy(texture);
+            GameObject.Destroy(texture);
         }
 
         private (Texture2D, Vector2Int) CreatePreviewAndStoreOnDisk_Texture(string previewFilePath, Texture texture)
@@ -1360,7 +1360,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             {
                 AddTextureError(param);
                 videoPlayer.Stop();
-                Destroy(videoPlayer);
+                GameObject.Destroy(videoPlayer);
                 yield break;
             }
 
@@ -1378,8 +1378,8 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             {
                 AddTextureError(param);
                 videoPlayer.Stop();
-                Destroy(videoPlayer);
-                Destroy(renderTexture);
+                GameObject.Destroy(videoPlayer);
+                GameObject.Destroy(renderTexture);
                 yield break;
             }
 
@@ -1389,8 +1389,8 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             AddTexture(preview, originalSize, param);
 
             videoPlayer.Stop();
-            Destroy(videoPlayer);
-            Destroy(renderTexture);
+            GameObject.Destroy(videoPlayer);
+            GameObject.Destroy(renderTexture);
         }
 
         public struct AddTexturePararms
@@ -1837,7 +1837,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                 DecalTextureAssets.Remove(textureData.FilePath);
                 ClearWaitingAfterLoadError(asset);
                 videoPlayer.Stop();
-                Destroy(videoPlayer);
+                GameObject.Destroy(videoPlayer);
                 yield break;
             }
 
@@ -3296,7 +3296,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
             if (decal)
             {
-                Destroy(decal.gameObject);
+                GameObject.Destroy(decal.gameObject);
             }
         }
 

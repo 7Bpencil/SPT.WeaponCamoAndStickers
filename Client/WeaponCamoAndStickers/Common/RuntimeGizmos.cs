@@ -126,7 +126,7 @@ namespace SevenBoldPencil.Common
 		{
 			if (LineMaterial)
 			{
-				Destroy(LineMaterial);
+				GameObject.Destroy(LineMaterial);
 			}
 		}
     }

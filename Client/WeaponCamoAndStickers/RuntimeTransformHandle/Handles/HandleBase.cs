@@ -40,7 +40,7 @@ namespace RuntimeHandle
 		{
 			if (_material)
 			{
-				Destroy(_material);
+				GameObject.Destroy(_material);
 			}
 		}
 

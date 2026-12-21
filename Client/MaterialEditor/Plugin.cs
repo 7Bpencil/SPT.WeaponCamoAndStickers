@@ -1142,7 +1142,7 @@ namespace SevenBoldPencil.MaterialEditor
                 }
                 if (customTexture.Combined.Some(out var combined))
                 {
-                    Destroy(combined);
+                    GameObject.Destroy(combined);
                 }
             }
         }
@@ -1243,7 +1243,7 @@ namespace SevenBoldPencil.MaterialEditor
 
                     textureSet.CustomTexture = new(customTexture with { Combined = default });
                     targetMaterial.PropertyBlock.SetTexture(_MainTex, customTexture.Color);
-                    Destroy(combined);
+                    GameObject.Destroy(combined);
                 }
             }
             else
