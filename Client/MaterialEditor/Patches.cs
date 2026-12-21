@@ -312,7 +312,7 @@ namespace SevenBoldPencil.MaterialEditor
         }
 
         [PatchPrefix]
-        public static bool Prefix(Renderer ____renderer, float temperatureCelsio, bool force = false)
+        public static bool Prefix(Renderer ____renderer)
 		{
 			// HotObjects (barrels, silencers, etc) override renderer materials parameters (_HeatSize, _HeatTemp, etc)
 			// the same way as we via MaterialPropertyBlock, which results in them overriding our changes,
@@ -443,7 +443,7 @@ namespace SevenBoldPencil.MaterialEditor
         }
 
         [PatchPostfix]
-        public static void Postfix(OverallScreen __instance, Profile currentProfile, Profile[] allProfiles, CountersCollection overallAccountStats, [CanBeNull] InventoryController inventoryController, bool isInMatching)
+        public static void Postfix()
 		{
 			Plugin.Instance.WaitForWeaponPreview();
 		}

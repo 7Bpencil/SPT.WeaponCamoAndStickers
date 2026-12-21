@@ -25,7 +25,7 @@ namespace SevenBoldPencil.EquipmentStickers
         }
 
         [PatchPostfix]
-        public static void Postfix(OverallScreen __instance, Profile currentProfile, Profile[] allProfiles, CountersCollection overallAccountStats, [CanBeNull] InventoryController inventoryController, bool isInMatching)
+        public static void Postfix()
 		{
 			Plugin.Instance.WaitForWeaponPreview();
 		}
