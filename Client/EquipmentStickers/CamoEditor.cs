@@ -44,10 +44,16 @@ namespace SevenBoldPencil.EquipmentStickers
 		        return new Ray(Vector3.zero, Vector3.forward * -1);
 		    }
 
+			// same as camera.ViewportPointToRay
 		    var rect = _rawImageRectTransform.rect;
-		    var u = Mathf.InverseLerp(rect.xMin, rect.xMax, localPoint.x);
-		    var v = Mathf.InverseLerp(rect.yMin, rect.yMax, localPoint.y);
-		    return camera.ViewportPointToRay(new Vector2(u, v));
+		    var x = Mathf.InverseLerp(rect.xMin, rect.xMax, localPoint.x) * 2 - 1;
+		    var y = Mathf.InverseLerp(rect.yMin, rect.yMax, localPoint.y) * 2 - 1;
+		    var tan = Mathf.Tan(camera.fieldOfView * 0.5f * Mathf.Deg2Rad);
+		    var dir = _cameraTransform.forward
+					+ _cameraTransform.right * (x * tan * camera.aspect)
+					+ _cameraTransform.up * (y * tan);
+
+		    return new Ray(_cameraTransform.position, dir.normalized);
 		}
 	}
 
