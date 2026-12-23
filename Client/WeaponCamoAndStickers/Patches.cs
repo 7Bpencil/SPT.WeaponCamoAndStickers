@@ -320,10 +320,22 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             return AccessTools.Method(typeof(PlayerBody.SlotView), nameof(PlayerBody.SlotView.CreateAndParent));
         }
 
+        // The game parents a slot's model after awaiting its bundles and pool; when the raid ended meanwhile the model is
+        // null and the original throws. Without a patch that exception stays in the slot's loading task, through ours it
+        // is logged as an error
+        [PatchPrefix]
+        public static bool Prefix(GameObject model)
+		{
+			return model != null;
+		}
+
         [PatchPostfix]
         public static void Postfix(PlayerBody playerBody, GameObject model)
 		{
-			Plugin.Instance.OnEquippedInSlot(playerBody, model);
+			if (playerBody != null && model != null)
+			{
+				Plugin.Instance.OnEquippedInSlot(playerBody, model);
+			}
 		}
 	}
 
