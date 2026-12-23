@@ -37,11 +37,11 @@ namespace SevenBoldPencil.MaterialEditor
 		{
 			if (Plugin.Instance.HasChangedMaterials(item))
 			{
-				__result = WrapTask(__result.AsManaged(), item).ToIl2Cpp();
+				__result = WrapTask(__result, item).ToIl2Cpp();
 			}
 		}
 
-	    private static async Task<GameObject> WrapTask(Task<GameObject> task, Item item)
+	    private static async Task<GameObject> WrapTask(Il2CppSystem.Threading.Tasks.Task<GameObject> task, Item item)
 	    {
 	        var itemGameObject = await task;
 			if (itemGameObject)

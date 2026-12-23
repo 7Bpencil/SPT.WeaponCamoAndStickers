@@ -249,11 +249,11 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 		{
 			if (Plugin.Instance.HasDecals(item).Some(out var itemType))
 			{
-				__result = WrapTask(__result.AsManaged(), item, itemType).ToIl2Cpp();
+				__result = WrapTask(__result, item, itemType).ToIl2Cpp();
 			}
 		}
 
-	    private static async Task<GameObject> WrapTask(Task<GameObject> task, Item item, ItemType itemType)
+	    private static async Task<GameObject> WrapTask(Il2CppSystem.Threading.Tasks.Task<GameObject> task, Item item, ItemType itemType)
 	    {
 	        var itemGameObject = await task;
 			if (itemGameObject)
