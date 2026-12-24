@@ -150,20 +150,10 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 	        interactions[key] = new Custom_DynamicContextInteraction(item.Id, key, () => OpenApplyPaintWindow(__result), icon)
 			{
 				NonInteractiveTooltip = Plugin.Instance.CanItemHaveDecals(item)
-					? GetRequiresBenchTooltip()
+					? default
 					: new(new FailedResult("Only following items can be painted: Weapons, Magazines, Knives, Helmets, Facemasks, Containers, Vests, Backpacks, Armbands, Headphones, Battle Belts")),
 			};
 	    }
-
-		public static Option<FailedResult> GetRequiresBenchTooltip()
-		{
-			// Razolak liked that paint shop requires bench 1, I think it makes sense too
-			// if (!Singleton<BonusController>.Instance.HasBonus(EBonusType.UnlockWeaponModification))
-			// {
-			// 	return new(new FailedResult("bonus/UnlockWeaponModification_required"));
-			// }
-			return default;
-		}
 
 	    public static bool InRaid()
 	    {

@@ -106,7 +106,7 @@ namespace SevenBoldPencil.MaterialEditor
 			var icon = EFTHardSettings.Instance.StaticIcons.WishlistSprites[EWishlistGroup.Other];
 	        interactions[key] = new WeaponCamoAndStickers.Custom_DynamicContextInteraction(item.Id, key, () => OpenChangeMaterialWindow(__result), icon)
 			{
-				NonInteractiveTooltip = WeaponCamoAndStickers.Patch_ItemUiContext_GetItemContextInteractions.GetRequiresBenchTooltip(),
+				NonInteractiveTooltip = default,
 			};
 	    }
 
