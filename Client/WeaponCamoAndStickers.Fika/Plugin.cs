@@ -77,7 +77,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers.Fika
 			};
 			BotsDecals.Add(decals);
 
-			Singleton<IFikaNetworkManager>.Instance.SendData(ref decals, DeliveryMethod.ReliableUnordered);
+			FikaGlobals.NetworkManager.SendData(ref decals, DeliveryMethod.ReliableUnordered);
 		}
 
 		private void OnFikaGameCreatedEvent(FikaGameCreatedEvent e)
@@ -87,7 +87,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers.Fika
 				var decals = GetLocalDecals();
 				if (decals.Items.Count > 0)
 				{
-					Singleton<IFikaNetworkManager>.Instance.SendData(ref decals, DeliveryMethod.ReliableUnordered);
+					FikaGlobals.NetworkManager.SendData(ref decals, DeliveryMethod.ReliableUnordered);
 				}
 			}
 		}
@@ -117,7 +117,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers.Fika
             }
 			if (PlayersDecals.TryAdd(packet.ProfileId, packet))
 			{
-				Singleton<IFikaNetworkManager>.Instance.SendData(ref packet, DeliveryMethod.ReliableUnordered);
+				FikaGlobals.NetworkManager.SendData(ref packet, DeliveryMethod.ReliableUnordered);
 				ApplyDecals(packet);
 			}
 		}

@@ -71,7 +71,7 @@ namespace SevenBoldPencil.MaterialEditor.Fika
 				var materials = GetLocalMaterials();
 				if (materials.Items.Count > 0)
 				{
-					Singleton<IFikaNetworkManager>.Instance.SendData(ref materials, DeliveryMethod.ReliableUnordered);
+					FikaGlobals.NetworkManager.SendData(ref materials, DeliveryMethod.ReliableUnordered);
 				}
 			}
 		}
@@ -96,7 +96,7 @@ namespace SevenBoldPencil.MaterialEditor.Fika
             }
 			if (PlayersMaterials.TryAdd(packet.ProfileId, packet))
 			{
-				Singleton<IFikaNetworkManager>.Instance.SendData(ref packet, DeliveryMethod.ReliableUnordered);
+				FikaGlobals.NetworkManager.SendData(ref packet, DeliveryMethod.ReliableUnordered);
 				ApplyMaterials(packet);
 			}
 		}
