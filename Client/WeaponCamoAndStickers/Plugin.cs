@@ -1278,7 +1278,11 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
         public IEnumerator CreatePreviewAndStoreOnDisk_PNG(string previewFilePath, AddTexturePararms param)
         {
-            using var uwr = UnityWebRequestTexture.GetTexture(param.FilePath, nonReadable: true);
+            var textureParams = DownloadedTextureParams.Default;
+            textureParams.mipmapChain = false;
+            textureParams.readable = false;
+
+            using var uwr = UnityWebRequestTexture.GetTexture(param.FilePath, textureParams);
             uwr.timeout = 5;
 
             yield return uwr.SendWebRequest();
@@ -1738,7 +1742,11 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             };
             DecalTextureAssets.Add(textureData.FilePath, asset);
 
-            using var uwr = UnityWebRequestTexture.GetTexture(textureData.FilePath, nonReadable: true);
+            var textureParams = DownloadedTextureParams.Default;
+            textureParams.mipmapChain = false;
+            textureParams.readable = false;
+
+            using var uwr = UnityWebRequestTexture.GetTexture(textureData.FilePath, textureParams);
             uwr.timeout = 5;
 
             yield return uwr.SendWebRequest();
