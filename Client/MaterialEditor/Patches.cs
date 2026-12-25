@@ -146,7 +146,7 @@ namespace SevenBoldPencil.MaterialEditor
         }
 
         [PatchPrefix]
-        public static bool Prefix(ClientApplicationInitOperation __instance, bool isCursorVisible)
+        public static bool Prefix(bool isCursorVisible)
 		{
 			if (!isCursorVisible)
 			{
