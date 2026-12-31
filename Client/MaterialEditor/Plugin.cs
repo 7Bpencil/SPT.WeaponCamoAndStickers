@@ -23,6 +23,7 @@ using BigPlugin = SevenBoldPencil.WeaponCamoAndStickers.Plugin;
 using CamoEditorResources = SevenBoldPencil.WeaponCamoAndStickers.CamoEditorResources;
 using DecalTextureType = SevenBoldPencil.WeaponCamoAndStickers.DecalTextureType;
 using DecalTextureFormat = SevenBoldPencil.WeaponCamoAndStickers.DecalTextureFormat;
+using ItemIcons = SevenBoldPencil.WeaponCamoAndStickers.ItemIcons;
 using UVTools = SevenBoldPencil.WeaponCamoAndStickers.UVTools;
 using SystemObject = System.Object;
 using WMS = EFT.UI.ItemObserveScreen<EFT.UI.WeaponModding.WeaponModdingScreen.WeaponModdingScreenController, EFT.UI.WeaponModding.WeaponModdingScreen>;
@@ -230,6 +231,7 @@ namespace SevenBoldPencil.MaterialEditor
             new Patch_OverallScreen_Show().Enable();
             new Patch_PlayerModelView_OnLoadingCompleted().Enable();
             new Patch_OverallScreen_Close().Enable();
+            new Patch_IconsHash_GetItemHash().Enable();
 
             TryEnableFikaSupport(assemblyDir);
         }
@@ -897,10 +899,12 @@ namespace SevenBoldPencil.MaterialEditor
                 return;
             }
 
+            var changedItems = new HashSet<string>();
             foreach (var item in camoEditor.Items)
             {
                 if (GetMaterialsInfo(item.ItemId).Some(out var materialsInfo))
                 {
+                    changedItems.Add(item.ItemId);
                     if (materialsInfo.Materials.Count == 0)
                     {
                         ItemsWithMaterials.Remove(item.ItemId);
@@ -922,6 +926,11 @@ namespace SevenBoldPencil.MaterialEditor
 
             camoEditor.Destroy();
             CamoEditor = default;
+
+            if (changedItems.Count > 0)
+            {
+                ItemIcons.Refresh(changedItems);
+            }
         }
 
         public void WriteMaterialsToFile(string itemId, MaterialsInfo materialsInfo)
@@ -1011,6 +1020,21 @@ namespace SevenBoldPencil.MaterialEditor
             {
                 camoEditor.DrawWindow();
             }
+        }
+
+        public bool HasAnyItemsWithMaterials()
+        {
+            return ItemsWithMaterials.Count > 0;
+        }
+
+        public long GetMaterialsSaveTime(string itemId)
+        {
+            if (GetMaterialsInfo(itemId).Some(out var materialsInfo) && materialsInfo.Materials.Count > 0)
+            {
+                return materialsInfo.SaveTime;
+            }
+
+            return 0;
         }
 
         public Option<MaterialsInfo> GetMaterialsInfo(string itemId)

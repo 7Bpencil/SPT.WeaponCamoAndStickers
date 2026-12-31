@@ -928,6 +928,10 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             new Patch_BotCreatorClient_CreateBot().Enable();
             new Patch_LootItem_SetShift().Enable();
             new Patch_BaseLocalGame_GameEnd().Enable();
+            new Patch_IconsHash_GetItemHash().Enable();
+            new Patch_ItemIconCreator_PoseModelByPivot().Enable();
+            new Patch_ItemIconCreator_PoseModelByBounds().Enable();
+            new Patch_IconCamera_Render().Enable();
 
             TryEnableFikaSupport(assemblyDir);
 
@@ -1658,6 +1662,39 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             }
 
             return 0;
+        }
+
+        public bool HasAnyItemsWithDecals()
+        {
+            return ItemsWithDecals.Count > 0;
+        }
+
+        public long GetDecalsSaveTime(string itemId)
+        {
+            if (GetDecalsInfo(itemId).Some(out var decalsInfo) && decalsInfo.Count > 0)
+            {
+                return decalsInfo[0].SaveTime;
+            }
+
+            return 0;
+        }
+
+        public bool HasModelDecals(GameObject model)
+        {
+            if (!HasAnyItemsWithDecals())
+            {
+                return false;
+            }
+
+            foreach (var assetPoolObject in model.GetComponentsInChildren<AssetPoolObject>(true))
+            {
+                if (InstanceIdToItemId.TryGetValue(assetPoolObject.gameObject.GetInstanceID(), out var itemId) && GetDecalsCount(itemId) > 0)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         public int GetPresetsCount()
@@ -3696,6 +3733,8 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
             camoEditor.Destroy();
             CamoEditor = default;
+
+            ItemIcons.Refresh(new() { camoEditor.ItemId });
         }
 
         public void SaveOrDeleteItemDecals(string itemId, int instanceID)
