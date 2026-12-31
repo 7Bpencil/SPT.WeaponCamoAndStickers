@@ -24,6 +24,7 @@ using DecalInfo = SevenBoldPencil.WeaponCamoAndStickers.DecalInfo;
 using SkinnedDecalsHost = SevenBoldPencil.WeaponCamoAndStickers.SkinnedDecalsHost;
 using HandleType = SevenBoldPencil.WeaponCamoAndStickers.HandleType;
 using ItemType = SevenBoldPencil.WeaponCamoAndStickers.ItemType;
+using ItemIcons = SevenBoldPencil.WeaponCamoAndStickers.ItemIcons;
 
 namespace SevenBoldPencil.EquipmentStickers
 {
@@ -486,8 +487,10 @@ namespace SevenBoldPencil.EquipmentStickers
                 return;
             }
 
+            var changedItems = new HashSet<string>();
             foreach (var item in camoEditor.Items)
 			{
+				changedItems.Add(item.ItemId);
 				BigPlugin.SaveOrDeleteItemDecals(item.ItemId, item.InstanceID);
 			}
 
@@ -496,6 +499,8 @@ namespace SevenBoldPencil.EquipmentStickers
 
             camoEditor.Destroy();
             CamoEditor = default;
+
+            ItemIcons.Refresh(changedItems);
         }
     }
 }

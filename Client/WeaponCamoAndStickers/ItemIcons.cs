@@ -145,7 +145,12 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 			var model = Model;
 			Model = null;
 
-			if (!model || !Plugin.Instance.HasModelDecals(model))
+			if (!model || !Plugin.Instance.HasAnyItemsWithDecals())
+			{
+				return true;
+			}
+
+			if (!Plugin.Instance.HasModelDecals(model))
 			{
 				return true;
 			}
@@ -178,6 +183,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 			var originalNearClip = camera.nearClipPlane;
 			var originalFarClip = camera.farClipPlane;
 			var originalActive = RenderTexture.active;
+			var originalDepthTextureMode = camera.depthTextureMode;
 
 			// depth is 24, because original 16 has no stencil
 			var textureDouble = RenderTexture.GetTemporary(width, height, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Default, 8);
@@ -196,6 +202,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 				camera.fieldOfView = 2 * Mathf.Atan2(camera.orthographicSize, targetDistance) * Mathf.Rad2Deg;
 				camera.orthographic = false;
 				camera.renderingPath = RenderingPath.DeferredShading;
+				camera.depthTextureMode = originalDepthTextureMode | DepthTextureMode.Depth; // box decals read it
 				cameraTransform.position = originalPosition - cameraTransform.forward * (targetDistance - currentDistance);
 				camera.farClipPlane = targetDistance + targetRadius;
 				camera.nearClipPlane = targetDistance - targetRadius;
@@ -212,6 +219,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 				camera.targetTexture = null;
 				camera.orthographic = originalOrthographic;
 				camera.renderingPath = originalRenderingPath;
+				camera.depthTextureMode = originalDepthTextureMode;
 				camera.fieldOfView = originalFov;
 				camera.nearClipPlane = originalNearClip;
 				camera.farClipPlane = originalFarClip;
