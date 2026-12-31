@@ -23,6 +23,8 @@ using JetBrains.Annotations;
 using HarmonyLib;
 using UnityEngine;
 
+using ItemIcons = SevenBoldPencil.WeaponCamoAndStickers.ItemIcons;
+
 namespace SevenBoldPencil.MaterialEditor
 {
 	public class Patch_ObjectsFactory_CreateItemAsync : ModulePatch
@@ -261,6 +263,25 @@ namespace SevenBoldPencil.MaterialEditor
         public static void Postfix(Item __result, Item originalItem, IDatabaseIdGenerator idGenerator = null, bool skipInvisibleContent = false, bool resetSpawnedInSession = false)
 		{
 			Plugin.Instance.OnCloneItem(originalItem.Id, __result.Id);
+		}
+	}
+
+	// materials are changed on the model itself, so original icon camera can see them, we only need a new hash
+	public class Patch_IconsHash_GetItemHash : ModulePatch
+	{
+        protected override MethodBase GetTargetMethod()
+        {
+            return AccessTools.Method(typeof(IconsHash), nameof(IconsHash.GetItemHash));
+        }
+
+        [PatchPostfix]
+        public static void Postfix(Item item, ref int __result)
+		{
+			if (item != null && Plugin.Instance.HasAnyItemsWithMaterials())
+			{
+				// multiplied to not cancel out decals saved at the same second
+				__result ^= unchecked(ItemIcons.GetSaveTimeHash(item, Plugin.Instance.GetMaterialsSaveTime) * 7919);
+			}
 		}
 	}
 

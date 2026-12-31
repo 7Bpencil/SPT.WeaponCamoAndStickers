@@ -928,6 +928,10 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             new Patch_BotCreatorClient_CreateBot().Enable();
             new Patch_LootItem_SetShift().Enable();
             new Patch_BaseLocalGame_GameEnd().Enable();
+            new Patch_IconsHash_GetItemHash().Enable();
+            new Patch_ItemIconCreator_PoseModelByPivot().Enable();
+            new Patch_ItemIconCreator_PoseModelByBounds().Enable();
+            new Patch_IconCamera_Render().Enable();
 
             TryEnableFikaSupport(assemblyDir);
 
@@ -1658,6 +1662,39 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
             }
 
             return 0;
+        }
+
+        public bool HasAnyItemsWithDecals()
+        {
+            return ItemsWithDecals.Count > 0;
+        }
+
+        public long GetDecalsSaveTime(string itemId)
+        {
+            if (GetDecalsInfo(itemId).Some(out var decalsInfo) && decalsInfo.Count > 0)
+            {
+                return decalsInfo[0].SaveTime;
+            }
+
+            return 0;
+        }
+
+        public bool HasModelDecals(GameObject model)
+        {
+            if (!HasAnyItemsWithDecals())
+            {
+                return false;
+            }
+
+            foreach (var assetPoolObject in model.GetComponentsInChildren<AssetPoolObject>(true))
+            {
+                if (InstanceIdToItemId.TryGetValue(assetPoolObject.gameObject.GetInstanceID(), out var itemId) && GetDecalsCount(itemId) > 0)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         public int GetPresetsCount()
@@ -3115,7 +3152,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                 return;
             }
 
-            if (assetPoolObject.TryGetComponent<DressItem>(out _))
+            if (assetPoolObject.TryGetComponent<DressItem>(out var dressItem))
             {
                 // we support some skinned mesh items, but they have to be dressed on PlayerBody
                 // to spawn decals properly, at this moment there is only static loot model,
@@ -3124,6 +3161,13 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
                 DressesWaitingToBeSkinned.Add(instanceID, itemId);
                 Logger.Log(LogLevel.Info, "Dress", "Record for future", itemId, instanceID);
+
+                // until then show decals on loot model, its used by item icon, item preview and loose loot
+
+                if (LootDecalsHost.TryCreate(dressItem, out var lootDecalsHost))
+                {
+                    OnDecalsHostCreated(itemId, instanceID, lootDecalsHost, itemsWithDecals);
+                }
                 return;
             }
 
@@ -3247,8 +3291,15 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
         {
             var instanceID = gameObject.GetInstanceID();
 
-            if (DressesWaitingToBeSkinned.Remove(instanceID, out var itemId) &&
-                ItemsWithDecals.TryGetValue(itemId, out var itemsWithDecals))
+            if (!DressesWaitingToBeSkinned.TryGetValue(instanceID, out var itemId))
+            {
+                return;
+            }
+
+            // loot model gets hidden, so its decals have to go too
+            OnItemDestroyed(instanceID);
+
+            if (ItemsWithDecals.TryGetValue(itemId, out var itemsWithDecals))
             {
 				var decalsHost = new SkinnedDecalsHost(playerBody.SkeletonRootJoint);
 				OnDecalsHostCreated(itemId, instanceID, decalsHost, itemsWithDecals);
@@ -3264,15 +3315,11 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
         public void OnItemDestroyed(int instanceID)
         {
+            // skinned meshes that didn't had the chance to be dressed are still listed in DressesWaitingToBeSkinned
+            DressesWaitingToBeSkinned.Remove(instanceID);
+
             if (!InstanceIdToItemId.Remove(instanceID, out var itemId))
             {
-                if (DressesWaitingToBeSkinned.Remove(instanceID))
-                {
-                    // skinned meshes that didn't had the chance to be dressed don't get recorded
-                    // in InstanceIdToItemId, but are still listed in DressesWaitingToBeSkinned
-
-                    Logger.Log(LogLevel.Info, "Dress", "Destroyed not equipped", instanceID);
-                }
                 return;
             }
 
@@ -3302,6 +3349,11 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
                 DestroyDecal(decal, decalInfo);
             }
             decals.Clear();
+
+            if (itemWithDecals.DecalsHost is LootDecalsHost lootDecalsHost && lootDecalsHost.Root)
+            {
+                GameObject.Destroy(lootDecalsHost.Root);
+            }
         }
 
         public void DestroyDecal(Decal decal, DecalInfo decalInfo)
@@ -3696,6 +3748,8 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 
             camoEditor.Destroy();
             CamoEditor = default;
+
+            ItemIcons.Refresh(new() { camoEditor.ItemId });
         }
 
         public void SaveOrDeleteItemDecals(string itemId, int instanceID)

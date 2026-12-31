@@ -145,6 +145,7 @@ namespace SevenBoldPencil.WeaponCamoAndStickers
 				case ItemDecalsHost itemDecalsHost: DrawItemDecals(itemDecalsHost, itemWithDecals, decalsInfo, buffer); break;
 				case SimpleDecalsHost: DrawBoxDecals(itemWithDecals, decalsInfo, buffer); break;
 				case SkinnedDecalsHost: DrawBoxDecals(itemWithDecals, decalsInfo, buffer); break;
+				case LootDecalsHost: DrawBoxDecals(itemWithDecals, decalsInfo, buffer); break;
 			}
 		}
 
